@@ -1,3 +1,64 @@
+# Evidencia · Fase 03-A · v0.3.0-alpha.2
+
+## Validación dual-GPU · 2026-11-27
+
+| Tipo de prueba | Resultado |
+|---|---|
+| CPU en Windows | 216 aprobadas, 7 saltadas, 15 excluidas. Cuatro casos de enlaces simbólicos se validaron en WSL2 |
+| CPU en WSL2 | 227 aprobadas, 11 ML excluidas. CUDA oculta |
+| Controles de repositorio | Ruff check y formato, validación de repositorio y sintaxis Bash pasaron |
+| Lanzador PowerShell | Arranque desde un checkout vacío, preservación de cambios y rechazo simulado de una GPU ausente en el runtime antes de cargar pesos |
+| Seguridad | Gitleaks 8.24.3 aprobó historial y controles positivo/negativo con reglas vigentes |
+| Empaquetado | Wheel y sdist 0.3.0a2 construidos. `pip check` pasó. La auditoría del lock CPU no reportó hallazgos sobre entradas disponibles en PyPI. Torch CPU quedó fuera de ese índice |
+| Regresiones simuladas | Parada por throttling en la tarjeta observada y vacía de cálculo propio. El lanzador Bash usa el flag de lectura directa admitido por b11552. Se conservan los controles de telemetría perdida, umbrales y UUID duplicado |
+| CUDA física individual | RTX 4070 y RTX 3060 aprobaron comprobaciones FP16/BF16, NF4 doble, LoRA, hashes, recuperación y un paso adicional |
+| Distribuida física | NCCL por SHM, DDP y FSDP 1 aprobaron. FSDP recuperó checkpoint completo y dos archivos por rank y exportó el adaptador |
+| Goose real | Respuesta desde Windows por loopback a llama.cpp en la RTX 3060 en WSL2. El endpoint también aprobó un caso JSON Schema y una llamada de herramienta sin ejecución |
+| Inferencia física | Comparación del GGUF pequeño en ambas tarjetas y del 14B solo en 4070 y en los repartos 2:1 y 1:1. Las primeras pruebas detectaron falta de visibilidad CUDA en Windows para la 3060 y un límite de inicio en WSL2 |
+
+Los detalles de las fixtures y la telemetría se publican en [benchmark](MULTI_GPU_BENCHMARK.md). Las pruebas de integración ML en la rueda CPU congelada se delegan al workflow previamente configurado. El entorno cu128 existente se reutilizó para las cargas físicas.
+
+---
+
+# Evidencia histórica · Fase 03-A · v0.3.0-alpha.1
+
+## Estación física · 2026-11-27
+
+| Comprobación local | Resultado |
+|---|---|
+| Windows, Python 3.12.16 | Core y desarrollo instalados. `pip check`, CLI, inventario y comprobación del repositorio pasaron |
+| Ubuntu 24.04 WSL2, Python 3.12.3 | Importación de PyTorch 2.8.0+cu128 y dependencias ML con CUDA oculta. PyTorch reportó NCCL disponible en su build. `pip check` pasó |
+| Regresión Windows | 214 aprobadas, 6 saltadas y 15 excluidas. Cuatro casos requieren privilegio para crear enlaces simbólicos. Se corrigieron un cero en la medición del sondeo y la codificación de una fixture |
+| Regresión WSL2 | 224 aprobadas, 11 ML excluidas. La ejecución final usó una caché pytest en ext4 |
+| Lanzadores | PowerShell y Bash parseados. El test Windows clonó en un directorio vacío, comprobó el inventario y conservó el cambio local de la fixture |
+| Perfiles Accelerate | Single, DDP y FSDP se cargaron con Accelerate 1.16.0. Queda pendiente su ejecución distribuida |
+| Build y lock CPU | Wheel y sdist generados. Auditoría del lock sin hallazgos en las entradas consultadas. PyPI no cubrió la entrada Torch CPU |
+| Revisión local | Piloto de 64 candidatos preparado, cero aprobados. La interfaz respondió HTTP 200 en loopback |
+| Inferencia local y Goose | llama.cpp respondió desde CPU con un solo hilo y sin offload. Goose 1.54.0 recibió el dígito solicitado mediante OpenAI-compatible en loopback y sin extensiones |
+| GPU y distribución | GPU VALIDATION PENDING. Detección NVIDIA y puente WSL observados. FP16/BF16, NF4/LoRA, checkpoints, NCCL/DDP y FSDP bajo carga siguen pendientes |
+
+Inventario detallado, UUID, configuraciones, logs y modelos permanecen en almacenamiento privado.
+
+## Revalidación histórica de la transición a Windows
+
+Base dev 63d14f7. En el ejecutor Linux aislado, `HF_HUB_OFFLINE=1 .venv/bin/pytest -q --cov=rsec --cov-report=json:reports/transition-cov.json` produjo 235 aprobadas, 2 advertencias y 85.79 % de cobertura. Pasaron git fsck --full --no-dangling, pip check, Ruff y la comprobación del repositorio. El diagnóstico observó Torch 2.8.0+cpu, cero dispositivos CUDA y NCCL no disponible. La invocación real de `rsec gpu validate --device 0` terminó con código 2 y no creó artefactos. Quedan sin medir driver, WSL, precisión, NF4, checkpoints, distribución, temperatura y VRAM de la estación. La prueba Windows del PR incluye checkout de dev y preservación de cambios locales.
+
+| Ejecución | Resultado observado en Linux |
+|---|---|
+| `HF_HUB_OFFLINE=1 .venv/bin/pytest -q --cov=rsec --cov-report=json:reports/03a-release.json` | 235 aprobadas, 2 advertencias SWIG. 3,024 de 3,525 sentencias, 85.79 % |
+| `../core-check/bin/python -m pytest -q -m 'not ml and not gpu and not multigpu'` | 224 aprobadas, 11 excluidas, entorno sin Torch |
+| Ruff check y format, build sin aislamiento, pip check, validación del repo y sintaxis Bash | Aprobados |
+| Gitleaks historial, configuración y controles negativos | Aprobados, sin ampliar excepciones |
+| llama-server CPU y GET/POST de loopback | Fixture GGUF existente, ocho tokens. Servidor detenido después |
+| UI de revisión del piloto | GET 200 en loopback. Persistencia y firmas bajo identidades de fixture en regresión |
+| PowerShell del propietario, 4070/NF4, DDP/NCCL, Goose | Pendientes de acceso a la estación |
+
+Las 220 pruebas de Fase 02-B se conservaron. Las 15 adicionales cubren inventario, formato de cabeceras, API, controles térmicos, selección de dispositivos, restauración de entorno, rutas con espacios y límites del proveedor. En CI se añadió un job nativo Windows con setup y carpetas de prueba privadas. El resultado de ese job se consulta en el PR.
+
+La cobertura de 02-A fue 94.02 % (138 sin cubrir de 2,306); en 02-B, 85.71 % (473 de 3,310). GPU aportó 134 líneas sin ejecutar y la UI 117; entrenamiento mantuvo 35 en ambas mediciones. Las dos categorías explican 251 de las 335 líneas adicionales sin cubrir. El descenso incluye rutas de software comprobables en CPU. Por sí solo no prueba un fallo funcional. La nueva medición conserva las exclusiones originales.
+
+---
+
 # Validación · Fase 02-B · 2026-11-26
 
 Implementación inicial publicada en `b34bf571f5896af83dfd3a674a32084f32793c35`. Los recuentos incluyen el endurecimiento final de claves Ed25519. Linux, Python 3.12.14 y PyTorch 2.8.0+cpu. Pasaron **220 pruebas**, con 2 advertencias deprecadas de SWIG. Core sin Torch: **209 aprobadas y 11 ML excluidas**. Cobertura local de sentencias **85.71 % (2,837/3,310)**, frente a **94.02 %** de la Fase 02-A. La base se amplió y los caminos CUDA, NCCL y algunos errores de UI y evaluación no se ejecutaron. Se conservaron las 200 pruebas previas, sin añadir exclusiones para subir el porcentaje.

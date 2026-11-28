@@ -1,8 +1,5 @@
 #!/usr/bin/env bash
 set -euo pipefail
-if [[ $# -ne 2 || -z "$1" ]]; then
-  echo 'Uso: bash scripts/validate_gpu.sh GPU-UUID DIRECTORIO_INFORME' >&2
-  exit 2
-fi
-export CUDA_VISIBLE_DEVICES="$1"
-.venv/bin/rsec gpu validate --device 0 --output "$2"
+[[ $# == 2 ]] || { echo 'Usage: validate_gpu.sh UUID NEW_DIRECTORY' >&2; exit 2; }
+cd "$(dirname "$0")/.."
+exec bash scripts/workstation_wsl.sh -m rsec.thermal --uuid "$1" --output "$2"

@@ -1,3 +1,25 @@
+# Handoff · v0.3.0-alpha.2
+
+## Estación dual · 2026-11-27
+
+El [PR #7](https://github.com/Snowwiy/Rsec/pull/7) conserva la rama `feat/rsec-physical-validation-v0.3.0`. Se reutilizó la estación instalada. Ambas GPU quedaron verificadas individualmente por UUID. NCCL usó memoria compartida del host. DDP y FSDP validaron recuperación en fixtures técnicas. Las mediciones diferencian CUDA en WSL2, el runtime Windows de llama.cpp y Goose. [Resultados](TEST_RESULTS.md) · [Benchmark](MULTI_GPU_BENCHMARK.md) · [Inferencia](LOCAL_INFERENCE_GUIDE.md)
+
+**TRAINING READINESS BLOCKED.** El corpus permanece con cero aprobaciones humanas. Conservar los informes crudos bajo `.rsec-local/`. Los próximos ensayos de capacidad requieren un base generativo con derechos y manifiesto verificados, y supervisión cuando haya una carga existente. [Gate de entrenamiento](TRAINING_READINESS.md)
+
+---
+
+# Handoff histórico · v0.3.0-alpha.1
+
+## Reanudación en la estación Windows · 2026-11-27
+
+El [PR #7](https://github.com/Snowwiy/Rsec/pull/7) continúa en `feat/rsec-physical-validation-v0.3.0`, con base dev `63d14f7`. Se clonó el checkout oficial en la unidad de datos y se instalaron los entornos separados de Windows y Ubuntu 24.04 WSL2. Consulta [instalación](LOCAL_INSTALLATION_REPORT.md), [pruebas](TEST_RESULTS.md) e [integración con Goose](GOOSE_INTEGRATION.md).
+
+**GPU VALIDATION PENDING.** La RTX 4070 es la única GPU detectada. Tras la confirmación del operador de que terminó de jugar e instaló la RTX 3060, volver a enumerar por UUID y validar la 4070 primero. Validar la 3060 individualmente antes de NCCL/DDP. Aplicar aviso a 80 °C y parada a 85 °C o ante inestabilidad. Conservar la evidencia cruda fuera de Git.
+
+**TRAINING READINESS NOT READY.** El piloto de revisión contiene 64 candidatos y cero aprobaciones. Se mantienen los gates de derechos, revisión humana y evaluación independiente. Las secciones siguientes corresponden al historial.
+
+---
+
 # Handoff · v0.2.1-alpha · Phase 02-B
 
 Review [hotfix #4](https://github.com/Snowwiy/Rsec/pull/4) first, then [Phase 02-B #5](https://github.com/Snowwiy/Rsec/pull/5) into dev. PR #1 reached dev and PR #2 reached the foundation branch. The main PR preserves that ancestry and includes the hotfix. PR #3 is the later dev-to-main review. See [integration evidence](GITHUB_INTEGRATION_REPORT.md).

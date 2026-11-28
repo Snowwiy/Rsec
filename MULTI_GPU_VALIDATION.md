@@ -1,4 +1,18 @@
-# Validación física con RTX 4070 y RTX 3060
+# Fase 03-A · validación dual-GPU
+
+## Evidencia de la estación · v0.3.0-alpha.2
+
+**NCCL VALIDATED.** Dos procesos y dos dispositivos con identidad por UUID comprobada. All-reduce, broadcast, envío/recepción y barrera pasaron. La selección automática de NCCL 2.27.3 usó SHM para datos y socket para el inicio. CUDA reportó P2P no disponible en ambos sentidos. La ejecución conservó la configuración por defecto de P2P.
+
+**DDP VALIDATED.** Datos sintéticos distintos por rank, mismo batch global que el ensayo individual, actualización sincronizada, checkpoint verificado por SHA-256, restauración en un modelo nuevo y parámetros idénticos tras continuar. Cada rank conserva una réplica.
+
+**FSDP PASS WITH CONDITIONS.** La fixture NF4 de FSDP 1/PEFT se fragmentó en dos partes, ejecutó forward y backward, actualizó LoRA, restauró modelo y optimizador y exportó Safetensors. BF16 se usó para almacenamiento y cómputo. También se recuperó un checkpoint distribuido con dos archivos verificados. Falta validar la ruta de un Transformer completo con su política de wrapping y el trainer del proyecto. [Guía de BitsAndBytes](https://huggingface.co/docs/bitsandbytes/fsdp_qlora) · [Guía de PEFT](https://huggingface.co/docs/peft/accelerate/fsdp)
+
+Ejecutar los modos `nccl`, `ddp`, `fsdp` o `independent` con el mismo entorno mediante `bash scripts/validate_multi_gpu.sh "$GPU_4070" "$GPU_3060" <directorio-nuevo> <modo>`. El supervisor exige dos UUID distintos, un máximo de 180 segundos y detiene la carga si pierde telemetría. [Comparación medida](MULTI_GPU_BENCHMARK.md)
+
+---
+
+# Procedimiento histórico de validación
 
 La configuración objetivo contiene dos GPU con 12 GB cada una. Registra UUID, slots, ancho y generación PCIe efectivos, RAM, unidad, driver, versión CUDA de la rueda, NCCL, matriz P2P, potencia y temperatura. Las dos memorias físicas son asignaciones separadas. La instalación y el enlace real siguen pendientes de verificación local.
 

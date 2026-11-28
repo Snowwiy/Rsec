@@ -168,14 +168,18 @@ def drive(port, destination, goose):
         )
         if name in os.environ
     }
+    endpoint = f"http://127.0.0.1:{port}"
     env.update(
         {
             "GOOSE_PATH_ROOT": str(destination / "goose-profile"),
             "GOOSE_DISABLE_KEYRING": "1",
             "GOOSE_DISABLE_SESSION_NAMING": "1",
             "GOOSE_PROVIDER": "openai",
+            "GOOSE_PROVIDER__TYPE": "openai",
+            "GOOSE_PROVIDER__HOST": endpoint,
+            "GOOSE_PROVIDER__API_KEY": "local-baseline",
             "GOOSE_MODEL": "inkling-2-mini",
-            "OPENAI_HOST": f"http://127.0.0.1:{port}",
+            "OPENAI_HOST": endpoint,
             "OPENAI_BASE_PATH": "v1/chat/completions",
             "OPENAI_API_KEY": "local-baseline",
             "GOOSE_MODE": "auto",
@@ -219,7 +223,9 @@ def drive(port, destination, goose):
     results = [e["result"]["test_exit"] for e in events if isinstance(e["result"], dict)]
     readable = [e["tool"] for e in events if not e["error"]]
     structured = False
-    for match in re.findall(r"\{[^{}]{1,1500}\}", log.read_text(errors="replace")):
+    for match in re.findall(
+        r"\{[^{}]{1,1500}\}", log.read_text(encoding="utf-8", errors="replace")
+    ):
         try:
             obj = json.loads(match)
             structured |= obj.get("tests_passed") is True and isinstance(obj.get("summary"), str)

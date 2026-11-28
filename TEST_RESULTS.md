@@ -1,3 +1,27 @@
+# Evidencia · Fase 03-C · v0.3.0-alpha.4
+
+| Entorno o control | Resultado observado |
+|---|---|
+| Windows aislado, Python 3.12.16, `pytest -m 'not ml'` | 226 aprobadas, 7 omitidas por plataforma, 11 fuera de selección |
+| WSL2, Python 3.12.3, suite offline completa con CUDA oculto | 244 aprobadas, incluidas 11 ML en CPU |
+| Windows, lanzador de revisión | HTTP 200 por loopback, lote 1 accesible |
+| Build Windows y WSL2 | Wheel y sdist `0.3.0a4` |
+| Ruff y verificador del repositorio | Aprobados |
+| `pip-audit` sobre el lock CPU | Sin vulnerabilidades conocidas en los paquetes auditables. El wheel `torch 2.8.0+cpu` se omite porque vive en el índice oficial de PyTorch |
+| Gitleaks sobre el índice del PR | Aprobado, con redacción y reglas vigentes |
+| CUDA por GPU | FP16, BF16, NF4 con doble cuantización y recuperación comprobados por UUID en la RTX 4070 y la RTX 3060 |
+| Inkling físico | 50 pasos QLoRA, recuperación en proceso nuevo y 4 tokens generados con adaptador recuperado |
+| Inferencia física Q8_0 | Cuatro entradas, hasta 32 640 tokens; visión, JSON Schema y tool calling aprobados |
+| Inferencia física 4K F16 | 3 968 tokens de entrada, TTFT 4,50 s. Fallos con presupuesto de razonamiento 0 detallados en la comparación |
+| Goose aislado | Plan, tres lecturas, recuperación del error y regresión `1 → 0` |
+| CodeBench | Preflight y control positivo Bubblewrap aprobados; 16/32 aserciones y pass@1 de 50 % en el segundo perfil |
+
+Windows omitió cuatro casos de enlaces simbólicos cuando su creación devolvió `winerror 1314` y tres verificaciones específicas de POSIX. El equipo conserva su política de privilegios. WSL2 ejecutó todas las verificaciones. La suite local WSL2 usa la instalación cu128 preexistente con CUDA oculto. CI usa el wheel CPU congelado. También se añadió un caso de regresión que comprueba que los truncamientos de CodeBench y la configuración de un segundo intento quedan registrados.
+
+[QLoRA](QLORA_VALIDATION_REPORT.md) · [Inferencia física](MULTI_GPU_VALIDATION.md) · [CodeBench](CODEBENCH_REPORT.md) · [Goose](GOOSE_AGENT_VALIDATION.md) · [Revisión](REVIEW_BEFORE_MERGE.md)
+
+---
+
 # Evidencia · Fase 03-B · Inkling 2 Mini
 
 | Control | Resultado |

@@ -1,3 +1,11 @@
+# Compatibilidad de Inkling 2 Mini · Fase 03-C
+
+**DEPENDENCY COMPATIBILITY: PASS WITH CONDITIONS.** El ambiente físico preservado usa PyTorch 2.8.0+cu128, Transformers 5.24.0, Triton 3.4.0, BitsAndBytes 0.50.2, TRL 1.15.0, PEFT 0.22.0 y Accelerate 1.16.0. `pip check` devolvió dos conflictos: Unsloth 2026.11.12 declara Transformers ≤5.17.0, y Unsloth-Zoo 2026.11.12 declara ≤5.18.0. Las declaraciones actuales de los upstreams siguen limitadas a ≤5.18.0. La receta del proveedor explicita el ajuste de Transformers y la versión observada incluye la clase nativa Inkling2Loop. Se mantuvo el entorno aislado medido. El manifiesto observado de paquetes no equivale a un lock compatible con el resolvedor. [Unsloth upstream](https://raw.githubusercontent.com/unslothai/unsloth/main/pyproject.toml) · [Unsloth-Zoo upstream](https://raw.githubusercontent.com/unslothai/unsloth-zoo/main/pyproject.toml) · [Receta Inkling](https://unsloth.ai/docs/models/inkling-2-mini/fine-tuning) · [Arquitectura en Transformers](https://huggingface.co/docs/transformers/model_doc/inkling2_loop)
+
+La ruta que alcanzó 50 pasos fijó atención eager y heurísticas MoE en el proceso. Se observó la convolución causal de referencia de PyTorch. El fallo previo de FlexAttention/TorchInductor justifica mantener eager en este perfil. Las 48 matrices NF4 preempaquetadas de los expertos y 144 gates de precisión mixta requieren validación explícita antes de convertir almacenamiento para FSDP. El resultado físico actual usa capas repartidas por un proceso y no requiere ensayar FSDP, tensor parallel o cambios globales de Triton. [Requisitos de almacenamiento FSDP-QLoRA](https://huggingface.co/docs/bitsandbytes/fsdp_qlora) · [Resultados QLoRA](QLORA_VALIDATION_REPORT.md)
+
+---
+
 # Compatibilidad de Inkling 2 Mini · Fase 03-B
 
 ## Arquitectura

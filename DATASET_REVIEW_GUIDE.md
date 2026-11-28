@@ -1,3 +1,23 @@
+# Revisión humana local · Fase 03-C
+
+Desde Windows, abre PowerShell y ejecuta lo siguiente dentro del checkout de Rsec.
+
+```powershell
+& .\scripts\workstation.ps1 review -OpenReview -Port 8765
+```
+
+La UI abre en `http://127.0.0.1:8765/?batch=1&status=pending`. Presenta 64 candidatos en cuatro lotes de 16. El lote 1 contiene `pilot-024` a `pilot-027` y `pilot-000` a `pilot-003`, cada uno en inglés y español. Empieza por el lote 1 y consulta los filtros de dominio, dificultad, idioma y estado.
+
+Para firmar con una identidad que ya poseas, usa tus rutas y el ID registrados. La clave privada y los eventos se guardan en el área privada. [Alta y custodia de revisión](REVIEWER_SECURITY.md)
+
+```powershell
+& .\scripts\workstation.ps1 review -OpenReview -Port 8765 -Reviewers $ReviewerRegistry -Reviewer $ReviewerId -ReviewerPrivateKey $ReviewerPem -ReviewLedger $ReviewLedger
+```
+
+La modalidad firmada muestra diferencias entre el original y la propuesta, permite retomar desde el ledger y descarga los eventos firmados desde la UI. Una propuesta de corrección debe convertirse en una nueva revisión identificable antes de una decisión de aprobación. Usa el comando `review-export` para validar y convertir los eventos de una sesión firmada en decisiones de curación.
+
+---
+
 # Revisión humana local · Fase 02-B
 
 Desde la raíz, instala el paquete. Elige destinos nuevos para los bundles. La preauditoría incluida corresponde a los hashes congelados de los 96 registros originales. Puedes reproducirla sin PyTorch.

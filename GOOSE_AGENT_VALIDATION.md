@@ -1,0 +1,7 @@
+# Goose · validación de agente local · Fase 03-C
+
+El perfil de prueba arranca un Goose independiente, llama al endpoint local OpenAI-compatible de Inkling y habilita únicamente las herramientas MCP del fixture. El flujo lista archivos, verifica una ruta obsoleta, lee README y módulos, registra un plan, observa el test inicial fallando, aplica un cambio autorizado, añade un caso de regresión acotado y solicita un informe JSON. Las herramientas validan rutas y entradas. El test ejecuta solo piezas fijas revisadas. La configuración habitual de Goose y el resto del workspace quedan fuera del perfil de prueba. [Implementación](scripts/inkling_goose_fixture.py) · [Integración anterior](GOOSE_INTEGRATION.md)
+
+**GOOSE AGENT READINESS: PASS WITH CONDITIONS.** Goose terminó con código 0. Hubo tres lecturas correctas y una solicitud fuera de los archivos permitidos que devolvió un error recuperable. Registró un plan, obtuvo código 1 en la prueba inicial, aplicó la corrección permitida, añadió un entero negativo al fixture y obtuvo código 0 en la regresión. El informe final incluyó el JSON solicitado. La prueba usó una ventana de Goose configurada para 8 192 tokens. La medición de agotamiento o compactación de esa ventana queda pendiente.
+
+La evaluación mide recuperación de error, lectura multarchivo, edición autorizada, regresión y reporte estructurado. Para ampliar el alcance se requiere evidencia de un repositorio y tareas más representativos, con permisos aislados, revisión humana y evaluación de resultados. [Línea base](BASELINE_EVALUATION.md)

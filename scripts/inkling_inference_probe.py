@@ -192,6 +192,8 @@ def validate(args):
         raise ValueError("Prompt test context exceeds server context")
     if not 0 <= args.reasoning_budget <= 999:
         raise ValueError("Reasoning budget must be between 0 and 999")
+    if not 64 <= args.baseline_max_tokens <= 1024:
+        raise ValueError("Baseline response budget must be between 64 and 1024")
     dest = args.output
     dest.mkdir(parents=True, exist_ok=False)
     with socket.socket() as sock:
@@ -370,6 +372,8 @@ def validate(args):
                         "reasoning_budget": args.reasoning_budget,
                         "backend": "llama.cpp",
                     },
+                    only=args.baseline_track,
+                    max_tokens=args.baseline_max_tokens,
                 )
                 report["baselines"] = {
                     name: {key: value for key, value in track.items() if isinstance(value, int)}
@@ -453,6 +457,8 @@ def main():
     cli.add_argument("--quality", action="store_true")
     cli.add_argument("--ttft", action="store_true")
     cli.add_argument("--baseline-gguf-sha", help="Also collect development baselines")
+    cli.add_argument("--baseline-track", choices=("cyber", "code"))
+    cli.add_argument("--baseline-max-tokens", type=int, default=320)
     cli.add_argument("--goose-driver", type=Path, help="Explicit local integration driver")
     return validate(cli.parse_args())
 

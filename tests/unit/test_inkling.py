@@ -100,3 +100,35 @@ def test_inkling_smoke_rejects_ddp_and_unbounded_steps_before_loading(tmp_path, 
     with pytest.raises(RsecError, match="four steps"):
         inkling.smoke(tmp_path / "missing", tmp_path / "output", steps=5)
     assert not (tmp_path / "output").exists()
+
+
+def test_code_baseline_preserves_truncation_and_binds_the_retry_profile(tmp_path):
+    import json
+
+    from rsec.inkling_baseline import collect
+
+    calls = []
+
+    def request(port, path, payload=None, **kwargs):
+        if path == "/props":
+            return {"chat_template": "fixture"}
+        calls.append(payload)
+        return {
+            "choices": [
+                {
+                    "finish_reason": "length",
+                    "message": {"content": '{"code":"unfinished'},
+                }
+            ]
+        }
+
+    result = collect(
+        request, 1, tmp_path / "baseline", "a" * 64, {"context": 4096}, only="code", max_tokens=640
+    )
+    assert set(result) == {"code"}
+    assert result["code"]["truncated_responses"] == 12
+    assert result["code"]["structured_keys"] == 0
+    assert {payload["max_tokens"] for payload in calls} == {640}
+    assert all("Write code first" in request["messages"][0]["content"] for request in calls)
+    evidence = (tmp_path / "baseline" / "code-bound.jsonl").read_text().splitlines()
+    assert json.loads(evidence[0])["conditions"]["inference"]["max_tokens"] == 640

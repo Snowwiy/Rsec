@@ -54,7 +54,7 @@ def syntax_only(source):
     return True
 
 
-def collect(request, port, output, model_sha256, inference):
+def collect(request, port, output, model_sha256, inference, *, only=None, max_tokens=320):
     """Run one development prediction per case. Model output is inert data."""
     output = Path(output)
     output.mkdir(exist_ok=False)
@@ -63,7 +63,7 @@ def collect(request, port, output, model_sha256, inference):
     settings = {
         "temperature": 0,
         "seed": SEED,
-        "max_tokens": 320,
+        "max_tokens": max_tokens,
         "chat_template_kwargs": {"reasoning_effort": "none"},
     }
     props = request(port, "/props")
@@ -93,7 +93,16 @@ def collect(request, port, output, model_sha256, inference):
     evidence = {}
     fingerprints = set()
     for track, records in cases.items():
+        if only and track != only:
+            continue
+        system = SYSTEM[track]
         shape = PROPERTIES[track]
+        if track == "code" and max_tokens > 320:
+            shape = {key: shape[key] for key in ("code", "answer")}
+            system += (
+                " Write code first. For implementation, keep the answer to one short sentence"
+                " and do not repeat the code there. For design, give at most five short points."
+            )
         schema = {
             "type": "object",
             "properties": shape,
@@ -110,7 +119,7 @@ def collect(request, port, output, model_sha256, inference):
                     **settings,
                     "model": "inkling-2-mini",
                     "messages": [
-                        {"role": "system", "content": SYSTEM[track]},
+                        {"role": "system", "content": system},
                         {"role": "user", "content": prompt},
                     ],
                     "response_format": {
@@ -162,14 +171,16 @@ def collect(request, port, output, model_sha256, inference):
             "template_sha256": digest(template),
             "suite_sha256": suite_hash,
             "seed": SEED,
-            "system_prompt": SYSTEM[track],
+            "system_prompt": system,
             "inference": {
                 **inference,
                 "temperature": 0,
                 "max_tokens": settings["max_tokens"],
                 "reasoning_effort": "none",
                 "format": "UD-Q4_K_M",
-                "protocol_sha256": digest([shape, INTERFACES if track == "code" else {}]),
+                "protocol_sha256": digest(
+                    [list(shape), shape, INTERFACES if track == "code" else {}]
+                ),
             },
         }
         bound = [
@@ -193,9 +204,10 @@ def collect(request, port, output, model_sha256, inference):
             "structured_keys": sum(r["schema_keys_valid"] for r in rows),
             "functional_cases": sum(r["functional_case"] for r in rows),
             "python_ast_passed": sum(r["python_ast"] is True for r in rows),
+            "truncated_responses": sum(r["finish"] == "length" for r in rows),
             "suite_sha256": suite_hash,
             "predictions_sha256": sha256(destination),
-            "system_prompt": SYSTEM[track],
+            "system_prompt": system,
             "output_schema": schema,
         }
         if track == "cyber":
@@ -217,6 +229,6 @@ def collect(request, port, output, model_sha256, inference):
         "results": evidence,
     }
     write_json(output / "baseline.json", manifest)
-    for track in ("cyber", "code"):
+    for track in evidence:
         assert len(list(load_rows(output / f"{track}-predictions.jsonl"))) == len(cases[track])
     return evidence

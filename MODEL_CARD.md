@@ -1,5 +1,11 @@
 # Rsec model card — infrastructure stage
 
+**Phase 03-C.** Inkling 2 Mini remains the base for Rsec-Core. The isolated NF4/Unsloth path completed 50 technical QLoRA steps on both GPUs with short arithmetic fixtures and verified a true resume. The GGUF and BF16 projector provide development references for software, defensive evaluation and retention. Use the frozen benchmarks and independent gold to assess future adapters. There is no released specialized Rsec checkpoint. [QLoRA](QLORA_VALIDATION_REPORT.md) · [Baseline](BASELINE_EVALUATION.md) · [Training gates](TRAINING_READINESS.md)
+
+A technical PEFT export produced a 17,535,336-byte Safetensors adapter. The base reloaded it with exact agreement, and local CUDA generation returned four tokens after the final recovery. Base revision, recipe and file digests are bound to the private checkpoint. This establishes the PEFT runtime route. Conversion of this adapter to GGUF and runtime loading through llama.cpp remain pending. The upstream converter has reported missing mappings for Inkling attention tensors. [Converter issue](https://github.com/ggml-org/llama.cpp/issues/33054) · [Native profile](INKLING_TRAINING_PROFILE.md)
+
+At 26.4B parameters, a single BF16 weight image has a theoretical floor of 52.8 GB (49.2 GiB), before working RAM, intermediate tensors or storage metadata. The same floor applies to full BF16 GPU residency, while the total physical VRAM across cards is roughly 24 GiB. Allow at least 52.8 GB of final disk for BF16, and 105.6 GB if an additional complete temporary copy is retained. A fully materialized FP32 weight image alone requires 105.6 GB. Sharded conversion is a separate engineering path that needs verified tensor mapping and measured host memory. The validated PEFT route avoids requiring a merge for local adapter inference.
+
 Infrastructure version v0.3.0-alpha.2. Rsec is maintained by Snowwiy for local defensive security, authorized analysis, programming and software engineering in Spanish and English.
 
 **Rsec is at the infrastructure stage.** CPU smoke tests use random tiny weights solely to validate training infrastructure. No benchmark performance or superiority claim is made. Rsec-7B/14B/32B/Coder/SOC/DFIR are future naming possibilities.

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0-alpha.4 · Inkling training stabilization
+
+- Added progressive dual-GPU QLoRA milestones, hashed checkpoint state, and verified recovery through step 50 with synthetic fixtures.
+- Added timed inference and development baseline collection, isolated CodeBench execution, and a restricted local Goose programming fixture.
+- Grouped review candidates into family-preserving batches and added proposal diffs, signed event downloads and a Windows review launcher. Specialized training stays blocked by the dataset gates.
+
 ## 0.3.0-alpha.1 · local infrastructure
 
 Added guarded checkout, project-scoped Windows and WSL launchers, private metadata inventory, local baseline probes, Goose session routing and UUID-selected thermal supervision for single-card and DDP smoke tests. Physical hardware and the owner’s installation remain pending.

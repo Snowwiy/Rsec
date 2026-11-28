@@ -1,3 +1,25 @@
+# Inkling 2 Mini · Fase 03-C
+
+El perfil Rsec-Core Inference carga el GGUF y el proyector BF16 en las dos GPU por UUID, capa por capa, con un reparto manual 1:1. El perfil Rsec-Core Training usa la carga NF4 del entorno Unsloth, que distribuye capas y mantiene el scheduler y checkpoints de un solo proceso. La evidencia anterior de NCCL y FSDP proviene de fixtures pequeños. Las capas repartidas de Inkling no usan colectivas DDP ni requieren acceso P2P directo. [Perfil QLoRA](INKLING_TRAINING_PROFILE.md) · [Compatibilidad](INKLING_COMPATIBILITY.md)
+
+Gaming reserva la RTX 4070. El lanzador bloquea cargas en la 3060 si superan 4 GiB de pesos, 2 hilos o 2 048 tokens configurados. Para tareas independientes, selecciona explícitamente cada UUID y verifica ocupación, VRAM y temperatura antes de iniciar procesos concurrentes. La ejecución Gaming con Inkling completo y los repartos alternativos quedan pendientes de una justificación y pruebas de memoria. [Lanzador](scripts/workstation.ps1) · [Telemetría](THERMAL_VALIDATION_REPORT.md)
+
+**INFERENCE PERFORMANCE: PASS WITH CONDITIONS.** Se repitió el mismo prompt `contexto - 128` sin caché de prompt y con 12 tokens generados en los dos dispositivos. Q8_0 se sirvió con una reserva de 32 768 y los buffers de pesos fueron 7 543,95 / 7 816,42 MiB para RTX 4070 / RTX 3060. El KV total fue 345,31 / 326,19 MiB. El proyector BF16 aprobó su prueba visual. También pasaron inglés, español, aritmética Python, JSON Schema y tool calling en esta corrida.
+
+| Entrada / KV | Prefill 03-B → 03-C (tokens/s) | Generación 03-B → 03-C (tokens/s) | Latencia 03-C | TTFT 03-C |
+|---|---:|---:|---:|---:|
+| 3 968 / F16 | 955,11 → 878,41 | 43,75 → 38,19 | 4,94 s | 4,50 s |
+| 3 968 / Q8_0 | — → 893,55 | — → 37,58 | 4,76 s | 4,44 s |
+| 8 064 / Q8_0 | 949,83 → 860,65 | 39,36 → 38,65 | 9,75 s | 10,00 s |
+| 16 256 / Q8_0 | 915,69 → 793,99 | 40,27 → 31,48 | 20,93 s | 20,37 s |
+| 32 640 / Q8_0 | 853,92 → 724,93 | 37,12 → 29,26 | 45,50 s | 45,25 s |
+
+TTFT se midió en una petición SSE separada, también con caché de prompt deshabilitada. En 32K el prefill bajó un 15,1 % y la generación un 21,2 % respecto al histórico. El arranque tomó 286,37 s y el RSS máximo del servidor fue 6,02 GiB. El límite de la 3060 fue 153 W y se registraron diferencias concurrentes de temperatura inicial, ventilación de las tarjetas y uso del escritorio. Se conserva el reparto medido; faltan mediciones con reparto automático o por filas. En esta estación, 8K tiene un TTFT de unos 10 s sobre el fixture y 32K de unos 45 s. [Telemetría y energía](THERMAL_VALIDATION_REPORT.md)
+
+La repetición de 4K F16 conservó el reparto manual y el presupuesto de razonamiento 0 del histórico. Midió 219,27 s de arranque, 4,59 GiB de RSS máximo y 202 / 166 MiB de KV en RTX 4070 / RTX 3060. Pasaron el fixture en español y la aritmética Python. Inglés, color de imagen, JSON Schema y tool calling fallaron con ese presupuesto en ambas fases. Para uso multimodal y herramientas, el perfil de referencia es la corrida Q8_0 con presupuesto de razonamiento 128. [Goose](GOOSE_AGENT_VALIDATION.md)
+
+---
+
 # Inkling 2 Mini · Fase 03-B
 
 Se usa llama.cpp con reparto de capas, CUDA0 para la RTX 4070 y CUDA1 para la RTX 3060, ambos elegidos por UUID. Se verifica la asignación real con los buffers de pesos del runtime. Los ensayos de contexto varían entre 4 096 y 32 768, registran tipo de KV cache, tokens procesados, latencia y telemetría por tarjeta. El proyector BF16 tiene una prueba visual independiente. La utilidad de instalación y el shell de inferencia conservan los perfiles previos. [Compatibilidad](INKLING_COMPATIBILITY.md)

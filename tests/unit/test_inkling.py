@@ -3,8 +3,9 @@ from runpy import run_path
 
 import pytest
 
-from rsec import inkling
+from rsec import inkling, inkling_run
 from rsec.errors import RsecError
+from rsec.utils import write_json
 
 
 def test_inference_aggregates_global_and_sliding_window_kv_buffers():
@@ -17,6 +18,28 @@ def test_inference_aggregates_global_and_sliding_window_kv_buffers():
         "llama_kv_cache: CUDA1 KV buffer size = 54.19 MiB\n"
     )
     assert parse(log) == {"CUDA0": 345.31, "CUDA1": 326.19}
+
+
+def test_progressive_resume_requires_complete_unmodified_local_checkpoint(tmp_path):
+    profile = {"rank": 8}
+    with pytest.raises(RsecError, match="progressive"):
+        inkling_run.validate_plan([5, 25], None, None, 512, 8)
+    with pytest.raises(RsecError, match="complete"):
+        inkling_run.checkpoint_files(tmp_path)
+    for name in inkling_run.REQUIRED:
+        (tmp_path / name).write_text(name)
+    write_json(
+        tmp_path / inkling_run.RECORD,
+        {
+            "step": 5,
+            "profile": profile,
+            "files": inkling_run.checkpoint_files(tmp_path),
+        },
+    )
+    assert inkling_run.recover(tmp_path, profile, [5, 10])[1]["step"] == 5
+    (tmp_path / "optimizer.pt").write_text("tampered")
+    with pytest.raises(RsecError, match="integrity"):
+        inkling_run.recover(tmp_path, profile, [5, 10])
 
 
 def configuration():
@@ -77,3 +100,35 @@ def test_inkling_smoke_rejects_ddp_and_unbounded_steps_before_loading(tmp_path, 
     with pytest.raises(RsecError, match="four steps"):
         inkling.smoke(tmp_path / "missing", tmp_path / "output", steps=5)
     assert not (tmp_path / "output").exists()
+
+
+def test_code_baseline_preserves_truncation_and_binds_the_retry_profile(tmp_path):
+    import json
+
+    from rsec.inkling_baseline import collect
+
+    calls = []
+
+    def request(port, path, payload=None, **kwargs):
+        if path == "/props":
+            return {"chat_template": "fixture"}
+        calls.append(payload)
+        return {
+            "choices": [
+                {
+                    "finish_reason": "length",
+                    "message": {"content": '{"code":"unfinished'},
+                }
+            ]
+        }
+
+    result = collect(
+        request, 1, tmp_path / "baseline", "a" * 64, {"context": 4096}, only="code", max_tokens=640
+    )
+    assert set(result) == {"code"}
+    assert result["code"]["truncated_responses"] == 12
+    assert result["code"]["structured_keys"] == 0
+    assert {payload["max_tokens"] for payload in calls} == {640}
+    assert all("Write code first" in request["messages"][0]["content"] for request in calls)
+    evidence = (tmp_path / "baseline" / "code-bound.jsonl").read_text().splitlines()
+    assert json.loads(evidence[0])["conditions"]["inference"]["max_tokens"] == 640

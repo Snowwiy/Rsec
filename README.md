@@ -1,4 +1,6 @@
-# Rsec AI · v0.3.0-alpha.2
+# Rsec AI · v0.3.0-alpha.4
+
+Phase 03-C stabilized the dual-GPU Inkling 2 Mini fixture through 50 QLoRA steps and verified adapter, optimizer, scheduler and RNG recovery. CodeBench and CyberBench remain independent development suites. Human review and a signed release still gate specialized training. [Training profile](INKLING_TRAINING_PROFILE.md) · [Baselines](BASELINE_EVALUATION.md) · [Review guide](DATASET_REVIEW_GUIDE.md) · [Verdicts](REVIEW_BEFORE_MERGE.md)
 
 Phase 03-B selects **Thinking Machines Lab Inkling 2 Mini** as the Rsec-Core candidate. Granite 3B remains the technical fallback. The dedicated Inkling backend runs in an isolated WSL2 environment and preserves the Phase 03-A stack. The dataset still has zero human approvals, so specialized training remains blocked. [Model selection](MODEL_BASE_SELECTION.md) · [Compatibility and physical evidence](INKLING_COMPATIBILITY.md)
 

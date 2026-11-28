@@ -1,4 +1,6 @@
-# Rsec AI · v0.3.0-alpha.2
+# Rsec AI · v0.3.0-alpha.4
+
+La Fase 03-C estabilizó el fixture técnico de Inkling 2 Mini en dos GPU hasta 50 pasos QLoRA. Verificó recuperación del adaptador, optimizador, scheduler y RNG. CodeBench y CyberBench mantienen suites de desarrollo independientes. La revisión humana y una release firmada siguen siendo requisitos para la especialización. [Perfil QLoRA](INKLING_TRAINING_PROFILE.md) · [Baselines](BASELINE_EVALUATION.md) · [Guía de revisión](DATASET_REVIEW_GUIDE.md) · [Veredictos](REVIEW_BEFORE_MERGE.md)
 
 La Fase 03-B selecciona **Inkling 2 Mini de Thinking Machines Lab** como candidato para Rsec-Core. Granite 3B queda como respaldo técnico. El backend de Inkling se prepara en un entorno WSL2 aislado que conserva la instalación validada en Fase 03-A. El corpus tiene cero aprobaciones humanas y la especialización sigue bloqueada. [Selección](MODEL_BASE_SELECTION.md) · [Compatibilidad y evidencia física](INKLING_COMPATIBILITY.md)
 

@@ -160,7 +160,7 @@ def test_expert_bridge_reuses_actual_legacy_record_contract(tmp_path, subset, de
     "attack",
     ["changed_bytes", "extra_file", "path_traversal", "symlink", "policy_hash", "unknown_version"],
 )
-def test_bundle_tampering_rejected(tmp_path, subset, attack):
+def test_bundle_tampering_rejected(tmp_path, subset, attack, make_symlink):
     source = save(tmp_path / "input.jsonl", subset)
     root = tmp_path / "release"
     curate([source], root, "test")
@@ -169,7 +169,7 @@ def test_bundle_tampering_rejected(tmp_path, subset, attack):
     elif attack == "extra_file":
         (root / "unexpected.txt").write_text("inert")
     elif attack == "symlink":
-        (root / "unexpected").symlink_to(tmp_path / "input.jsonl")
+        make_symlink(root / "unexpected", tmp_path / "input.jsonl")
     else:
         m = read_json(root / "curation_manifest.json")
         if attack == "path_traversal":

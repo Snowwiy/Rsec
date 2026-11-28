@@ -1,3 +1,15 @@
+# Handoff · Fase 03-C · v0.3.0-alpha.4
+
+La rama `feat/rsec-training-stabilization-v0.3.0` y el [PR #9](https://github.com/Snowwiy/Rsec/pull/9) parten de `9989de8`, cabeza del [PR #8](https://github.com/Snowwiy/Rsec/pull/8) al comenzar, sobre la validación de [PR #7](https://github.com/Snowwiy/Rsec/pull/7). Se conservaron los entornos y los pesos existentes. El límite efectivo observado de la RTX 3060 es 153 W y el de la RTX 4070 es 215 W.
+
+Inkling alcanzó 50 pasos QLoRA técnicos con ambas GPU, incluidos 45 tras reconstruir el proceso y cargar el checkpoint del paso 5. El adaptador final volvió a generar en PyTorch tras la recuperación exacta. El `pip check` de Inkling conserva dos conflictos de metadata. Usa el perfil y los informes para reproducir esta evidencia. [Perfil](INKLING_TRAINING_PROFILE.md) · [Resultados](TEST_RESULTS.md) · [Veredictos](REVIEW_BEFORE_MERGE.md)
+
+Las líneas base públicas midieron 29/32 etiquetas de CyberBench y 4/8 casos funcionales de CodeBench con el segundo perfil. Goose completó el flujo de varias herramientas en el fixture. El benchmark físico mantiene la comparativa de generación y telemetría de 4K a 32K. [Baseline](BASELINE_EVALUATION.md) · [CodeBench](CODEBENCH_REPORT.md) · [Goose](GOOSE_AGENT_VALIDATION.md) · [Inferencia](MULTI_GPU_VALIDATION.md)
+
+El usuario debe revisar y firmar los 16 registros del lote 1. La interfaz ofrece diff de propuestas, derechos, agrupación por familias y descarga de eventos firmados. Se conservaron 64 pendientes, cero aprobaciones, cero elegibles y cero gold privado. Antes de especializar se requiere release autorizada, adjudicación de la evaluación independiente y replay revisado. [Abrir la revisión](DATASET_REVIEW_GUIDE.md) · [Gates del piloto](TRAINING_READINESS.md)
+
+---
+
 # Handoff · Fase 03-B · 2026-11-28
 
 La rama de adopción deriva de `e67a961`, la cabeza del PR #7 al inicio de esta fase. El borrador de Fase 03-B usa esa rama como base. El candidato principal es Inkling 2 Mini y Granite 3B queda como respaldo. La ruta de inferencia usa un llama.cpp aislado. La ruta de ajuste técnico tiene su propio entorno Unsloth y descargas fijadas. [PR #7](https://github.com/Snowwiy/Rsec/pull/7) · [PR #8](https://github.com/Snowwiy/Rsec/pull/8) · [Plan de adquisición](MODEL_ACQUISITION_PLAN.md)

@@ -13,7 +13,10 @@ param(
   [ValidateRange(0,1)][int]$MainGpu = 0,
   [ValidateRange(1,64)][int]$Threads = 2,
   [ValidateRange(128,32768)][int]$Context = 2048,
-  [string]$ReviewBundle = 'data/processed/pilot-review-1'
+  [string]$ReviewBundle = 'data/processed/pilot-review-1',
+  [switch]$OpenReview,
+  [string]$Reviewers, [string]$Reviewer, [string]$ReviewerPrivateKey,
+  [string]$ReviewLedger = 'data/reviews/events'
 )
 $ErrorActionPreference = 'Stop'
 $Root = Split-Path $PSScriptRoot -Parent
@@ -105,7 +108,22 @@ try {
       if (!(Test-Path -LiteralPath $ReviewBundle)) {
         Run-Checked $Python @('-m','rsec.cli','data','curate','--input','data/pilot/candidates.jsonl','--version','pilot-review-1','--output',$ReviewBundle)
       }
-      Run-Checked $Python @('-m','rsec.cli','data','review-ui',$ReviewBundle,'--preaudit','audits/phase02b/candidate_preaudit.jsonl','--port',$Port)
+      $reviewArgs = @('-m','rsec.cli','data','review-ui',$ReviewBundle,'--preaudit','audits/phase02b/candidate_preaudit.jsonl','--port',$Port,'--ledger',$ReviewLedger)
+      if ($OpenReview) { $reviewArgs += '--open-browser' }
+      if ($Reviewers -or $Reviewer -or $ReviewerPrivateKey) {
+        if (!$Reviewers -or !$Reviewer -or !$ReviewerPrivateKey) { throw 'Provide all three reviewer options to enable signing' }
+        if (!(Get-Command openssl -ErrorAction SilentlyContinue)) {
+          $git = Get-Command git -ErrorAction SilentlyContinue
+          if ($git -and $git.Source) {
+            $gitBin = Join-Path (Split-Path (Split-Path $git.Source -Parent) -Parent) 'usr/bin'
+            if (Test-Path -LiteralPath (Join-Path $gitBin 'openssl.exe')) {
+              Set-ScopedEnv 'PATH' ($gitBin + [IO.Path]::PathSeparator + $env:PATH)
+            }
+          }
+        }
+        $reviewArgs += @('--reviewers',$Reviewers,'--reviewer',$Reviewer,'--private-key',$ReviewerPrivateKey)
+      }
+      Run-Checked $Python $reviewArgs
     }
     'inference' {
       if (!$Model -or !(Test-Path -LiteralPath $Model -PathType Leaf) -or [IO.Path]::GetExtension($Model) -ine '.gguf') { throw 'Select a local GGUF file' }

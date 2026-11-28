@@ -1,3 +1,26 @@
+# Inkling 2 Mini · Fase 03-C
+
+**INKLING QLORA STABILITY: PASS WITH CONDITIONS. CHECKPOINT RECOVERY: PASS. OPTIMIZER RECOVERY: PASS.** Se hicieron 50 actualizaciones de optimizador en WSL2 con ambas GPU. Un primer proceso paró en el paso 5. Un segundo verificó los hashes del checkpoint, el adaptador, el scheduler y las muestras de los momentos y el contador de AdamW. Recuperó el RNG y ejecutó los 45 pasos restantes. Los checkpoints de 10, 25 y 50 pasaron la verificación local. El adaptador final se puso a cero, se recargó con igualdad exacta y permitió generar 4 tokens en ambas GPU en 10,10 s. Se verificaron 240 cambios en muestras de parámetros LoRA.
+
+| Hito | Tokens acumulados | Tiempo en el tramo desde su arranque | Pérdida del paso | Norma del gradiente |
+|---|---:|---:|---:|---:|
+| 5 | 153 | 18,22 s hasta el paso | 7,31569 | 3,73079 |
+| 10 | 310 | 21,71 s desde el paso 5 | 1,51075 | 20,69939 |
+| 25 | 777 | 58,52 s desde el paso 5 | 0,0004083 | 0,0156645 |
+| 50 | 1 550 | 116,72 s desde el paso 5 | 0,0000611 | 0,0022977 |
+
+El tramo completo después de la reanudación tomó 127,32 s e incluyó las esperas y checkpoints. Procesó 1 397 tokens, a 10,97 tokens/s, o 2,83 s por actualización. La combinación de ambas sesiones midió 10,26 tokens/s en 151,00 s de entrenamiento, con 269,05 y 263,05 s adicionales de carga. Restaurar optimizador y scheduler tomó 0,90 s. La recuperación medida del adaptador final tomó 10,70 s. La pérdida refleja repetición de dos ejemplos de 29 y 33 tokens, con máximo configurado 512. Esta medición caracteriza el fixture y su tasa incluye los tokens de entrada válidos. El uso real con secuencias de 512 tokens o superiores queda pendiente.
+
+| Pico | RTX 4070 | RTX 3060 |
+|---|---:|---:|
+| PyTorch asignado | 9 748,4 MiB | 9 311,5 MiB |
+| VRAM total observada | 11 838 MiB | 10 522 MiB |
+| Temperatura | 41,7 °C | 54,9 °C |
+
+El pico RSS Linux fue 13,86 GiB. En la 4070 quedaron aproximadamente 444 MiB de VRAM física en el peor muestreo. Por ese margen se conservaron rank 8 y las longitudes pequeñas. Los contextos efectivos 1K–4K, rank 16, 100 pasos y la generalización a otros lotes permanecen pendientes. [Perfil reproducible](INKLING_TRAINING_PROFILE.md) · [Telemetría](THERMAL_VALIDATION_REPORT.md)
+
+---
+
 # Inkling 2 Mini · Fase 03-B
 
 El backend específico prepara una copia aislada del entorno CUDA en WSL2. Carga la revisión NF4 local mediante Unsloth, conserva la precisión de los message gates y exige parámetros CUDA en ambas tarjetas. La prueba utiliza únicamente dos conversaciones de aritmética sintética, contexto máximo 512, batch por paso 1, LoRA rank 8 y acumulación configurable. La ruta técnica comprueba pasos con pérdida finita, cambios de pesos LoRA y restauración exacta desde Safetensors. [Arquitectura y versiones](INKLING_COMPATIBILITY.md)

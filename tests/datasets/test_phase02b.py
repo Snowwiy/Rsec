@@ -285,15 +285,23 @@ def test_local_ui_review_can_be_exported(tmp_path, local_reviewer):
         try:
             assert "Rsec review UI" in server.stdout.readline()
             con = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
-            con.request("GET", "/?id=" + row["id"])
+            con.request("GET", "/?batch=1&id=" + row["id"])
             response = con.getresponse()
             body = response.read().decode()
             assert response.status == 200 and "frame-ancestors" in response.getheader(
                 "Content-Security-Policy"
             )
+            assert "Diferencias" not in body and 'name="batch"' in body
+            assert "Procedencia" in body and "Derechos" in body
             token = re.search(r'name="csrf" value="([^"]+)"', body).group(1)
             form = urlencode(
-                {"csrf": token, "id": row["id"], "action": "request_changes", "human": "yes"}
+                {
+                    "csrf": token,
+                    "id": row["id"],
+                    "action": "request_changes",
+                    "human": "yes",
+                    "proposal": "<b>Inert proposed text</b>",
+                }
             )
             headers = {
                 "Content-Type": "application/x-www-form-urlencoded",
@@ -308,6 +316,16 @@ def test_local_ui_review_can_be_exported(tmp_path, local_reviewer):
             saved = con.getresponse()
             saved.read()
             assert saved.status == 303
+            con.request("GET", "/?batch=1&id=" + row["id"])
+            changed = con.getresponse()
+            preview = changed.read().decode()
+            assert "Diferencias" in preview and "&lt;b&gt;Inert proposed text" in preview
+            con.request("GET", "/events")
+            download = con.getresponse()
+            assert download.status == 200 and "attachment" in download.getheader(
+                "Content-Disposition"
+            )
+            assert "Inert proposed text" in download.read().decode()
             con.close()
         finally:
             server.terminate()

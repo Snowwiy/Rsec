@@ -146,14 +146,42 @@ def inspect_checkpoint(directory):
     }
 
 
-def smoke(checkpoint, output, *, steps=2, accumulation=1, attention_only=False):
+def smoke(
+    checkpoint,
+    output,
+    *,
+    steps=2,
+    accumulation=1,
+    attention_only=False,
+    stages=None,
+    stop_after=None,
+    resume=None,
+    context=512,
+    rank=8,
+):
     """Exercise the vendor's single-process layer split using only synthetic text."""
-    if not 1 <= steps <= 4 or not 1 <= accumulation <= 8:
+    if not 1 <= accumulation <= 8 or (not stages and not 1 <= steps <= 4):
         raise RsecError("Use at most four steps and eight accumulation iterations for this fixture")
     if os.environ.get("WORLD_SIZE", "1") != "1":
         raise RsecError("Inkling smoke requires the single-process layer split")
     checkpoint = Path(checkpoint).resolve(strict=True)
     evidence = inspect_checkpoint(checkpoint)
+    if stages:
+        from rsec import inkling_run
+
+        inkling_run.validate_plan(stages, stop_after, resume, context, rank)
+        os.environ["UNSLOTH_MOE_DISABLE_AUTOTUNE"] = "1"
+        os.environ["UNSLOTH_INKLING2_FLEX"] = "0"
+        profile = {
+            "context": context,
+            "rank": rank,
+            "accumulation": accumulation,
+            "attention_only": attention_only,
+            "revision": REVISION,
+            "stages": list(stages),
+        }
+        recovery = inkling_run.recover(resume, profile, stages) if resume else None
+        steps = stages[-1]
     output = Path(output).resolve()
     output.mkdir(parents=True, exist_ok=False)
     for name in (
@@ -173,6 +201,7 @@ def smoke(checkpoint, output, *, steps=2, accumulation=1, attention_only=False):
     from datasets import Dataset
     from peft import get_peft_model_state_dict, set_peft_model_state_dict
     from safetensors.torch import load_file
+    from transformers import TrainerCallback
     from trl import SFTConfig, SFTTrainer
 
     if not torch.cuda.is_available() or torch.cuda.device_count() != 2:
@@ -183,7 +212,7 @@ def smoke(checkpoint, output, *, steps=2, accumulation=1, attention_only=False):
     start = time.perf_counter()
     model, processor = fast_model.from_pretrained(
         model_name=str(checkpoint),
-        max_seq_length=512,
+        max_seq_length=context,
         load_in_4bit=True,
         full_finetuning=False,
         trust_remote_code=False,
@@ -213,8 +242,8 @@ def smoke(checkpoint, output, *, steps=2, accumulation=1, attention_only=False):
         finetune_language_layers=True,
         finetune_attention_modules=True,
         finetune_mlp_modules=not attention_only,
-        r=8,
-        lora_alpha=8,
+        r=rank,
+        lora_alpha=rank,
         lora_dropout=0,
         bias="none",
         use_gradient_checkpointing="unsloth",
@@ -223,6 +252,10 @@ def smoke(checkpoint, output, *, steps=2, accumulation=1, attention_only=False):
     params = {name: value for name, value in model.named_parameters() if value.requires_grad}
     if not params or any("lora_" not in name for name in params):
         raise RsecError("Only LoRA parameters may be trainable in the Inkling smoke")
+    if stages and any(
+        "_message_gate." in name or ".mlp.gate." in name or ".visual." in name for name in params
+    ):
+        raise RsecError("Sensitive gate, router or vision parameters were selected")
     before = {
         name: value.detach().reshape(-1)[:128].cpu().clone() for name, value in params.items()
     }
@@ -239,14 +272,20 @@ def smoke(checkpoint, output, *, steps=2, accumulation=1, attention_only=False):
         )
         for question, answer in pairs
     ]
-    trainer = SFTTrainer(
+    trainer_type, callbacks, stage_stats = SFTTrainer, [], {}
+    if stages:
+        trainer_type, observer, stage_stats = inkling_run.instrument(
+            SFTTrainer, TrainerCallback, torch, output, profile, stages, stop_after, recovery
+        )
+        callbacks = [observer]
+    trainer = trainer_type(
         model=model,
         processing_class=processor,
         train_dataset=Dataset.from_dict({"text": texts}),
         args=SFTConfig(
             output_dir=str(output / "trainer"),
             dataset_text_field="text",
-            max_length=512,
+            max_length=context,
             per_device_train_batch_size=1,
             gradient_accumulation_steps=accumulation,
             max_steps=steps,
@@ -254,10 +293,14 @@ def smoke(checkpoint, output, *, steps=2, accumulation=1, attention_only=False):
             optim="adamw_8bit",
             seed=3407,
             logging_steps=1,
-            save_strategy="no",
+            save_strategy="steps" if stages else "no",
+            save_steps=steps + 1,
+            include_num_input_tokens_seen="non_padding" if stages else "no",
+            logging_nan_inf_filter=not stages,
             report_to="none",
             packing=False,
         ),
+        callbacks=callbacks,
     )
     trainer = train_on_responses_only(
         trainer,
@@ -265,12 +308,13 @@ def smoke(checkpoint, output, *, steps=2, accumulation=1, attention_only=False):
         response_part="<|message_model|>",
     )
     start = time.perf_counter()
-    stats = trainer.train()
+    stats = trainer.train(resume_from_checkpoint=str(recovery[0]) if stages and recovery else None)
     for index in range(2):
         torch.cuda.synchronize(index)
     elapsed = time.perf_counter() - start
     loss = float(stats.training_loss)
-    if stats.global_step != steps or not math.isfinite(loss):
+    final_step = stage_stats.get("stopped_at_gate", steps)
+    if stats.global_step != final_step or not math.isfinite(loss):
         raise RsecError("Expected each requested optimizer step and finite training loss")
     changed = sum(
         not torch.equal(value.detach().reshape(-1)[:128].cpu(), before[name])
@@ -279,10 +323,13 @@ def smoke(checkpoint, output, *, steps=2, accumulation=1, attention_only=False):
     if not changed:
         raise RsecError("LoRA parameters did not update")
     peak = [torch.cuda.max_memory_allocated(i) for i in range(2)]
-    adapter = output / "adapter"
     start = time.perf_counter()
-    model.save_pretrained(adapter, safe_serialization=True, save_embedding_layers=False)
-    processor.save_pretrained(adapter)
+    if stages:
+        adapter = output / "trainer" / f"checkpoint-{final_step}"
+    else:
+        adapter = output / "adapter"
+        model.save_pretrained(adapter, safe_serialization=True, save_embedding_layers=False)
+        processor.save_pretrained(adapter)
     adapter_file = adapter / "adapter_model.safetensors"
     digest = sha256(adapter_file)
     save_seconds = time.perf_counter() - start
@@ -299,6 +346,43 @@ def smoke(checkpoint, output, *, steps=2, accumulation=1, attention_only=False):
         raise RsecError("Restored Inkling adapter differs from the saved tensors")
     if digest != sha256(adapter_file):
         raise RsecError("Inkling adapter changed during recovery")
+    if stages:
+        if recovery and (
+            not all(stage_stats["recovery"].get(key) for key in ("optimizer", "scheduler", "rng"))
+            or digest == recovery[1]["files"]["adapter_model.safetensors"]
+        ):
+            raise RsecError("Full training recovery or continued adapter updates were not verified")
+        if recovery and final_step == steps:
+            start_inference = time.perf_counter()
+            try:
+                model.eval()
+                prompt = processor.apply_chat_template(
+                    [{"role": "user", "content": pairs[0][0]}],
+                    tokenize=False,
+                    add_generation_prompt=True,
+                    reasoning_effort="none",
+                )
+                tokenizer = getattr(processor, "tokenizer", processor)
+                inputs = tokenizer(prompt, return_tensors="pt", add_special_tokens=False)
+                inputs = inputs.to(model.get_input_embeddings().weight.device)
+                with torch.inference_mode():
+                    tokens = model.generate(**inputs, max_new_tokens=4, do_sample=False)
+                count = tokens.shape[-1] - inputs["input_ids"].shape[-1]
+                if count < 1:
+                    raise RsecError("Adapted model returned no new tokens")
+                stage_stats["adapter_inference"] = {
+                    "completed": True,
+                    "new_tokens": count,
+                    "elapsed_s": time.perf_counter() - start_inference,
+                }
+            except (RuntimeError, ValueError, TypeError, AttributeError, RsecError) as exc:
+                stage_stats["adapter_inference"] = {"completed": False, "error": type(exc).__name__}
+        evidence.update(
+            stages=stage_stats,
+            profile=profile,
+            peak_resident_bytes=inkling_run.resident_bytes(),
+            trainable_parameters=sum(p.numel() for p in params.values()),
+        )
     evidence.update(
         status="CUDA_LAYER_SPLIT_MEASURED",
         devices=[torch.cuda.get_device_name(i) for i in range(2)],
@@ -309,9 +393,9 @@ def smoke(checkpoint, output, *, steps=2, accumulation=1, attention_only=False):
             for device in {p.device for p in model.parameters()}
         },
         peak_allocated_bytes=peak,
-        steps=steps,
-        context=512,
-        rank=8,
+        steps=final_step,
+        context=context,
+        rank=rank,
         accumulation=accumulation,
         attention_only=attention_only,
         loss=loss,
@@ -333,9 +417,22 @@ def add_arguments(parser):
     parser.add_argument("--steps", type=int, default=2)
     parser.add_argument("--accumulation", type=int, default=1)
     parser.add_argument("--attention-only", action="store_true")
+    parser.add_argument("--stages", nargs="+", type=int)
+    parser.add_argument("--stop-after", type=int)
+    parser.add_argument("--resume", type=Path)
+    parser.add_argument("--context", type=int, default=512)
+    parser.add_argument("--rank", type=int, default=8)
 
 
 def dispatch(args):
+    if args.stages:
+        from rsec.inkling_run import validate_plan
+
+        if args.smoke_output is None:
+            raise RsecError("A progressive fixture needs an output directory")
+        validate_plan(args.stages, args.stop_after, args.resume, args.context, args.rank)
+    elif args.resume or args.stop_after or args.context != 512 or args.rank != 8:
+        raise RsecError("Recovery and profile options require --stages")
     if args.smoke_output is None:
         if args.uuid:
             raise RsecError("GPU UUIDs are only used with --smoke-output")
@@ -364,7 +461,22 @@ def dispatch(args):
     ]
     if args.attention_only:
         command.append("--attention-only")
-    supervise_process(args.uuid, args.smoke_output, command, timeout=1200)
+    if args.stages:
+        command.extend(
+            [
+                "--stages",
+                *map(str, args.stages),
+                "--context",
+                str(args.context),
+                "--rank",
+                str(args.rank),
+            ]
+        )
+        if args.stop_after:
+            command.extend(["--stop-after", str(args.stop_after)])
+        if args.resume:
+            command.extend(["--resume", str(args.resume)])
+    supervise_process(args.uuid, args.smoke_output, command, timeout=2400 if args.stages else 1200)
     return json.loads((output / "validation.json").read_text(encoding="utf-8"))
 
 
@@ -379,6 +491,11 @@ def main():
         steps=args.steps,
         accumulation=args.accumulation,
         attention_only=args.attention_only,
+        stages=args.stages,
+        stop_after=args.stop_after,
+        resume=args.resume,
+        context=args.context,
+        rank=args.rank,
     )
 
 

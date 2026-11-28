@@ -1,3 +1,11 @@
+# Entrenamiento · Fase 03-C
+
+**DATASET RELEASE: BLOCKED. TRAINING READINESS: BLOCKED.** El fixture técnico de Inkling alcanzó 50 pasos y recuperó adaptador, optimizador, scheduler y RNG en un proceso nuevo. El corpus tiene 64 candidatos pendientes, cero aprobaciones humanas, cero registros elegibles y cero ejemplos gold privados adjudicados.
+
+El siguiente paso humano es revisar el lote 1 de 16 registros, cuatro familias bilingües pareadas de seguridad de IA y seguridad de aplicaciones. Si pasan todos los gates, congelar ese primer conjunto para ensayar los componentes del piloto con el mismo perfil de atención, y adjudicar la evaluación gold independiente antes de una especialización. Para el primer piloto de especialización se requiere una release firmada y mixta, replay con los mismos controles de derechos y revisión, referencias de evaluación congeladas y un plan de reversión. [Guía de revisión](DATASET_REVIEW_GUIDE.md) · [Derechos](DATASET_READINESS.md) · [Perfil QLoRA](INKLING_TRAINING_PROFILE.md) · [Baseline](BASELINE_EVALUATION.md)
+
+---
+
 # Entrenamiento · Fase 03-B
 
 **DATASET READINESS BLOCKED. TRAINING READINESS BLOCKED.** Inkling 2 Mini es el candidato de Rsec-Core. El corpus conserva 64 borradores SFT y cero aprobaciones humanas. Hay cero casos gold independientes aprobados. No se ha iniciado entrenamiento especializado.

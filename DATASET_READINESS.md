@@ -1,3 +1,26 @@
+# Estado de datos · Fase 03-C
+
+**DATASET RIGHTS PASS WITH CONDITIONS. EXPERT REVIEW BLOCKED. DATASET RELEASE BLOCKED.** El bundle local validado contiene 64 candidatos SFT pendientes. Los 64 tienen derechos documentados en el registro congelado para pasar a revisión. Hay 0 bloqueados por derechos dentro de ese bundle y 0 elegibles para entrenamiento sin aprobación. Los 32 casos públicos de CyberBench, los 12 de CodeBench y los tres índices de referencia quedan fuera de SFT.
+
+| Lote | Dominios | Candidatos pendientes |
+|---|---|---:|
+| 1 | Seguridad de IA y seguridad de aplicaciones | 16 |
+| 2 | Criptografía e identidad y DFIR | 16 |
+| 3 | GRC y seguridad de infraestructura | 16 |
+| 4 | SOC y gestión de vulnerabilidades | 16 |
+
+Los lotes mantienen juntas las familias y sus traducciones. Empieza por el lote 1. Tras cada revisión, conserva el evento Ed25519 y la vinculación por hash. Un primer lote de hasta 16 aprobaciones permite comprobar la release interna según su cobertura de familias. El piloto de 500–1 000 sigue sujeto a calidad, derechos y evaluación independiente. La proporción 45/30/15/10 para defensa, programación, ingeniería/DevSecOps y razonamiento es una hipótesis para un experimento posterior medido en ejemplos y tokens efectivos. [Guía de revisión](DATASET_REVIEW_GUIDE.md)
+
+## Fuentes candidatas para ampliar el corpus
+
+- **Código original del propietario.** Registra la autorización explícita por ruta y versión, las exclusiones y la publicación permitida. Las pruebas y ejemplos adjudicados conservan familias separadas.
+- **Ejemplos de documentación de Python.** La PSF documenta la oferta de licencia 0BSD para ejemplos, recetas y código desde Python 3.8.6. Verifica cada fragmento y fija la revisión antes de incorporarlo. [Licencia oficial de Python](https://docs.python.org/3/license.html)
+- **Fragmentos de código de MDN.** El archivo de licencia distingue las contribuciones de código posteriores al 20 de agosto de 2010 bajo CC0 y las anteriores bajo MIT. Evalúa el historial de cada fragmento y registra por separado los derechos de texto explicativo. [Licencia del repositorio MDN](https://github.com/mdn/content/blob/main/LICENSE.md)
+
+Las fuentes candidatas requieren su ficha de procedencia, licencia, derechos de entrenamiento y redistribución antes de adquirir material para el corpus. Los casos de CodeBench, CyberBench y sus familias permanecen reservados.
+
+---
+
 # Estado de datos · Fase 02-B
 
 **DATASET READINESS FAIL.** Preauditoría asistida completa en los 96 casos previos, 0 decisiones humanas, 0 ejemplos elegibles, 0 gold privado. El track de software suma 12 casos de evaluación pública y un archivo SQLite con autorización acotada a uso local. No suma ejemplos SFT aprobados. La reserva por defecto tiene 54 casos. Consulta [preauditoría](EXPERT_CURATION_REPORT.md), [derechos](DATASET_LICENSE_REPORT.md) y [gates](TRAINING_READINESS.md).

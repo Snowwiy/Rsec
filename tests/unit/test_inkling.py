@@ -3,8 +3,9 @@ from runpy import run_path
 
 import pytest
 
-from rsec import inkling
+from rsec import inkling, inkling_run
 from rsec.errors import RsecError
+from rsec.utils import write_json
 
 
 def test_inference_aggregates_global_and_sliding_window_kv_buffers():
@@ -17,6 +18,28 @@ def test_inference_aggregates_global_and_sliding_window_kv_buffers():
         "llama_kv_cache: CUDA1 KV buffer size = 54.19 MiB\n"
     )
     assert parse(log) == {"CUDA0": 345.31, "CUDA1": 326.19}
+
+
+def test_progressive_resume_requires_complete_unmodified_local_checkpoint(tmp_path):
+    profile = {"rank": 8}
+    with pytest.raises(RsecError, match="progressive"):
+        inkling_run.validate_plan([5, 25], None, None, 512, 8)
+    with pytest.raises(RsecError, match="complete"):
+        inkling_run.checkpoint_files(tmp_path)
+    for name in inkling_run.REQUIRED:
+        (tmp_path / name).write_text(name)
+    write_json(
+        tmp_path / inkling_run.RECORD,
+        {
+            "step": 5,
+            "profile": profile,
+            "files": inkling_run.checkpoint_files(tmp_path),
+        },
+    )
+    assert inkling_run.recover(tmp_path, profile, [5, 10])[1]["step"] == 5
+    (tmp_path / "optimizer.pt").write_text("tampered")
+    with pytest.raises(RsecError, match="integrity"):
+        inkling_run.recover(tmp_path, profile, [5, 10])
 
 
 def configuration():

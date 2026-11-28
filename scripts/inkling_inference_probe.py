@@ -33,6 +33,31 @@ def request(port, path, data=None, timeout=15):
         return json.loads(body)
 
 
+def time_to_first_token(port, prompt):
+    start = time.perf_counter()
+    data = {
+        "prompt": prompt,
+        "n_predict": 4,
+        "temperature": 0,
+        "ignore_eos": True,
+        "cache_prompt": False,
+        "stream": True,
+    }
+    with closing(http.client.HTTPConnection("127.0.0.1", port, timeout=290)) as conn:
+        conn.request("POST", "/completion", json.dumps(data), {"Content-Type": "application/json"})
+        response = conn.getresponse()
+        if response.status != 200:
+            raise ValueError(f"Streaming completion returned HTTP {response.status}")
+        for _ in range(40):
+            line = response.readline(65536)
+            if not line:
+                break
+            if line.startswith(b"data:") and line[5:].strip() != b"[DONE]":
+                if json.loads(line[5:]).get("content"):
+                    return time.perf_counter() - start
+    raise ValueError("Streaming completion emitted no text token")
+
+
 def solid_red():
     def chunk(name, data):
         return (
@@ -211,7 +236,7 @@ def validate(args):
             raise RuntimeError("Thermal limit or throttling")
         if t >= 80:
             print(f"Thermal warning: {t:.1f} °C", flush=True)
-        if row["elapsed"] >= 780:
+        if row["elapsed"] >= (1080 if args.baseline_gguf_sha else 780):
             raise TimeoutError("Inference deadline reached")
 
     def watch():
@@ -315,9 +340,43 @@ def validate(args):
                 for key, value in response["timings"].items()
                 if isinstance(value, (float, int))
             }
-            report["requests"][context] = {**timings, "wall_seconds": time.perf_counter() - start}
+            report["requests"][context] = {
+                **timings,
+                "wall_seconds": time.perf_counter() - start,
+                "start_offset_s": start - started,
+            }
             if timings.get("prompt_n", 0) < count - 8 or timings.get("predicted_n") != 12:
                 raise RuntimeError("The requested context and output length were not processed")
+            if args.ttft:
+                try:
+                    report["requests"][context]["ttft_seconds"] = time_to_first_token(port, prompt)
+                except (OSError, ValueError) as error:
+                    report["requests"][context]["ttft_error"] = type(error).__name__
+        if args.baseline_gguf_sha:
+            from rsec.inkling_baseline import collect
+
+            if not re.fullmatch(r"[a-f0-9]{64}", args.baseline_gguf_sha):
+                raise ValueError("Provide the verified GGUF SHA-256 from model acquisition")
+            try:
+                result = collect(
+                    request,
+                    port,
+                    dest / "baseline",
+                    args.baseline_gguf_sha,
+                    {
+                        "context": args.context,
+                        "split": args.split,
+                        "kv_cache": args.cache,
+                        "reasoning_budget": args.reasoning_budget,
+                        "backend": "llama.cpp",
+                    },
+                )
+                report["baselines"] = {
+                    name: {key: value for key, value in track.items() if isinstance(value, int)}
+                    for name, track in result.items()
+                }
+            except (OSError, RuntimeError, ValueError, KeyError) as exc:
+                report["baseline_error"] = str(exc)
         if args.goose_driver:
             driver = subprocess.Popen(["bash", str(args.goose_driver), str(port), str(dest)])
             children.append(driver)
@@ -392,6 +451,8 @@ def main():
     cli.add_argument("--split", default="1,1")
     cli.add_argument("--reasoning-budget", type=int, default=128, metavar="0-999")
     cli.add_argument("--quality", action="store_true")
+    cli.add_argument("--ttft", action="store_true")
+    cli.add_argument("--baseline-gguf-sha", help="Also collect development baselines")
     cli.add_argument("--goose-driver", type=Path, help="Explicit local integration driver")
     return validate(cli.parse_args())
 

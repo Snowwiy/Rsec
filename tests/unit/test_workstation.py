@@ -7,7 +7,7 @@ import pytest
 from rsec import local, thermal
 
 
-def test_inventory_paths_formats_and_external_links(tmp_path):
+def test_inventory_paths_formats_and_external_links(tmp_path, make_symlink):
     library = tmp_path / "AI Local"
     base = library / "offline base"
     base.mkdir(parents=True)
@@ -21,7 +21,7 @@ def test_inventory_paths_formats_and_external_links(tmp_path):
     (adapter / "config.json").write_text("[")
     (library / "test.gguf").write_bytes(b"GGUF\x03\0\0\0")
     (library / "bad.gguf").touch()
-    (library / "loop").symlink_to(library, target_is_directory=True)
+    make_symlink(library / "loop", library, directory=True)
     rows = local.inventory(library)
     by_name = {r["name"]: r for r in rows["models"]}
     assert set(by_name) == {"offline base", "adapter", "test.gguf", "bad.gguf"}

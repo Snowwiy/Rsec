@@ -8,11 +8,13 @@ import re
 import secrets
 from collections import Counter
 from datetime import date
+from difflib import unified_diff
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlencode, urlsplit
 
 from rsec.data import load_rows
+from rsec.datasets.linkage import related
 from rsec.datasets.registry import Registry
 from rsec.datasets.release import read_candidates, validate_bundle
 from rsec.datasets.review import Decision
@@ -38,6 +40,31 @@ def load_context(bundle):
     return {r.id: r for r in read_candidates([root / "records.jsonl"])}, Registry(
         root / "source_registry.json"
     )
+
+
+def review_batches(rows, registry):
+    """Keep related translations together and bring rights-cleared candidates forward."""
+    ordered = sorted(
+        rows.values(),
+        key=lambda row: (
+            not registry.permission(row.source_id, row.purpose),
+            row.domain,
+            row.origin_id,
+            row.language,
+            row.id,
+        ),
+    )
+    groups, _ = related(ordered)
+    batches = []
+    current = []
+    for group in sorted(groups, key=min):
+        if current and len(current) + len(group) > 16:
+            batches.append(current)
+            current = []
+        current.extend(ordered[index] for index in sorted(group))
+    if current:
+        batches.append(current)
+    return batches
 
 
 def export_reviews(bundle, reviewer_registry, ledger, output, import_events=None):
@@ -82,9 +109,18 @@ def export_reviews(bundle, reviewer_registry, ledger, output, import_events=None
 
 
 def serve(
-    bundle, ledger, port, reviewer_registry=None, reviewer_id=None, private_key=None, preaudit=None
+    bundle,
+    ledger,
+    port,
+    reviewer_registry=None,
+    reviewer_id=None,
+    private_key=None,
+    preaudit=None,
+    *,
+    open_browser=False,
 ):
     rows, registry = load_context(bundle)
+    batches = review_batches(rows, registry)
     evidence = (
         {
             r["id"]: r
@@ -128,9 +164,11 @@ def serve(
 
     def page(query):
         selected = rows.get(query.get("id", ""))
+        batch = query.get("batch", "all")
+        batch_index = {str(i): group for i, group in enumerate(batches, 1)}
         filtered = [
             r
-            for r in rows.values()
+            for r in (rows.values() if batch == "all" else batch_index.get(batch, []))
             if all(
                 not query.get(key) or getattr(r, key) == query[key]
                 for key in ("domain", "difficulty", "language")
@@ -141,8 +179,16 @@ def serve(
             f'<label>{k} <input name="{k}" value="{field(query.get(k, ""))}"></label> '
             for k in ("id", "domain", "difficulty", "language", "status")
         )
+        filters += '<label>Lote <select name="batch"><option value="all">Todos</option>'
+        filters += "".join(
+            f'<option value="{number}"{(" selected" if number == batch else "")}>'
+            f"{number} ({len(group)})</option>"
+            for number, group in batch_index.items()
+        )
+        filters += "</select></label>"
         links = "".join(
-            f'<li><a href="/?{urlencode({"id": r.id})}">{field(r.id)}</a> · {field(state(r))}</li>'
+            f'<li><a href="/?{field(urlencode({**query, "id": r.id}))}">{field(r.id)}</a>'
+            f" · {field(r.domain)} · {field(r.difficulty)} · {field(r.language)} · {field(state(r))}</li>"
             for r in filtered
         )
         counters = {
@@ -151,10 +197,28 @@ def serve(
             )
             for key in ("state", "domain", "language", "difficulty")
         }
+        counters["rights"] = {
+            "cleared_for_review": sum(
+                registry.permission(r.source_id, r.purpose) for r in rows.values()
+            ),
+            "blocked": sum(not registry.permission(r.source_id, r.purpose) for r in rows.values()),
+        }
         detail = ""
         if selected:
             source = registry.get(selected.source_id)
             detail = f"<h2>{field(selected.id)}</h2><p>{field(source.name)} · {field(source.license)}</p>"
+            rights = (
+                "documentados"
+                if registry.permission(selected.source_id, selected.purpose)
+                else "bloqueados"
+            )
+            detail += (
+                f"<p>{field(selected.domain)} · {field(selected.difficulty)} · "
+                f"{field(selected.language)} · {field(state(selected))}</p>"
+                f"<p>Procedencia {field(selected.source_revision)} · {field(selected.origin_id)}. "
+                f"Derechos para {field(selected.purpose)} {rights}.</p>"
+                f"<p>{field(source.training_conditions)}</p>"
+            )
             detail += "".join(
                 f'<p><a rel="noreferrer" href="{field(r.url)}">{field(r.id)}</a></p>'
                 for r in selected.references
@@ -164,6 +228,7 @@ def serve(
             )
             if selected.code:
                 detail += f"<h3>Código</h3><pre><code>{highlight(selected.code)}</code></pre>"
+            detail += f"<h3>Evidencia</h3><pre>{field(selected.evidence)}</pre>"
             detail += (
                 "<h3>Preauditoría</h3><pre>"
                 + field(json.dumps(evidence.get(selected.id, {}), indent=2, ensure_ascii=False))
@@ -173,10 +238,26 @@ def serve(
                 f"<p>{field(e.event.action)} · {field(e.event.decision.reviewer_id)}</p><pre>{field(e.event.comments)}\n{field(e.event.proposed_answer or '')}</pre>"
                 for e in details(selected)
             )
+            answer = next(
+                (m.content for m in reversed(selected.messages) if m.role == "assistant"), ""
+            )
+            for item in details(selected):
+                if item.event.proposed_answer:
+                    diff = "\n".join(
+                        unified_diff(
+                            answer.splitlines(),
+                            item.event.proposed_answer.splitlines(),
+                            fromfile="original",
+                            tofile="propuesta",
+                            lineterm="",
+                        )
+                    )
+                    detail += f"<h4>Diferencias</h4><pre>{field(diff)}</pre>"
             if reviewers:
                 options = "".join(
                     f'<option value="{x}">{x}</option>'
                     for x in ("comment", "request_changes", "quarantine", "reject", "approve")
+                    if x != "approve" or rights == "documentados"
                 )
                 checks = "".join(
                     f'<label><input type="checkbox" name="checks" value="{x}">{x}</label><br>'
@@ -187,6 +268,7 @@ def serve(
             '<!doctype html><html lang="es"><meta charset="utf-8"><title>Rsec revisión local</title><h1>Rsec · Revisión local</h1>'
             + f'<pre>{field(json.dumps(counters, ensure_ascii=False, indent=2))}</pre><form method="get">{filters}<button>Filtrar</button></form>'
             + detail
+            + ('<p><a href="/events">Descargar eventos firmados</a></p>' if reviewers else "")
             + "<ul>"
             + links
             + "</ul></html>"
@@ -220,9 +302,14 @@ def serve(
         def log_message(self, *_args):
             pass
 
-        def send(self, status, body, location=None):
+        def send(self, status, body, location=None, *, jsonl_download=False):
             self.send_response(status)
-            self.send_header("Content-Type", "text/html; charset=utf-8")
+            mime = "application/x-ndjson" if jsonl_download else "text/html"
+            self.send_header("Content-Type", mime + "; charset=utf-8")
+            if jsonl_download:
+                self.send_header(
+                    "Content-Disposition", 'attachment; filename="rsec-review-events.jsonl"'
+                )
             self.send_header(
                 "Content-Security-Policy",
                 "default-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
@@ -242,7 +329,12 @@ def serve(
 
         def do_GET(self):
             target = urlsplit(self.path)
-            if not self.local() or target.path != "/" or len(self.path) > 4096:
+            if not self.local() or len(self.path) > 4096:
+                return self.send(404, "No disponible")
+            if target.path == "/events" and reviewers:
+                body = "".join(history[key].model_dump_json() + "\n" for key in sorted(history))
+                return self.send(200, body, jsonl_download=True)
+            if target.path != "/":
                 return self.send(404, "No disponible")
             query = {k: v[0] for k, v in parse_qs(target.query).items()}
             return self.send(200, page(query))
@@ -269,6 +361,8 @@ def serve(
                     return self.send(403, "Confirmación requerida")
                 row = rows[form["id"][0]]
                 action = form["action"][0]
+                if action == "approve" and not registry.permission(row.source_id, row.purpose):
+                    return self.send(409, "Derechos de uso pendientes")
                 record_hash = content_hash(row)
                 decision = Decision(
                     record_id=row.id,
@@ -307,6 +401,10 @@ def serve(
 
     with HTTPServer(("127.0.0.1", port), Handler) as server:
         print(f"Rsec review UI: http://{address}", flush=True)
+        if open_browser:
+            import webbrowser
+
+            webbrowser.open(f"http://{address}/?batch=1&status=pending")
         try:
             server.serve_forever()
         except KeyboardInterrupt:

@@ -22,6 +22,7 @@ def add_commands(commands, data, benchmark):
     ui.add_argument("--reviewer")
     ui.add_argument("--private-key")
     ui.add_argument("--preaudit")
+    ui.add_argument("--open-browser", action="store_true")
     review = data.add_parser(
         "review-export", help="Verify signed review events and export compatible curation decisions"
     )
@@ -120,6 +121,7 @@ def dispatch_data(args):
             args.reviewer,
             args.private_key,
             args.preaudit,
+            open_browser=args.open_browser,
         )
     if args.action == "review-export":
         from rsec.datasets.review_ui import export_reviews

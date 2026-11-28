@@ -51,7 +51,7 @@ def test_hash_mismatch_never_published_and_invalid_range(tmp_path, monkeypatch):
         download.download_source(source(b"expected"), path, [])
 
 
-def test_retries_exhausted_symlinks_and_size(tmp_path, monkeypatch):
+def test_retries_exhausted_symlinks_and_size(tmp_path, monkeypatch, make_symlink):
     monkeypatch.setattr(download, "check_url", lambda *a: None)
     monkeypatch.setattr(download.time, "sleep", lambda *a: None)
     calls = []
@@ -67,7 +67,7 @@ def test_retries_exhausted_symlinks_and_size(tmp_path, monkeypatch):
         download.download_source(source(b"fixture"), path, [])
     assert len(calls) == 3
     partial = tmp_path / "out.part"
-    partial.symlink_to(tmp_path / "outside")
+    make_symlink(partial, tmp_path / "outside")
     with pytest.raises(RsecError, match="Symlink"):
         download.download_source(source(b"fixture"), path, [])
     partial.unlink()

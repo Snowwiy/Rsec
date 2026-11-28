@@ -293,6 +293,12 @@ def test_local_ui_review_can_be_exported(tmp_path, local_reviewer):
             )
             assert "Diferencias" not in body and 'name="batch"' in body
             assert "Procedencia" in body and "Derechos" in body
+            assert 'href="/review.css"' in body and '<progress id="review-progress"' in body
+            assert 'name="action" value="approve"' in body
+            con.request("GET", "/review.css")
+            styles = con.getresponse()
+            assert styles.getheader("Content-Type") == "text/css; charset=utf-8"
+            assert "color-scheme:dark" in styles.read().decode()
             token = re.search(r'name="csrf" value="([^"]+)"', body).group(1)
             form = urlencode(
                 {
@@ -312,6 +318,10 @@ def test_local_ui_review_can_be_exported(tmp_path, local_reviewer):
             denied.read()
             assert denied.status == 403 and not ledger.exists()
             headers["Origin"] = f"http://127.0.0.1:{port}"
+            con.request("POST", "/decision", form + "&id=second-record", headers)
+            bulk = con.getresponse()
+            bulk.read()
+            assert bulk.status == 400 and not ledger.exists()
             con.request("POST", "/decision", form, headers)
             saved = con.getresponse()
             saved.read()

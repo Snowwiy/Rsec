@@ -13,7 +13,7 @@ from pathlib import Path
 from rsec.data import load_rows
 from rsec.datasets.evidence import Prediction, score_codebench
 from rsec.datasets.software import CODEBENCH, load_codebench
-from rsec.utils import digest, jsonl, sha256
+from rsec.utils import digest, jsonl, sha256, write_json
 
 ISOLATED_LIMITS = """
 import resource
@@ -59,6 +59,10 @@ else:
     elif mode == "unchanged":
         result = args
 print(json.dumps(result, allow_nan=False))
+"""
+COMPILE = """
+with open("/solution.py", "rb") as file:
+    compile(file.read(), "/solution.py", "exec", dont_inherit=True)
 """
 
 # Public checks. Inputs and expectations remain outside the submission's file.
@@ -187,12 +191,27 @@ def verify(binary):
         )
 
 
-def evaluate(binary, predictions, output):
+def evaluate(binary, predictions, output, capture=None):
     verify(binary)
     output.mkdir(exist_ok=False)
     cases = {case.id: case for case in load_codebench(CODEBENCH)}
     harness = digest([sha256(Path(__file__)), sha256(binary)])
     records = []
+    captures = list(load_rows(capture)) if capture else []
+    capture_by_id = {row["id"]: row for row in captures}
+    if capture and (len(captures) != len(capture_by_id) or set(capture_by_id) != set(cases)):
+        raise ValueError("Capture must bind exactly one response for each CodeBench case")
+    counts = dict.fromkeys(
+        (
+            "truncated",
+            "complete",
+            "complete_incorrect",
+            "format_errors",
+            "compilation_errors",
+            "functional_errors",
+        ),
+        0,
+    )
     with tempfile.TemporaryDirectory() as temporary:
         root = Path(temporary)
         solution, task = root / "solution.py", root / "task.json"
@@ -202,28 +221,48 @@ def evaluate(binary, predictions, output):
             if not case.unit_checks:
                 continue
             function, checks = CHECKS[case.family]
+            response = json.loads(pred.response)
             try:
-                source = json.loads(json.loads(pred.response))["code"]
+                source = json.loads(response)["code"]
             except (TypeError, KeyError, ValueError):
-                source = ""
-            if not isinstance(source, str) or len(source.encode()) > 24_000:
-                source = ""
-            solution.write_text(source, encoding="utf-8")
-            results = {}
-            for check, (args, expected, mode) in checks.items():
-                task.write_text(json.dumps({"function": function, "args": args, "mode": mode}))
-                code, observed = sandbox(
-                    binary,
-                    RUNNER,
-                    (
-                        (solution, "/solution.py"),
-                        (task, "/task.json"),
-                    ),
-                )
-                try:
-                    results[check] = code == 0 and json.loads(observed) == expected
-                except (ValueError, UnicodeError):
-                    results[check] = False
+                source = None
+            ended_by_limit = False
+            if capture:
+                proof = capture_by_id[case.id]
+                if (
+                    proof["response"] != response
+                    or proof["response_sha256"] != digest(response)
+                    or proof["case_sha256"] != pred.case_sha256
+                ):
+                    raise ValueError("Generation capture and bound prediction differ")
+                ended_by_limit = proof.get("finish") == "length"
+            results = dict.fromkeys(checks, False)
+            if ended_by_limit:
+                counts["truncated"] += 1
+            elif not isinstance(source, str) or not source.strip() or len(source.encode()) > 24_000:
+                counts["format_errors"] += 1
+            else:
+                counts["complete"] += 1
+                solution.write_text(source, encoding="utf-8")
+                compile_code, _ = sandbox(binary, COMPILE, ((solution, "/solution.py"),))
+                if compile_code:
+                    counts["compilation_errors"] += 1
+                    counts["complete_incorrect"] += 1
+                else:
+                    for check, (args, expected, mode) in checks.items():
+                        task.write_text(
+                            json.dumps({"function": function, "args": args, "mode": mode})
+                        )
+                        code, observed = sandbox(
+                            binary, RUNNER, ((solution, "/solution.py"), (task, "/task.json"))
+                        )
+                        try:
+                            results[check] = code == 0 and json.loads(observed) == expected
+                        except (ValueError, UnicodeError):
+                            pass
+                    if not all(results.values()):
+                        counts["functional_errors"] += 1
+                        counts["complete_incorrect"] += 1
             records.append(
                 {
                     "prediction_sha256": pred.fingerprint(),
@@ -233,9 +272,17 @@ def evaluate(binary, predictions, output):
             )
     unit = output / "unit-evidence.jsonl"
     jsonl(unit, records)
-    return score_codebench(
+    score = score_codebench(
         CODEBENCH, [predictions], unit, harness, [1, 2, 5], output / "score.json"
     )
+    if capture:
+        total = counts["complete"]
+        counts["pass_at_1_complete"] = (
+            (total - counts["complete_incorrect"]) / total if total else None
+        )
+        write_json(output / "completion.json", {**counts, "capture_sha256": sha256(capture)})
+        return {**score, "completion": counts}
+    return score
 
 
 def main():
@@ -243,12 +290,18 @@ def main():
     cli.add_argument("bubblewrap", type=Path)
     cli.add_argument("--predictions", type=Path)
     cli.add_argument("--output", type=Path)
+    cli.add_argument(
+        "--capture", type=Path, help="Raw completion evidence bound to the predictions"
+    )
     args = cli.parse_args()
-    if bool(args.predictions) != bool(args.output):
+    if bool(args.predictions) != bool(args.output) or (args.capture and not args.predictions):
         cli.error("Specify predictions and output together")
     if args.predictions:
         print(
-            json.dumps(evaluate(args.bubblewrap.resolve(), args.predictions, args.output), indent=2)
+            json.dumps(
+                evaluate(args.bubblewrap.resolve(), args.predictions, args.output, args.capture),
+                indent=2,
+            )
         )
     else:
         verify(args.bubblewrap.resolve())

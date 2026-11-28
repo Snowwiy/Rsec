@@ -92,7 +92,30 @@ def supervise(uuids, directory, warn=80, stop=85, *, mode=None, watch=None):
     )
 
 
-def supervise_process(uuids, directory, argv, *, warn=80, stop=85, watch=None, timeout=180):
+def memory_snapshot(pid=None):
+    wanted = {"MemAvailable", "Cached", "SwapFree", "SwapTotal"}
+    values = {}
+    for line in Path("/proc/meminfo").read_text().splitlines():
+        name, value = line.split(":", 1)
+        if name in wanted:
+            values[name] = int(value.split()[0]) * 1024
+    if values.keys() != wanted:
+        raise ValueError("WSL memory telemetry is incomplete")
+    if pid:
+        status = Path(f"/proc/{pid}/status")
+        try:
+            for line in status.read_text().splitlines():
+                name, _, value = line.partition(":")
+                if name in {"VmRSS", "VmSwap"}:
+                    values[name] = int(value.split()[0]) * 1024
+        except FileNotFoundError:
+            pass
+    return values
+
+
+def supervise_process(
+    uuids, directory, argv, *, warn=80, stop=85, watch=None, timeout=180, memory_guard=False
+):
     """Limit the worker's visible devices and abort on telemetry loss or overheating."""
     watched = list(dict.fromkeys([*uuids, *(watch or [])]))
     if (
@@ -109,6 +132,9 @@ def supervise_process(uuids, directory, argv, *, warn=80, stop=85, watch=None, t
     started = time.monotonic()
     samples = []
     status = "interrupted"
+    reason = None
+    marker = os.environ.get("RSEC_ABORT_FILE")
+    original_swap = None
     try:
         while True:
             rows = sample(watched)
@@ -116,6 +142,19 @@ def supervise_process(uuids, directory, argv, *, warn=80, stop=85, watch=None, t
             samples.append(
                 {"elapsed": time.monotonic() - started, "devices": rows, "warning": hottest >= warn}
             )
+            if memory_guard:
+                memory = memory_snapshot(proc.pid if proc is not None else None)
+                samples[-1]["memory"] = memory
+                if proc is None:
+                    original_swap = memory["SwapFree"]
+                    if memory["MemAvailable"] < 14 * 1024**3:
+                        raise RuntimeError("WSL memory before launch is below 14 GiB")
+                elif memory["MemAvailable"] < 512 * 1024**2:
+                    raise RuntimeError("WSL available memory is below 512 MiB")
+                if original_swap - memory["SwapFree"] > 1024**3:
+                    raise RuntimeError("WSL swap grew by more than 1 GiB")
+            if marker and Path(marker).exists():
+                raise RuntimeError("Windows host requested a safety stop")
             if any(
                 str(row.get(flag, "")).casefold() in {"active", "yes"}
                 for row in rows.values()
@@ -138,6 +177,9 @@ def supervise_process(uuids, directory, argv, *, warn=80, stop=85, watch=None, t
                 status = "completed"
                 return
             time.sleep(1)
+    except (RuntimeError, OSError, ValueError) as error:
+        reason = str(error)
+        raise
     finally:
         if proc is not None and proc.poll() is None:
             if os.name == "posix":
@@ -147,7 +189,13 @@ def supervise_process(uuids, directory, argv, *, warn=80, stop=85, watch=None, t
             proc.wait()
         write_json(
             directory / "thermal.json",
-            {"status": status, "warning_c": warn, "stop_c": stop, "samples": samples},
+            {
+                "status": status,
+                "warning_c": warn,
+                "stop_c": stop,
+                "samples": samples,
+                "reason": reason,
+            },
         )
 
 

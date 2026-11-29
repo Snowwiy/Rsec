@@ -15,6 +15,7 @@ from collections import defaultdict
 from contextlib import closing, suppress
 from pathlib import Path
 
+from rsec.host_memory import allocation_gate
 from rsec.thermal import THERMAL_FLAGS, memory_snapshot, sample
 
 
@@ -192,8 +193,20 @@ def validate(args):
         raise ValueError("Prompt test context exceeds server context")
     if not 0 <= args.reasoning_budget <= 999:
         raise ValueError("Reasoning budget must be between 0 and 999")
-    if not 64 <= args.baseline_max_tokens <= 1024:
-        raise ValueError("Baseline response budget must be between 64 and 1024")
+    if not 64 <= args.baseline_max_tokens <= (2048 if args.budgeted_code else 1024):
+        raise ValueError("Baseline response budget exceeds the selected protocol")
+    if args.budgeted_code and (
+        args.baseline_track != "code"
+        or not args.baseline_gguf_sha
+        or args.baseline_max_tokens < 512
+    ):
+        raise ValueError("Measured CodeBench budgets require a pinned GGUF and at least 512 tokens")
+    if (
+        os.name == "posix"
+        and "microsoft" in os.uname().release.casefold()
+        and not all(os.environ.get(key) for key in ("RSEC_ABORT_FILE", "RSEC_MEMORY_SNAPSHOT"))
+    ):
+        raise ValueError("Start WSL2 Inkling through the Windows host memory guard")
     if args.baseline_only and not args.baseline_gguf_sha:
         raise ValueError("Baseline-only mode needs a verified GGUF digest")
     if args.baseline_only:
@@ -286,6 +299,7 @@ def validate(args):
         env["RSEC_LLAMA_UBATCH"] = "128"
     log_path = dest / "llama.log"
     wrapper = Path.cwd() / "scripts/llama_wsl.sh"
+    allocation_gate("GGUF weight load", 22 * 1024, 8 * 1024)
     with log_path.open("wb") as log:
         server = subprocess.Popen(
             ["bash", str(wrapper), str(args.model), *uuids],
@@ -311,6 +325,7 @@ def validate(args):
         else:
             raise RuntimeError("llama.cpp startup deadline")
         report["load_seconds"] = time.perf_counter() - started
+        allocation_gate("GGUF inference", 768, 256)
         runtime_log = log_path.read_text(encoding="utf-8", errors="replace")
         gpu_buffers = {
             f"CUDA{gpu}": float(size)
@@ -391,6 +406,7 @@ def validate(args):
                     },
                     only=args.baseline_track,
                     max_tokens=args.baseline_max_tokens,
+                    budgeted_code=args.budgeted_code,
                 )
                 report["baselines"] = {
                     name: {key: value for key, value in track.items() if isinstance(value, int)}
@@ -475,6 +491,7 @@ def main():
     cli.add_argument("--ttft", action="store_true")
     cli.add_argument("--baseline-gguf-sha", help="Also collect development baselines")
     cli.add_argument("--baseline-track", choices=("cyber", "code"))
+    cli.add_argument("--budgeted-code", action="store_true")
     cli.add_argument(
         "--baseline-only", action="store_true", help="Skip context fixtures and use bounded batches"
     )

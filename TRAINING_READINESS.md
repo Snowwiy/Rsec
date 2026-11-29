@@ -1,3 +1,9 @@
+# Preparación de especialización · Fase 03-E
+
+**PILOT TRAINING READINESS BLOCKED.** Pendientes salud del host y autorización física, longitudes representativas, procedencia del corpus, aprobación individual, release, replay autorizado y gold independiente. No hay throughput adicional ni datos para estimar un piloto. Conserva 45/30/15/10 como mezcla experimental en registros y tokens efectivos. Repite evaluación de retención en código, defensa, razonamiento, ambos idiomas, visión, tool calling y esquemas estructurados antes de promover un adaptador. [Guardas](HOST_STABILITY_REPORT.md) · [Datos](DATASET_READINESS.md)
+
+---
+
 # Entrenamiento · Fase 03-D
 
 **PILOT TRAINING READINESS BLOCKED.** Hay cero ejemplos elegibles y cero casos gold privados adjudicados. Antes del piloto se requiere aprobación individual, derechos efectivos, release mixta firmada, replay revisado y prueba independiente congelada. El piloto de 16 ejemplos se usa para probar la liberación.

@@ -10,6 +10,7 @@ from urllib.parse import parse_qs, urlsplit
 
 from rsec.data import load_rows
 from rsec.datasets.linkage import related
+from rsec.datasets.pilot_audit import training_hold
 from rsec.datasets.registry import Registry
 from rsec.datasets.release import read_candidates, validate_bundle
 from rsec.datasets.review import Decision
@@ -260,8 +261,13 @@ def serve(
                     if key in FIELDS
                 }
                 action = form["action"][0]
-                if action == "approve" and not registry.permission(row.source_id, row.purpose):
+                if action == "approve" and (
+                    training_hold(row) or not registry.permission(row.source_id, row.purpose)
+                ):
                     return self.send(409, "Derechos de uso pendientes")
+                comments = form.get("comments", [""])[0].strip()
+                if action == "request_changes" and not comments:
+                    return self.send(400, "Indica el motivo de la corrección")
                 record_hash = content_hash(row)
                 decision = Decision(
                     record_id=row.id,
@@ -278,7 +284,7 @@ def serve(
                     revision_sha256=digest([row.id, record_hash]),
                     domain=row.domain,
                     action=action,
-                    comments=form.get("comments", [""])[0],
+                    comments=comments,
                     proposed_answer=form.get("proposal", [None])[0],
                 )
                 if action in {"approve", "reject"} and any(

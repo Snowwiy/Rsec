@@ -1,3 +1,11 @@
+# Compatibilidad · Fase 03-E
+
+`pip check` en el entorno existente confirmó dos conflictos. Unsloth 2026.11.12 exige Transformers ≤5.17.0 y Zoo 2026.11.12 ≤5.18.0. El entorno tiene 5.24.0, con soporte nativo de Inkling2Loop. Los tags compatibles con los topes no incluyen ese módulo. PEFT, TRL, BitsAndBytes, Accelerate, Torch 2.8.0+cu128 y Triton 3.4.0 se conservan. La carga e importaciones de fases anteriores constituyen evidencia histórica. Esta fase verificó metadata del entorno y layout de activos sin importar CUDA ni instalar otra combinación. [Transformers 5.24.0](https://github.com/huggingface/transformers/tree/v5.24.0/src/transformers/models/inkling2_loop)
+
+La ruta de menor memoria para servir adaptadores es mantener Safetensors PEFT separados y validar en proceso la base cuantizada, generación, esquema OpenAI y Goose. El adaptador local conservó integridad de hashes. La conversión GGUF depende del mapeo Inkling y el runtime fijado. La fusión, la visión con adaptador y tool calling quedan pendientes de autorización y evidencia. [Reporte upstream del conversor](https://github.com/ggml-org/llama.cpp/issues/33054)
+
+---
+
 # Compatibilidad de Inkling 2 Mini · Fase 03-D
 
 `pip check` volvió a mostrar las dos incompatibilidades del entorno aislado. Los tags oficiales de Transformers 5.17.0 y 5.18.0 existen y no incluyen el módulo nativo de Inkling2Loop. 5.24.0 sí incluye ese módulo. Por ello no se instaló una versión inferior, ni se modificó metadata para silenciar el resolvedor. Conserva el entorno como excepción local documentada y verifica un lock compatible cuando el upstream permita la versión nativa. [Transformers 5.17.0](https://github.com/huggingface/transformers/tree/v5.17.0/src/transformers/models) · [Transformers 5.18.0](https://github.com/huggingface/transformers/tree/v5.18.0/src/transformers/models) · [Inkling2Loop en 5.24.0](https://github.com/huggingface/transformers/tree/v5.24.0/src/transformers/models/inkling2_loop)

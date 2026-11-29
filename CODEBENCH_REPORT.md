@@ -1,3 +1,11 @@
+# CodeBench · Fase 03-E
+
+**CODEBENCH COMPLETION PENDING.** Se añadió un carril optativo `--baseline-track code --baseline-only --budgeted-code --baseline-max-tokens 2048`. Calcula el prompt con la plantilla del servidor y su tokenizer, reserva 128 tokens, rechaza ventanas que dejan menos de 512 y conserva una solicitud por caso. Registra prompt, presupuesto asignado, stop nativo y salida cruda. Una finalización por longitud sigue separada de la compilación y de la corrección funcional. El protocolo nuevo pasó mocks y queda sin validar físicamente. [API llama.cpp](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md#post-apply-template-apply-chat-template-to-a-conversation)
+
+La referencia histórica se conserva: 4/8 completos, 4 truncados, pass@1 50 % global y 100 % condicionado; ninguna puntuación nueva. Los ejercicios y su evaluación aislada siguen vigentes. El reintento requiere autorización y guardia. [Baseline](BASELINE_EVALUATION.md)
+
+---
+
 # Rsec-CodeBench · Fase 03-D
 
 El diagnóstico vincula las terminaciones originales a cada predicción. Distingue truncamiento, formato inválido, error de compilación aislada y fallo funcional. El denominador del pass@1 global es de ocho casos Python. El pass@1 condicionado cuenta solo respuestas completas con código. Los casos, referencias y pruebas se conservaron.

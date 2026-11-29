@@ -1,3 +1,9 @@
+# Estado de datos · Fase 03-E
+
+**DATASET RIGHTS BLOCKED. HUMAN REVIEW BLOCKED.** 64 pendientes y 64 retenidos por procedencia y derechos, cuatro propuestas prioritarias y cero aprobados/elegibles. El catálogo de programación incorpora tres fuentes fijadas, con ingestión y entrenamiento retenidos. La fase aporta el mecanismo de revisión y ruta de alta real; no existe un ledger verificado en la ubicación configurada. Cualquier revisión autorizada debe vincularse al original y volver a pasar derechos, controles y firma individual. [Calidad](DATASET_GENERATOR_AUDIT.md) · [Derechos](DATASET_LICENSE_REPORT.md)
+
+---
+
 # Estado de datos · Fase 03-D
 
 Hay 64 borradores pendientes, cero decisiones humanas verificadas y cero elegibles. La fuente original se vincula con `rsec-pilot` y la revisión `generator-1.0.0`. Se regeneraron los 64 registros en un directorio temporal y coincidieron byte a byte con la revisión del repositorio. El registro documenta derechos de los escenarios originales y deja los documentos externos como referencias con sus derechos propios. Una decisión técnica no amplía esos permisos. Si una revisión incorpora contenido de procedencia incierta, servicios comerciales o material de terceros, debe obtener autorización efectiva por revisión antes de intentar la liberación. [Generador](src/rsec/datasets/pilot.py) · [Derechos](docs/LICENSE_MATRIX.md)

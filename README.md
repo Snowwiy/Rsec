@@ -1,4 +1,6 @@
-# Rsec AI · v0.3.0-alpha.5
+# Rsec AI · v0.3.0-alpha.6
+
+Phase 03-E investigates the reported WHEA restart, hardens host memory preflight, audits 64 frozen candidates and holds their training rights pending provenance. Heavy validation remains suspended. [Host stability](HOST_STABILITY_REPORT.md) · [Pilot audit](DATASET_GENERATOR_AUDIT.md) · [Verdicts](REVIEW_BEFORE_MERGE.md)
 
 Phase 03-D adds bounded representative-length fixtures, memory guards for the workstation, and a bilingual review dashboard. Human approval and a signed release still gate specialization. [Memory](MEMORY_PRESSURE_REPORT.md) · [Review guide](DATASET_REVIEW_GUIDE.md) · [Verdicts](REVIEW_BEFORE_MERGE.md)
 

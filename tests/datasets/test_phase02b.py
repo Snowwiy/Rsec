@@ -294,7 +294,8 @@ def test_local_ui_review_can_be_exported(tmp_path, local_reviewer):
             assert "Diferencias" not in body and 'name="batch"' in body
             assert "Procedencia" in body and "Derechos" in body
             assert 'href="/review.css"' in body and '<progress id="review-progress"' in body
-            assert 'name="action" value="approve"' in body
+            assert 'name="action" value="approve"' not in body
+            assert "Autorización de entrenamiento y procedencia" in body
             con.request("GET", "/review.css")
             styles = con.getresponse()
             assert styles.getheader("Content-Type") == "text/css; charset=utf-8"
@@ -318,6 +319,20 @@ def test_local_ui_review_can_be_exported(tmp_path, local_reviewer):
             denied.read()
             assert denied.status == 403 and not ledger.exists()
             headers["Origin"] = f"http://127.0.0.1:{port}"
+            con.request(
+                "POST",
+                "/decision",
+                form.replace("action=request_changes", "action=approve"),
+                headers,
+            )
+            held = con.getresponse()
+            held.read()
+            assert held.status == 409 and not ledger.exists()
+            con.request("POST", "/decision", form, headers)
+            missing_reason = con.getresponse()
+            missing_reason.read()
+            assert missing_reason.status == 400 and not ledger.exists()
+            form += "&comments=Revision+test"
             con.request("POST", "/decision", form + "&id=second-record", headers)
             bulk = con.getresponse()
             bulk.read()
@@ -377,7 +392,7 @@ def test_gpu_telemetry_keeps_fields_and_no_cpu_fallback(monkeypatch):
 
 
 def test_mixed_replay_preserves_eval_and_revalidates_materialized_split(
-    tmp_path, subset, decision_for
+    tmp_path, subset, decision_for, test_only_promotion
 ):
     from rsec.data import validate_release
     from rsec.datasets.registry import Registry

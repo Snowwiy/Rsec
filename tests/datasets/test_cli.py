@@ -64,7 +64,9 @@ def test_all_dataset_commands_run_without_torch(tmp_path, capsys):
     )
 
 
-def test_cli_expert_fixture_split_and_versioning(tmp_path, subset, decision_for):
+def test_cli_expert_fixture_split_and_versioning(
+    tmp_path, subset, decision_for, test_only_promotion
+):
     path = tmp_path / "input.jsonl"
     jsonl(path, subset)
     decisions = tmp_path / "decisions.jsonl"

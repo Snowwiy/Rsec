@@ -4,13 +4,24 @@ from pathlib import Path
 
 from rsec.data import Record, load_rows
 from rsec.datasets.linkage import approximate_duplicates, contamination, related
+from rsec.datasets.pilot_audit import training_hold
 from rsec.datasets.quality import inspect_candidate, normalize, summarize
 from rsec.datasets.registry import Registry
 from rsec.datasets.review import apply_decisions
 from rsec.datasets.schema import Candidate, content_hash
 from rsec.datasets.stats import statistics
 from rsec.errors import RsecError
-from rsec.utils import confined, digest, identifier, jsonl, read_json, sha256, write_json
+from rsec.utils import (
+    atomic_write,
+    bounded_read,
+    confined,
+    digest,
+    identifier,
+    jsonl,
+    read_json,
+    sha256,
+    write_json,
+)
 
 
 def read_candidates(paths):
@@ -148,6 +159,8 @@ def legacy(row, group, registry):
 
 
 def export_sft(rows, output, registry, decisions, taxonomy, seed, reserved):
+    if any(training_hold(row) for row in rows):
+        raise RsecError("Pilot provenance is held for review; SFT export is blocked")
     output = Path(output)
     splits, links = split_rows(rows, seed)
     output.mkdir(parents=True, exist_ok=False)
@@ -158,7 +171,7 @@ def export_sft(rows, output, registry, decisions, taxonomy, seed, reserved):
     jsonl(output / "curation_records.jsonl", [r.model_dump() for r in rows])
     jsonl(output / "reviews.jsonl", decisions)
     jsonl(output / "reserved.jsonl", [r.model_dump() for r in reserved])
-    write_json(output / "source_registry.json", read_json(registry.path))
+    atomic_write(output / "source_registry.json", bounded_read(registry.path))
     write_json(output / "taxonomy.json", taxonomy)
     jsonl(output / "rejected_records.jsonl", [])
     write_json(
@@ -274,16 +287,22 @@ def curate(
     jsonl(output / "reserved.jsonl", [r.model_dump() for r in reserved])
     write_json(output / "quality_report.json", quality)
     write_json(output / "statistics.json", statistics(clean))
-    write_json(output / "source_registry.json", read_json(registry_path))
+    atomic_write(output / "source_registry.json", bounded_read(registry_path))
     write_json(output / "taxonomy.json", taxonomy)
-    eligible = [r for r in clean if r.purpose == "sft" and r.review.status == "EXPERT REVIEWED"]
+    eligible = [
+        r
+        for r in clean
+        if r.purpose == "sft" and r.review.status == "EXPERT REVIEWED" and not training_hold(r)
+    ]
+    quality["held_training_rights"] = sum(training_hold(row) for row in clean)
+    quality["eligible_sft"] = len(eligible)
     enough_families = bool(eligible) and len(related(eligible)[0]) >= 3
     quality["sft_release"] = (
         "available"
         if enough_families
         else "BLOCKED: fewer than three expert-approved families"
         if eligible
-        else "BLOCKED: no expert-approved examples"
+        else "BLOCKED: no expert-approved examples with cleared training rights"
     )
     if enough_families:
         export_sft(eligible, output / "sft", registry, decisions, taxonomy, seed, reserved)
@@ -294,6 +313,7 @@ def curate(
             "sft": quality["sft_release"],
             "training_readiness": "NOT READY",
             "expert_approved_sft": len(eligible),
+            "held_training_rights": quality["held_training_rights"],
         },
     )
     manifest(
@@ -351,6 +371,8 @@ def validate_sft(root):
     if registry.hash != m["registry_hash"] or digest(taxonomy) != m["taxonomy_hash"]:
         raise RsecError("SFT policy snapshot mismatch")
     rows = read_candidates([root / "curation_records.jsonl"])
+    if any(training_hold(row) for row in rows):
+        raise RsecError("Pilot provenance is held for review; SFT release is blocked")
     apply_decisions(rows, list(load_rows(root / "reviews.jsonl")), registry.hash)
     if len({r.id for r in rows}) != len(rows) or any(
         r.review.status != "EXPERT REVIEWED" or r.purpose != "sft" for r in rows

@@ -40,3 +40,8 @@ Adversarial tests verify invalid schema/rights/reference rejection, secret/PII q
 No approved SFT examples or independently expert-authored/adjudicated gold. No externally sourced SFT permission decision. No semantic universal dedupe/translation or hallucination detector. No isolated dynamic remediation runner. Human identities are not authenticated by the local attestation schema. Public development benchmark case-rating aggregation does not yet bind a model prediction. Small scenarios omit advanced/expert code depth and many subcategories/languages. Shared generator authorship prevents claims of independent expert benchmark construction.
 
 Zero quarantine/rejects reflects a small controlled input and does not prove that real untrusted inputs are safe. Rights, privacy, technical review and independence gates remain mandatory even with high test coverage. See [review procedure](docs/DATASET_REVIEW_GUIDE.md).
+# Calidad del corpus · Fase 03-E
+
+Se auditaron 64/64 borradores y sus 32 orígenes bilingües; 64 requieren mejorar la validación y cuatro requieren corrección prioritaria de alcance. Pasaron esquema, referencia registrada y coincidencia mecánica ES/EN. La auditoría documenta criterios técnicos y de privacidad por caso y conserva la valoración semántica pendiente. Los hashes del generador y el benchmark congelado conservan su función histórica. [Inventario de 64 registros](DATASET_GENERATOR_AUDIT.md)
+
+---

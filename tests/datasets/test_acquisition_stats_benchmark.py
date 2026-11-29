@@ -298,7 +298,7 @@ def test_human_rubric_scores_bound_to_content_and_no_fake_gold(tmp_path):
 
 
 @pytest.mark.ml
-def test_phase2_sft_bridge_real_trl_targets(tmp_path, subset, decision_for):
+def test_phase2_sft_bridge_real_trl_targets(tmp_path, subset, decision_for, test_only_promotion):
     pytest.importorskip("torch")
     pytest.importorskip("trl")
     from trl import SFTConfig, SFTTrainer

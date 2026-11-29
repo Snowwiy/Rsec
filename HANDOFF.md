@@ -1,3 +1,13 @@
+# Handoff · Fase 03-E · v0.3.0-alpha.6
+
+La rama depende de `e15cbaa`, cabeza validada del PR #11, todavía abierto. Los PR #7–#10 figuran fusionados; 08 y 09 se integraron en ramas dependientes y #10 llevó `dev` a `main` conservando el contenido hasta 03-A. Se conservaron cambios y ramas.
+
+El WHEA 18 del 28 de noviembre fue fatal y reportó Cache Hierarchy Error. Hay episodios anteriores y la causa raíz sigue sin confirmarse. La fase completó auditoría e integridad acotada, pruebas ligeras y preparación del supervisor. Las cargas físicas siguen suspendidas. [Estabilidad](HOST_STABILITY_REPORT.md) · [Memoria](MEMORY_PRESSURE_REPORT.md)
+
+Bloqueos restantes: autorización de reanudación tras validar estabilidad, resolución de derechos, alta real y decisiones individuales, corpus mixto, gold, CodeBench 03-E y validaciones del adaptador. Las cuatro propuestas prioritarias son material de revisión. [Auditoría](DATASET_GENERATOR_AUDIT.md) · [Alta](REVIEWER_SECURITY.md) · [Veredictos](REVIEW_BEFORE_MERGE.md)
+
+---
+
 # Handoff · Fase 03-D · v0.3.0-alpha.5
 
 Los PR #7, #8 y #9 figuran fusionados. `dev` llegó al #7. La rama `feat/rsec-pilot-readiness-v0.3.0` parte de `a0a299d`, la fusión del #9 en la rama de adopción de Inkling, cuyo árbol coincide con `2d284fb`. Así se conservan las fases ya validadas sin incluir sus diffs nuevamente en el PR de la Fase 03-D.

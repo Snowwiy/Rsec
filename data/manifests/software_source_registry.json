@@ -93,6 +93,87 @@
           "revision": "95170adc372e2a3d7ca664c3f3673a5258b0dd78"
         }
       ]
+    },
+    {
+      "id": "go-strings-1-23",
+      "name": "Go standard library strings package",
+      "url": "https://github.com/golang/go/blob/6885bad7dd86880be6929c02085e5c7a67ff2887/src/strings/strings.go",
+      "organization": "The Go Authors / Go project",
+      "version": "6885bad7dd86880be6929c02085e5c7a67ff2887",
+      "checked_at": "2026-11-29",
+      "license": "BSD-3-Clause plus separate PATENTS notice",
+      "license_url": "https://github.com/golang/go/blob/6885bad7dd86880be6929c02085e5c7a67ff2887/LICENSE",
+      "public_access": true,
+      "download_allowed": false,
+      "training_allowed": false,
+      "redistribution_allowed": false,
+      "training_conditions": "Check file and test provenance, preserve attribution and assess applicability of patent conditions. Record scope and rights for each item before enabling training.",
+      "redistribution_conditions": "Evaluate dataset and derived-model distribution independently and record the authorization and attribution.",
+      "restrictions": "This catalog entry authorizes no acquisition, training or redistribution. Keep benchmark material separate.",
+      "format": "Pinned source file",
+      "quality_estimate": "Candidate for reproducible programming exercises",
+      "domains": [
+        "software_engineering"
+      ],
+      "status": "REVIEW REQUIRED",
+      "review_method": "Official commit, file presence and license checked; item-level training and output policy pending.",
+      "intended_uses": [
+        "sft"
+      ]
+    },
+    {
+      "id": "rust-core-iter-1-85",
+      "name": "Rust core iterator module",
+      "url": "https://github.com/rust-lang/rust/blob/4d91de4e48198da2e33413efdcd9cd2cc0c46688/library/core/src/iter/mod.rs",
+      "organization": "Rust Project contributors",
+      "version": "4d91de4e48198da2e33413efdcd9cd2cc0c46688",
+      "checked_at": "2026-11-29",
+      "license": "MIT OR Apache-2.0, subject to per-file exceptions",
+      "license_url": "https://github.com/rust-lang/rust/blob/4d91de4e48198da2e33413efdcd9cd2cc0c46688/LICENSE-MIT",
+      "public_access": true,
+      "download_allowed": false,
+      "training_allowed": false,
+      "redistribution_allowed": false,
+      "training_conditions": "Inspect the file attribution, exceptions and tests; choose and document the applicable license and notices. Record scope and rights for each item before enabling training.",
+      "redistribution_conditions": "Evaluate dataset and derived-model distribution independently and record the authorization and attribution.",
+      "restrictions": "This catalog entry authorizes no acquisition, training or redistribution. Keep benchmark material separate.",
+      "format": "Pinned source file",
+      "quality_estimate": "Candidate for reproducible programming exercises",
+      "domains": [
+        "software_engineering"
+      ],
+      "status": "REVIEW REQUIRED",
+      "review_method": "Official commit, file presence and license checked; item-level training and output policy pending.",
+      "intended_uses": [
+        "sft"
+      ]
+    },
+    {
+      "id": "typescript-core-5-7",
+      "name": "TypeScript compiler core utilities",
+      "url": "https://github.com/microsoft/TypeScript/blob/a5e123d9e0690fcea92878ea8a0a382922009fc9/src/compiler/core.ts",
+      "organization": "Microsoft and TypeScript contributors",
+      "version": "a5e123d9e0690fcea92878ea8a0a382922009fc9",
+      "checked_at": "2026-11-29",
+      "license": "Apache-2.0 project license with per-file and third-party notice review",
+      "license_url": "https://github.com/microsoft/TypeScript/blob/a5e123d9e0690fcea92878ea8a0a382922009fc9/LICENSE.txt",
+      "public_access": true,
+      "download_allowed": false,
+      "training_allowed": false,
+      "redistribution_allowed": false,
+      "training_conditions": "Verify that the selected item falls under the project license; account for NOTICE, changes and third-party attributions. Record scope and rights for each item before enabling training.",
+      "redistribution_conditions": "Evaluate dataset and derived-model distribution independently and record the authorization and attribution.",
+      "restrictions": "This catalog entry authorizes no acquisition, training or redistribution. Keep benchmark material separate.",
+      "format": "Pinned source file",
+      "quality_estimate": "Candidate for reproducible programming exercises",
+      "domains": [
+        "software_engineering"
+      ],
+      "status": "REVIEW REQUIRED",
+      "review_method": "Official commit, file presence and license checked; item-level training and output policy pending.",
+      "intended_uses": [
+        "sft"
+      ]
     }
   ]
 }

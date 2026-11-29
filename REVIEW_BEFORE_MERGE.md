@@ -1,3 +1,47 @@
+# Revisión · Fase 03-D · v0.3.0-alpha.5
+
+| Veredicto | Estado | Evidencia o condición |
+|---|---|---|
+| HOST MEMORY STABILITY | FAIL | La carga mapeada alcanzó 488 MiB de margen. La ruta se retiró y se añadió reserva preventiva |
+| REPRESENTATIVE SEQUENCE VALIDATION | BLOCKED | Las cinco bandas pasaron la comprobación CPU. Cero pasos CUDA en esta fase |
+| QLORA STABILITY | BLOCKED | Las cargas se detuvieron por compromiso de Windows. La evidencia de 50 pasos cortos de 03-C sigue vigente |
+| DEPENDENCY COMPATIBILITY | PASS WITH CONDITIONS | Dos conflictos declarados de Unsloth y Zoo con Transformers |
+| THERMAL STABILITY | PASS WITH CONDITIONS | Sin throttling durante las cargas observadas. Falta una sesión representativa |
+| CODEBENCH COMPLETION | BLOCKED | Capturas nuevas interrumpidas. La captura 03-C conservó 50 % global e informó 100 % en respuestas completas |
+| CYBERBENCH SEMANTIC REVIEW | PENDING | Tres discrepancias localizadas, adjudicación humana pendiente |
+| DATASET RIGHTS | PASS WITH CONDITIONS | Fuente y revisión documentadas. Terceros y derivados requieren comprobación individual |
+| HUMAN APPROVAL | BLOCKED | Cero decisiones humanas verificadas |
+| GOLD INDEPENDENCE | BLOCKED | Cero casos privados adjudicados |
+| DATASET RELEASE | BLOCKED | Cero elegibles |
+| ADAPTER INFERENCE | PASS WITH CONDITIONS | Carga local PEFT verificada en fase anterior. Endpoint, Goose y conversión GGUF del adaptador pendientes |
+| PILOT TRAINING READINESS | BLOCKED | Release firmada, replay autorizado y gold independiente pendientes |
+
+---
+
+# Revisión · Fase 03-C · v0.3.0-alpha.4
+
+| Veredicto | Estado | Evidencia o condición |
+|---|---|---|
+| DEPENDENCY COMPATIBILITY | PASS WITH CONDITIONS | Perfil físico estable. Persisten dos incompatibilidades de metadata Unsloth y Transformers |
+| INKLING QLORA STABILITY | PASS WITH CONDITIONS | 50 pasos sintéticos con rank 8 y ejemplos cortos en dos GPU |
+| CHECKPOINT RECOVERY | PASS | Checkpoint del paso 5 cargado por un proceso nuevo. El adaptador final volvió a generar |
+| OPTIMIZER RECOVERY | PASS | AdamW, scheduler y RNG verificados |
+| THERMAL STABILITY | PASS WITH CONDITIONS | Sesiones moderadas con telemetría. Falta un perfil prolongado representativo |
+| POWER LIMIT VALIDATION | PASS | 153 W efectivos para la RTX 3060 en Windows y WSL2 |
+| INFERENCE PERFORMANCE | PASS WITH CONDITIONS | Cuatro entradas entre 4K y 32K con KV Q8_0 y repetición 4K F16. Descenso medido de throughput en 32K |
+| CYBERBENCH BASELINE | PASS WITH CONDITIONS | 29/32 etiquetas exactas públicas. Adjudicación y gold independiente pendientes |
+| CODEBENCH BASELINE | PASS WITH CONDITIONS | Pass@1 de 50 % en 8 casos de Python. Rúbrica de diseño y gold independiente pendientes |
+| GOOSE AGENT READINESS | PASS WITH CONDITIONS | Tres lecturas, error recuperado, cambio permitido, regresión y JSON de cierre |
+| DATASET RIGHTS | PASS WITH CONDITIONS | Derechos de los 64 candidatos registrados para revisión. Fuentes de expansión y replay pendientes de validación individual |
+| EXPERT REVIEW | BLOCKED | Cero decisiones firmadas |
+| DATASET RELEASE | BLOCKED | Cero candidatos elegibles |
+| ADAPTER EXPORT | PASS WITH CONDITIONS | Safetensors PEFT cargado y probado. Conversión GGUF y fusión pendientes |
+| TRAINING READINESS | BLOCKED | Release mixta firmada y gold independiente pendientes |
+
+Revisar el manifiesto del checkpoint, la frontera del aislamiento y los gates del corpus junto a CI. Los resultados publicados son agregados. Los UUID, pesos, registros sensibles y datos personales se conservan en el área privada. [Evidencia de pruebas](TEST_RESULTS.md) · [Línea base](BASELINE_EVALUATION.md) · [Revisión humana](DATASET_REVIEW_GUIDE.md)
+
+---
+
 # Revisión · Fase 03-A · v0.3.0-alpha.2
 
 Revisar los resultados locales y cada workflow del encabezado del [PR #7](https://github.com/Snowwiy/Rsec/pull/7). Verificar escaneo histórico de Gitleaks, selección por UUID, detención del propio proceso y privacidad de informes. Los resultados técnicamente aprobados corresponden a las cargas publicadas en el informe. Un Transformer completo bajo FSDP, el soporte de agente y la especialización conservan sus condiciones. La aprobación de infraestructura es independiente de los gates de modelo y corpus. [Evidencia de pruebas](TEST_RESULTS.md)

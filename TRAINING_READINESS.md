@@ -1,3 +1,35 @@
+# Entrenamiento · Fase 03-D
+
+**PILOT TRAINING READINESS BLOCKED.** Hay cero ejemplos elegibles y cero casos gold privados adjudicados. Antes del piloto se requiere aprobación individual, derechos efectivos, release mixta firmada, replay revisado y prueba independiente congelada. El piloto de 16 ejemplos se usa para probar la liberación.
+
+Para estimar una corrida, suma los tokens efectivos de las conversaciones elegibles por banda y divide cada subtotal por su throughput de entrenamiento medido. Registra además los tokens objetivo que entran en la pérdida. Ajusta pasos según microbatch, acumulación y épocas. Añade una carga inicial y el tiempo de cada checkpoint y recuperación. Estima energía usando potencia de placa medida en esa carga y almacenamiento a partir del tamaño de un checkpoint real multiplicado por la retención elegida. Los 10,26 tokens/s históricos de entradas de 29/33 no sustentan el cálculo de una época representativa. [Perfil](INKLING_TRAINING_PROFILE.md) · [Derechos y revisión](DATASET_READINESS.md)
+
+El mecanismo existente `rsec data benchmark gold-import` valida la procedencia y las adjudicaciones, vincula hashes y compara contra reservas y material de entrenamiento. Congela la evaluación privada con ese mecanismo antes de ajustar hiperparámetros. [Implementación](src/rsec/datasets/gold.py)
+
+Los tokens elegibles por época siguen en cero y no se obtuvo una tasa de entrenamiento representativa en esta estación. Por eso la duración, energía y checkpoints de un piloto de 500–1 000 ejemplos aún no se pueden estimar con evidencia representativa de Inkling. [Validación de longitudes](QLORA_VALIDATION_REPORT.md)
+
+---
+
+# Entrenamiento · Fase 03-C
+
+**DATASET RELEASE: BLOCKED. TRAINING READINESS: BLOCKED.** El fixture técnico de Inkling alcanzó 50 pasos y recuperó adaptador, optimizador, scheduler y RNG en un proceso nuevo. El corpus tiene 64 candidatos pendientes, cero aprobaciones humanas, cero registros elegibles y cero ejemplos gold privados adjudicados.
+
+El siguiente paso humano es revisar el lote 1 de 16 registros, cuatro familias bilingües pareadas de seguridad de IA y seguridad de aplicaciones. Si pasan todos los gates, congelar ese primer conjunto para ensayar los componentes del piloto con el mismo perfil de atención, y adjudicar la evaluación gold independiente antes de una especialización. Para el primer piloto de especialización se requiere una release firmada y mixta, replay con los mismos controles de derechos y revisión, referencias de evaluación congeladas y un plan de reversión. [Guía de revisión](DATASET_REVIEW_GUIDE.md) · [Derechos](DATASET_READINESS.md) · [Perfil QLoRA](INKLING_TRAINING_PROFILE.md) · [Baseline](BASELINE_EVALUATION.md)
+
+---
+
+# Entrenamiento · Fase 03-B
+
+**DATASET READINESS BLOCKED. TRAINING READINESS BLOCKED.** Inkling 2 Mini es el candidato de Rsec-Core. El corpus conserva 64 borradores SFT y cero aprobaciones humanas. Hay cero casos gold independientes aprobados. No se ha iniciado entrenamiento especializado.
+
+La inferencia local del GGUF alcanzó el contexto de 32K en la estación dual. Pasaron visión, JSON Schema, tool calling y una corrección de código con Goose en el fixture autorizado. La suite base completa de CodeBench y CyberBench requiere la adjudicación y el protocolo de evaluación previstos. [Evidencia física](MULTI_GPU_VALIDATION.md) · [Goose](GOOSE_INTEGRATION.md)
+
+El fixture QLoRA de Inkling completó dos pasos y recuperó el adaptador Safetensors en ambas GPU con un perfil aislado. La evidencia habilita revisar la infraestructura para el futuro piloto. Los requisitos de derechos, revisión humana, gold independiente y evaluaciones base se mantienen como gates del piloto. [Resultados QLoRA](QLORA_VALIDATION_REPORT.md)
+
+Antes del piloto, congela la evaluación del Inkling base en CodeBench, CyberBench, visión y uso de herramientas. Aplica la misma procedencia, separación de familias, revisión de derechos y aprobación al release mixto y a las fuentes de replay. Compara el adaptador y sus exportaciones con la base en condiciones equivalentes, incluyendo regresiones multimodales tras ajuste textual. El modelo de respaldo Granite 3B requiere su propia línea base. [Selección](MODEL_BASE_SELECTION.md) · [Validación técnica de Inkling](QLORA_VALIDATION_REPORT.md)
+
+---
+
 # Entrenamiento · Fase 03-A
 
 ## Estado de la estación · v0.3.0-alpha.2

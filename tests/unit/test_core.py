@@ -28,7 +28,7 @@ def test_invalid_revision_and_backend():
             type(config).model_validate({**config.model_dump(), **delta})
 
 
-def test_atomic_no_overwrite_and_confined_path(tmp_path):
+def test_atomic_no_overwrite_and_confined_path(tmp_path, make_symlink):
     path = tmp_path / "out"
     atomic_write(path, "first")
     with pytest.raises(FileExistsError):
@@ -37,7 +37,7 @@ def test_atomic_no_overwrite_and_confined_path(tmp_path):
     with pytest.raises(ValueError):
         confined(tmp_path, "../outside")
     link = tmp_path / "link"
-    link.symlink_to(tmp_path.parent)
+    make_symlink(link, tmp_path.parent, directory=True)
     with pytest.raises(ValueError):
         confined(tmp_path, "link/file")
 

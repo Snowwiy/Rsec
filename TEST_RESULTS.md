@@ -1,3 +1,64 @@
+# Evidencia · Fase 03-D · v0.3.0-alpha.5
+
+| Control | Resultado observado |
+|---|---|
+| Windows, suite core offline | 229 aprobadas, 7 omitidas por plataforma, 11 ML fuera de selección |
+| WSL2, suite offline con CUDA oculto | 247 aprobadas |
+| Ruff, verificador del repositorio y Gitleaks | Aprobaron con la configuración vigente |
+| Builds Windows y WSL2 | Wheel y sdist `0.3.0a5` |
+| Auditoría del lock CPU | Sin vulnerabilidades conocidas en paquetes auditables. PyPI omitió el wheel de PyTorch CPU |
+| Interfaz en Edge | HTTP 200, CSS local y navegación EN/ES del lote 1. Prueba de origen, CSRF, una decisión por candidato y firma con una clave efímera de test |
+| Longitudes Inkling | Cinco bandas tokenizadas en CPU. Cero actualizaciones CUDA en las sesiones 03-D |
+| CodeBench | Se reprodujo el puntaje histórico en Bubblewrap. Las capturas nuevas se interrumpieron |
+| Procedencia del lote | 64 registros regenerados de forma idéntica al archivo congelado |
+
+[Mediciones de memoria](MEMORY_PRESSURE_REPORT.md) · [Revisión](DATASET_REVIEW_GUIDE.md)
+
+---
+
+# Evidencia · Fase 03-C · v0.3.0-alpha.4
+
+| Entorno o control | Resultado observado |
+|---|---|
+| Windows aislado, Python 3.12.16, `pytest -m 'not ml'` | 226 aprobadas, 7 omitidas por plataforma, 11 fuera de selección |
+| WSL2, Python 3.12.3, suite offline completa con CUDA oculto | 244 aprobadas, incluidas 11 ML en CPU |
+| Windows, lanzador de revisión | HTTP 200 por loopback, lote 1 accesible |
+| Build Windows y WSL2 | Wheel y sdist `0.3.0a4` |
+| Ruff y verificador del repositorio | Aprobados |
+| `pip-audit` sobre el lock CPU | Sin vulnerabilidades conocidas en los paquetes auditables. El wheel `torch 2.8.0+cpu` se omite porque vive en el índice oficial de PyTorch |
+| Gitleaks sobre el índice del PR | Aprobado, con redacción y reglas vigentes |
+| CUDA por GPU | FP16, BF16, NF4 con doble cuantización y recuperación comprobados por UUID en la RTX 4070 y la RTX 3060 |
+| Inkling físico | 50 pasos QLoRA, recuperación en proceso nuevo y 4 tokens generados con adaptador recuperado |
+| Inferencia física Q8_0 | Cuatro entradas, hasta 32 640 tokens; visión, JSON Schema y tool calling aprobados |
+| Inferencia física 4K F16 | 3 968 tokens de entrada, TTFT 4,50 s. Fallos con presupuesto de razonamiento 0 detallados en la comparación |
+| Goose aislado | Plan, tres lecturas, recuperación del error y regresión `1 → 0` |
+| CodeBench | Preflight y control positivo Bubblewrap aprobados; 16/32 aserciones y pass@1 de 50 % en el segundo perfil |
+
+Windows omitió cuatro casos de enlaces simbólicos cuando su creación devolvió `winerror 1314` y tres verificaciones específicas de POSIX. El equipo conserva su política de privilegios. WSL2 ejecutó todas las verificaciones. La suite local WSL2 usa la instalación cu128 preexistente con CUDA oculto. CI usa el wheel CPU congelado. También se añadió un caso de regresión que comprueba que los truncamientos de CodeBench y la configuración de un segundo intento quedan registrados.
+
+[QLoRA](QLORA_VALIDATION_REPORT.md) · [Inferencia física](MULTI_GPU_VALIDATION.md) · [CodeBench](CODEBENCH_REPORT.md) · [Goose](GOOSE_AGENT_VALIDATION.md) · [Revisión](REVIEW_BEFORE_MERGE.md)
+
+---
+
+# Evidencia · Fase 03-B · Inkling 2 Mini
+
+| Control | Resultado |
+|---|---|
+| Windows Python 3.12.16 · suite CPU | 220 pasaron y 7 se omitieron. Cuatro casos de symlink devolvieron Windows 1314 en la corrida completa anterior y se excluyeron de la repetición. Los mismos casos pasaron en WSL2 |
+| WSL2 · CPU y ML offline | 242 pasaron con dispositivos CUDA ocultos en el entorno existente. La suite de GitHub ejecuta por separado la integración offline con la rueda oficial de PyTorch CPU |
+| Lanzador Goose en Windows con catálogo y ejecutable simulados | Seleccionó los directorios independientes para el perfil previo y el perfil Inkling |
+| Validación del repositorio y Ruff | Pasaron |
+| Wheel y sdist en WSL2 | Se construyeron con la versión del paquete 0.3.0a2 |
+| Auditoría del lock CPU | Sin vulnerabilidades conocidas en las entradas auditadas. La rueda oficial `torch==2.8.0+cpu` se omitió porque ese build no se publica en PyPI |
+| `pip check` del entorno Inkling | Dos conflictos declarados con Transformers 5.24.0, en Unsloth y Unsloth Zoo. El entorno CUDA de Fase 03-A conserva sus versiones |
+| GGUF físico en ambas GPU | 4K, 8K, 16K y 32K. Visión, JSON Schema y tool calling pasaron con el presupuesto medido |
+| Integración Goose real | Lectura, fallo reproducido, edición controlada, prueba aprobada y JSON válido |
+| QLoRA físico con el checkpoint completo | Dos pasos, pérdida finita, cambios de LoRA y recuperación verificada de Safetensors con heurísticas MoE y atención eager |
+
+Las pruebas unitarias verifican la arquitectura nativa, la exclusión de gates, los bancos de expertos, el índice de shards y los límites del fixture. El ensayo de shell de llama.cpp usa un ejecutable de prueba. El estado de los runtimes y cualquier resultado físico están en [compatibilidad](INKLING_COMPATIBILITY.md), [dual-GPU](MULTI_GPU_VALIDATION.md), [QLoRA](QLORA_VALIDATION_REPORT.md) y [Goose](GOOSE_INTEGRATION.md).
+
+---
+
 # Evidencia · Fase 03-A · v0.3.0-alpha.2
 
 ## Validación dual-GPU · 2026-11-27

@@ -99,7 +99,7 @@ def test_token_budget_checks_token_count_and_target_presence():
         supervised_dataset(rows, tok, cfg)
 
 
-def test_real_export_guards_and_integrity(tmp_path, monkeypatch):
+def test_real_export_guards_and_integrity(tmp_path, monkeypatch, make_symlink):
     pytest.importorskip("torch")
     import importlib
 
@@ -145,7 +145,7 @@ def test_real_export_guards_and_integrity(tmp_path, monkeypatch):
     monkeypatch.setattr(module.shutil, "disk_usage", lambda p: type("Usage", (), {"free": 0})())
     with pytest.raises(RsecError, match="storage"):
         resources(base, tmp_path / "d")
-    (adapter / "link").symlink_to(base / "config.json")
+    make_symlink(adapter / "link", base / "config.json")
     with pytest.raises(RsecError, match="Symlink"):
         export(adapter, tmp_path / "e")
 
@@ -183,7 +183,7 @@ def test_native_conversion_failure_never_publishes_success_manifest(tmp_path, mo
     assert not (out / "export_manifest.json").exists()
 
 
-def test_empty_tensors_and_missing_native_toolchain_rejected(tmp_path):
+def test_empty_tensors_and_missing_native_toolchain_rejected(tmp_path, make_symlink):
     pytest.importorskip("torch")
     from safetensors.torch import save_file
 
@@ -202,7 +202,7 @@ def test_empty_tensors_and_missing_native_toolchain_rejected(tmp_path):
     tok.save_pretrained(base)
     link = tmp_path / "link"
     link.mkdir()
-    (link / "weights.safetensors").symlink_to(base / "model.safetensors")
+    make_symlink(link / "weights.safetensors", base / "model.safetensors")
     with pytest.raises(RsecError, match="Symlink"):
         inspect_tensors(link)
     with pytest.raises(RsecError, match="reviewed"):

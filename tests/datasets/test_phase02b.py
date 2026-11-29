@@ -285,15 +285,29 @@ def test_local_ui_review_can_be_exported(tmp_path, local_reviewer):
         try:
             assert "Rsec review UI" in server.stdout.readline()
             con = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
-            con.request("GET", "/?id=" + row["id"])
+            con.request("GET", "/?batch=1&id=" + row["id"])
             response = con.getresponse()
             body = response.read().decode()
             assert response.status == 200 and "frame-ancestors" in response.getheader(
                 "Content-Security-Policy"
             )
+            assert "Diferencias" not in body and 'name="batch"' in body
+            assert "Procedencia" in body and "Derechos" in body
+            assert 'href="/review.css"' in body and '<progress id="review-progress"' in body
+            assert 'name="action" value="approve"' in body
+            con.request("GET", "/review.css")
+            styles = con.getresponse()
+            assert styles.getheader("Content-Type") == "text/css; charset=utf-8"
+            assert "color-scheme:dark" in styles.read().decode()
             token = re.search(r'name="csrf" value="([^"]+)"', body).group(1)
             form = urlencode(
-                {"csrf": token, "id": row["id"], "action": "request_changes", "human": "yes"}
+                {
+                    "csrf": token,
+                    "id": row["id"],
+                    "action": "request_changes",
+                    "human": "yes",
+                    "proposal": "<b>Inert proposed text</b>",
+                }
             )
             headers = {
                 "Content-Type": "application/x-www-form-urlencoded",
@@ -304,10 +318,24 @@ def test_local_ui_review_can_be_exported(tmp_path, local_reviewer):
             denied.read()
             assert denied.status == 403 and not ledger.exists()
             headers["Origin"] = f"http://127.0.0.1:{port}"
+            con.request("POST", "/decision", form + "&id=second-record", headers)
+            bulk = con.getresponse()
+            bulk.read()
+            assert bulk.status == 400 and not ledger.exists()
             con.request("POST", "/decision", form, headers)
             saved = con.getresponse()
             saved.read()
             assert saved.status == 303
+            con.request("GET", "/?batch=1&id=" + row["id"])
+            changed = con.getresponse()
+            preview = changed.read().decode()
+            assert "Diferencias" in preview and "&lt;b&gt;Inert proposed text" in preview
+            con.request("GET", "/events")
+            download = con.getresponse()
+            assert download.status == 200 and "attachment" in download.getheader(
+                "Content-Disposition"
+            )
+            assert "Inert proposed text" in download.read().decode()
             con.close()
         finally:
             server.terminate()

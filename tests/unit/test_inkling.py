@@ -37,6 +37,16 @@ def test_checkpoint_reader_only_changes_local_weight_shards(tmp_path):
     assert module.safe_open is reader
 
 
+def test_host_guard_reserves_observed_weight_budget_before_launch():
+    runner = Path(__file__).parents[2] / "scripts" / "inkling_host_guard.py"
+    pressure = run_path(runner)["pressure"]
+    sample = {"limit": 53990, "commit": 27500, "available": 20500}
+    assert pressure(sample, launch=True) == "Windows commit margin"
+    assert pressure(sample) is None
+    assert pressure({**sample, "commit": 24500}, launch=True) is None
+    assert pressure({**sample, "commit": 49000}) == "Windows commit margin"
+
+
 def test_inference_aggregates_global_and_sliding_window_kv_buffers():
     script = Path(__file__).parents[2] / "scripts" / "inkling_inference_probe.py"
     parse = run_path(script)["kv_allocations"]

@@ -1,3 +1,23 @@
+# Revisión · Fase 03-D · v0.3.0-alpha.5
+
+| Veredicto | Estado | Evidencia o condición |
+|---|---|---|
+| HOST MEMORY STABILITY | FAIL | La carga mapeada alcanzó 488 MiB de margen. La ruta se retiró y se añadió reserva preventiva |
+| REPRESENTATIVE SEQUENCE VALIDATION | BLOCKED | Las cinco bandas pasaron la comprobación CPU. Cero pasos CUDA en esta fase |
+| QLORA STABILITY | BLOCKED | Las cargas se detuvieron por compromiso de Windows. La evidencia de 50 pasos cortos de 03-C sigue vigente |
+| DEPENDENCY COMPATIBILITY | PASS WITH CONDITIONS | Dos conflictos declarados de Unsloth y Zoo con Transformers |
+| THERMAL STABILITY | PASS WITH CONDITIONS | Sin throttling durante las cargas observadas. Falta una sesión representativa |
+| CODEBENCH COMPLETION | BLOCKED | Capturas nuevas interrumpidas. La captura 03-C conservó 50 % global e informó 100 % en respuestas completas |
+| CYBERBENCH SEMANTIC REVIEW | PENDING | Tres discrepancias localizadas, adjudicación humana pendiente |
+| DATASET RIGHTS | PASS WITH CONDITIONS | Fuente y revisión documentadas. Terceros y derivados requieren comprobación individual |
+| HUMAN APPROVAL | BLOCKED | Cero decisiones humanas verificadas |
+| GOLD INDEPENDENCE | BLOCKED | Cero casos privados adjudicados |
+| DATASET RELEASE | BLOCKED | Cero elegibles |
+| ADAPTER INFERENCE | PASS WITH CONDITIONS | Carga local PEFT verificada en fase anterior. Endpoint, Goose y conversión GGUF del adaptador pendientes |
+| PILOT TRAINING READINESS | BLOCKED | Release firmada, replay autorizado y gold independiente pendientes |
+
+---
+
 # Revisión · Fase 03-C · v0.3.0-alpha.4
 
 | Veredicto | Estado | Evidencia o condición |

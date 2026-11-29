@@ -1,3 +1,11 @@
+# Estado de datos · Fase 03-D
+
+Hay 64 borradores pendientes, cero decisiones humanas verificadas y cero elegibles. La fuente original se vincula con `rsec-pilot` y la revisión `generator-1.0.0`. Se regeneraron los 64 registros en un directorio temporal y coincidieron byte a byte con la revisión del repositorio. El registro documenta derechos de los escenarios originales y deja los documentos externos como referencias con sus derechos propios. Una decisión técnica no amplía esos permisos. Si una revisión incorpora contenido de procedencia incierta, servicios comerciales o material de terceros, debe obtener autorización efectiva por revisión antes de intentar la liberación. [Generador](src/rsec/datasets/pilot.py) · [Derechos](docs/LICENSE_MATRIX.md)
+
+El primer lote presenta 16 registros de seguridad de IA y de aplicaciones con pares EN/ES. Para ampliar programación, conserva las pruebas y cambios propios autorizados como unidades de procedencia y liga cada caso al commit, licencia y fixture verificable. Revisa ejemplos de código abierto de forma individual. Mantén fuentes de replay fuera de suites y gold con los mismos controles. [Revisión](DATASET_REVIEW_GUIDE.md)
+
+---
+
 # Estado de datos · Fase 03-C
 
 **DATASET RIGHTS PASS WITH CONDITIONS. EXPERT REVIEW BLOCKED. DATASET RELEASE BLOCKED.** El bundle local validado contiene 64 candidatos SFT pendientes. Los 64 tienen derechos documentados en el registro congelado para pasar a revisión. Hay 0 bloqueados por derechos dentro de ese bundle y 0 elegibles para entrenamiento sin aprobación. Los 32 casos públicos de CyberBench, los 12 de CodeBench y los tres índices de referencia quedan fuera de SFT.

@@ -77,11 +77,7 @@ if [[ -n "$batch" || -n "$ubatch" ]]; then
   extra+=(--batch-size "$batch" --ubatch-size "$ubatch")
 fi
 if [[ "${RSEC_LLAMA_VERBOSE:-0}" == 1 ]]; then extra+=(--verbose); fi
-if [[ "${RSEC_LLAMA_LOAD_MODE:-}" == mmap ]]; then
-  extra+=(--load-mode mmap)
-elif [[ "${RSEC_LLAMA_MMAP:-1}" == 0 ]]; then
-  extra+=(--load-mode none)
-fi
+if [[ "${RSEC_LLAMA_MMAP:-1}" == 0 ]]; then extra+=(--load-mode none); fi
 if [[ -n "$projector" ]]; then extra+=(--mmproj "$projector"); fi
 if [[ -n "$cache" ]]; then extra+=(--cache-type-k "$cache" --cache-type-v "$cache"); fi
 if [[ "$cache" == q8_0 ]]; then extra+=(--flash-attn on); fi

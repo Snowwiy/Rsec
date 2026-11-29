@@ -8,6 +8,7 @@ import time
 from pathlib import Path
 
 MIB = 1024**2
+INKLING_COMMIT_BUDGET_MIB = 21 * 1024
 
 
 class Performance(ctypes.Structure):
@@ -76,10 +77,11 @@ def host():
     return sample
 
 
-def pressure(sample, *, launch=False):
+def pressure(sample, *, launch=False, budget=INKLING_COMMIT_BUDGET_MIB):
     free_commit = sample["limit"] - sample["commit"]
     ram_floor = 10 * 1024 if launch else 2048
-    commit_floor = 16 * 1024 if launch else max(4096, sample["limit"] // 10)
+    reserve = max(4096, sample["limit"] // 10)
+    commit_floor = budget + reserve if launch else reserve
     if sample["available"] < ram_floor:
         return "Windows physical RAM margin"
     if free_commit < commit_floor:
@@ -87,12 +89,12 @@ def pressure(sample, *, launch=False):
     return None
 
 
-def run(report, stop_file, command):
+def run(report, stop_file, command, budget):
     started = time.monotonic()
     with report.open("x", encoding="utf-8") as trace:
         first = host()
         print(json.dumps(first), file=trace, flush=True)
-        reason = pressure(first, launch=True)
+        reason = pressure(first, launch=True, budget=budget)
         if reason:
             raise SystemExit(f"Launch blocked by {reason}")
         with subprocess.Popen(command) as child:
@@ -120,6 +122,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--report", type=Path)
     parser.add_argument("--stop-file", type=Path)
+    parser.add_argument("--commit-budget-mib", type=int, default=INKLING_COMMIT_BUDGET_MIB)
     parser.add_argument("command", nargs=argparse.REMAINDER)
     args = parser.parse_args()
     if not args.command:
@@ -127,8 +130,10 @@ def main():
         return 0
     if not args.report or not args.stop_file or args.stop_file.exists():
         parser.error("Use a new report and stop marker for a supervised command")
+    if args.commit_budget_mib < INKLING_COMMIT_BUDGET_MIB:
+        parser.error("The full-weight fixture needs a 21 GiB minimum launch budget")
     command = args.command[1:] if args.command[0] == "--" else args.command
-    return run(args.report, args.stop_file, command)
+    return run(args.report, args.stop_file, command, args.commit_budget_mib)
 
 
 if __name__ == "__main__":

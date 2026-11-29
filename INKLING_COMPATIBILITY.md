@@ -1,3 +1,9 @@
+# Compatibilidad de Inkling 2 Mini · Fase 03-D
+
+`pip check` volvió a mostrar las dos incompatibilidades del entorno aislado. Los tags oficiales de Transformers 5.17.0 y 5.18.0 existen y no incluyen el módulo nativo de Inkling2Loop. 5.24.0 sí incluye ese módulo. Por ello no se instaló una versión inferior, ni se modificó metadata para silenciar el resolvedor. Conserva el entorno como excepción local documentada y verifica un lock compatible cuando el upstream permita la versión nativa. [Transformers 5.17.0](https://github.com/huggingface/transformers/tree/v5.17.0/src/transformers/models) · [Transformers 5.18.0](https://github.com/huggingface/transformers/tree/v5.18.0/src/transformers/models) · [Inkling2Loop en 5.24.0](https://github.com/huggingface/transformers/tree/v5.24.0/src/transformers/models/inkling2_loop)
+
+---
+
 # Compatibilidad de Inkling 2 Mini · Fase 03-C
 
 **DEPENDENCY COMPATIBILITY: PASS WITH CONDITIONS.** El ambiente físico preservado usa PyTorch 2.8.0+cu128, Transformers 5.24.0, Triton 3.4.0, BitsAndBytes 0.50.2, TRL 1.15.0, PEFT 0.22.0 y Accelerate 1.16.0. `pip check` devolvió dos conflictos: Unsloth 2026.11.12 declara Transformers ≤5.17.0, y Unsloth-Zoo 2026.11.12 declara ≤5.18.0. Las declaraciones actuales de los upstreams siguen limitadas a ≤5.18.0. La receta del proveedor explicita el ajuste de Transformers y la versión observada incluye la clase nativa Inkling2Loop. Se mantuvo el entorno aislado medido. El manifiesto observado de paquetes no equivale a un lock compatible con el resolvedor. [Unsloth upstream](https://raw.githubusercontent.com/unslothai/unsloth/main/pyproject.toml) · [Unsloth-Zoo upstream](https://raw.githubusercontent.com/unslothai/unsloth-zoo/main/pyproject.toml) · [Receta Inkling](https://unsloth.ai/docs/models/inkling-2-mini/fine-tuning) · [Arquitectura en Transformers](https://huggingface.co/docs/transformers/model_doc/inkling2_loop)

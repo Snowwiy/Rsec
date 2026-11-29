@@ -1,3 +1,16 @@
+# Monitorización térmica · Fase 03-D
+
+Se verificaron los límites efectivos de 153 W de la RTX 3060 y 215 W de la RTX 4070. Se mantuvieron aviso a 80 °C y detención a 85 °C, pérdida de telemetría, throttling o presión de memoria. El primer intento QLoRA se detuvo por compromiso de Windows durante la carga, con telemetría GPU disponible. [Informe de memoria](MEMORY_PRESSURE_REPORT.md)
+
+| GPU | VRAM máxima en la carga NF4 | Temperatura máxima en la carga NF4 |
+|---|---:|---:|
+| RTX 4070 | 9 525 MiB | 37,0 °C |
+| RTX 3060 | 8 507 MiB | 41,9 °C |
+
+Las tres corridas NF4 integraron 12,46 Wh de placa y tuvieron cero muestras de throttling. Fueron cargas y preparación de datos interrumpidas antes del optimizador. La estabilidad térmica con secuencias representativas continúa pendiente.
+
+---
+
 # Monitorización térmica · Fase 03-C
 
 **POWER LIMIT VALIDATION: PASS. THERMAL STABILITY: PASS WITH CONDITIONS.** Windows y WSL2 observaron en la RTX 3060 153 W solicitados y efectivos frente a 170 W de fábrica. Los registros históricos de inferencia de la Fase 03-B midieron 187 W efectivos en la 3060. La RTX 4070 mantuvo 215 W en ambas fases. Los ajustes de 80 °C de temperatura, frecuencias de fábrica y ventiladores automáticos de la 3060 son los indicados por el propietario. La interfaz NVIDIA usada no expone el hotspot ni los tres ajustes de Afterburner en forma independiente. También devuelve `N/A` para temperatura de memoria.

@@ -1,3 +1,11 @@
+# Revisión humana local · Fase 03-D
+
+La interfaz muestra el avance, cuatro indicadores, filtros desplegables y navegación entre candidatos. Cada ficha enlaza su versión en español o inglés, presenta la respuesta estructurada, conserva el texto original, resalta código y agrupa referencias, procedencia, licencia, derechos y SHA-256. El historial muestra diferencias por línea y propuestas. [Lanzador](scripts/workstation.ps1)
+
+El lanzador del lote 1 sigue siendo `.\scripts\workstation.ps1 review -OpenReview -Port 8765`. Para registrar una decisión, usa tu identidad Ed25519 existente y marca la confirmación individual. Aprobar, rechazar y solicitar corrección generan eventos distintos, vinculados al registro y la revisión. La vista sin clave permite explorar el corpus. [Registro y firma](REVIEWER_SECURITY.md)
+
+---
+
 # Revisión humana local · Fase 03-C
 
 Desde Windows, abre PowerShell y ejecuta lo siguiente dentro del checkout de Rsec.

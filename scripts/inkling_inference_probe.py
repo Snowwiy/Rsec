@@ -15,7 +15,7 @@ from collections import defaultdict
 from contextlib import closing, suppress
 from pathlib import Path
 
-from rsec.thermal import THERMAL_FLAGS, sample
+from rsec.thermal import THERMAL_FLAGS, memory_snapshot, sample
 
 
 def request(port, path, data=None, timeout=15):
@@ -236,6 +236,12 @@ def validate(args):
                 rss = re.search(r"^VmRSS:\s+(\d+) kB$", status, re.MULTILINE)
                 if rss:
                     row["server_rss_bytes"] = int(rss[1]) * 1024
+        if host_abort:
+            row["memory"] = memory_snapshot(children[0].pid if children else None)
+            if row["memory"]["MemAvailable"] < 512 * 1024**2:
+                raise RuntimeError("WSL available memory is below 512 MiB")
+            with (dest / "thermal-progress.jsonl").open("a", encoding="utf-8") as trace:
+                trace.write(json.dumps(row) + "\n")
         samples.append(row)
         if t >= 85 or any(
             str(gpu.get(flag, "")).casefold() in {"active", "yes"}
@@ -269,8 +275,7 @@ def validate(args):
         "RSEC_LLAMA_ALIAS": "inkling-2-mini",
         "RSEC_LLAMA_KV_CACHE": args.cache,
         "RSEC_LLAMA_REASONING_BUDGET": str(args.reasoning_budget),
-        "RSEC_LLAMA_MMAP": "1" if args.mmap_weights else "0",
-        "RSEC_LLAMA_LOAD_MODE": "mmap" if args.mmap_weights else "",
+        "RSEC_LLAMA_MMAP": "0",
         "RSEC_LLAMA_VERBOSE": "1",
         "RSEC_LLAMA_MMPROJ": str(args.projector) if args.projector else "",
         "HIP_VISIBLE_DEVICES": "",
@@ -382,7 +387,6 @@ def validate(args):
                         "kv_cache": args.cache,
                         "reasoning_budget": args.reasoning_budget,
                         "baseline_only": args.baseline_only,
-                        "mapped_weights": args.mmap_weights,
                         "backend": "llama.cpp",
                     },
                     only=args.baseline_track,
@@ -469,9 +473,6 @@ def main():
     cli.add_argument("--reasoning-budget", type=int, default=128, metavar="0-999")
     cli.add_argument("--quality", action="store_true")
     cli.add_argument("--ttft", action="store_true")
-    cli.add_argument(
-        "--mmap-weights", action="store_true", help="Use llama.cpp's mapped loading path"
-    )
     cli.add_argument("--baseline-gguf-sha", help="Also collect development baselines")
     cli.add_argument("--baseline-track", choices=("cyber", "code"))
     cli.add_argument(

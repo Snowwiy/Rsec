@@ -175,6 +175,8 @@ def smoke(
 
         if stages or resume or stop_after or rank != 8:
             raise RsecError("Use a new representative run with the conservative rank-8 profile")
+        # Forking several tokenizers after loading the weights duplicated host commit reservations.
+        os.environ["UNSLOTH_DATASET_NUM_PROC"] = "1"
         stages = plan(representative, accumulation, attention_only)
         context = representative[-1]
     if stages:
@@ -195,6 +197,7 @@ def smoke(
         if representative:
             profile["representative_lengths"] = representative
             profile["weight_reader"] = "pread" if pread else "default"
+            profile["tokenization_workers"] = 1
         recovery = inkling_run.recover(resume, profile, stages) if resume else None
         steps = stages[-1]
     output = Path(output).resolve()
@@ -340,6 +343,7 @@ def smoke(
             logging_nan_inf_filter=not stages,
             report_to="none",
             packing=False,
+            **({"dataset_num_proc": 1} if representative else {}),
         ),
         callbacks=callbacks,
     )
@@ -512,6 +516,12 @@ def dispatch(args):
         return inspect_checkpoint(args.checkpoint)
     if os.name != "posix":
         raise RsecError("Run the Inkling CUDA fixture in the isolated WSL2/Linux environment")
+    if (
+        args.representative
+        and "microsoft" in os.uname().release.casefold()
+        and not os.environ.get("RSEC_ABORT_FILE")
+    ):
+        raise RsecError("Start the WSL2 fixture through the Windows host memory guard")
     if not args.uuid or len(set(args.uuid)) != 2 or len(args.uuid) != 2:
         raise RsecError("Use exactly two distinct --uuid arguments for thermal supervision")
     if any(not re.fullmatch(r"GPU-[0-9a-fA-F-]{36}", value) for value in args.uuid):

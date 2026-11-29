@@ -1,4 +1,6 @@
-# Rsec AI · v0.3.0-alpha.4
+# Rsec AI · v0.3.0-alpha.5
+
+Phase 03-D adds bounded representative-length fixtures, memory guards for the workstation, and a bilingual review dashboard. Human approval and a signed release still gate specialization. [Memory](MEMORY_PRESSURE_REPORT.md) · [Review guide](DATASET_REVIEW_GUIDE.md) · [Verdicts](REVIEW_BEFORE_MERGE.md)
 
 Phase 03-C stabilized the dual-GPU Inkling 2 Mini fixture through 50 QLoRA steps and verified adapter, optimizer, scheduler and RNG recovery. CodeBench and CyberBench remain independent development suites. Human review and a signed release still gate specialized training. [Training profile](INKLING_TRAINING_PROFILE.md) · [Baselines](BASELINE_EVALUATION.md) · [Review guide](DATASET_REVIEW_GUIDE.md) · [Verdicts](REVIEW_BEFORE_MERGE.md)
 

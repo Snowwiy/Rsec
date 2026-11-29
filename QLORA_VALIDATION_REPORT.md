@@ -1,3 +1,21 @@
+# Inkling 2 Mini · Fase 03-D
+
+La primera carga de la fase probó el perfil conservador con el orden RTX 3060 / RTX 4070. El supervisor detuvo la carga con mmap al 12 % por el margen de memoria comprometida de Windows. La ejecución no llegó a un paso del optimizador. Para la repetición se seleccionó lectura posicional de los shards en el proceso aislado. [Memoria](MEMORY_PRESSURE_REPORT.md) · [Configuración](INKLING_TRAINING_PROFILE.md)
+
+**REPRESENTATIVE SEQUENCE VALIDATION BLOCKED. QLORA STABILITY BLOCKED para longitudes representativas.** El segundo intento cargó todo el modelo y se detuvo al comenzar la tokenización con seis trabajadores. El tercero fijó un trabajador y se detuvo antes de completar la carga por compromiso de Windows. Se observaron cero pasos de optimizador en las tres corridas de Fase 03-D.
+
+| Banda configurada | Entrada real con tokenizer local en CPU, EN / ES | Throughput de entrenamiento y tokens objetivo |
+|---|---:|---|
+| 128 | 115 / 116 | Pendientes |
+| 256 | 250 / 251 | Pendientes |
+| 512 | 505 / 506 | Pendientes |
+| 1 024 | 1 015 / 1 016 | Pendientes |
+| 2 048 | 2 035 / 2 036 | Pendientes |
+
+La 4070 alcanzó 9 525 MiB y la 3060 8 507 MiB en las cargas NF4. La longitud físicamente demostrada sigue siendo la de 29/33 tokens de la Fase 03-C. El perfil nuevo registra etiquetas objetivo y duración por microbatch una vez que arranque el optimizador. La prueba de acumulación, la comparación PEFT sin fusión y el endpoint con Goose quedan pendientes. [Telemetría](THERMAL_VALIDATION_REPORT.md)
+
+---
+
 # Inkling 2 Mini · Fase 03-C
 
 **INKLING QLORA STABILITY: PASS WITH CONDITIONS. CHECKPOINT RECOVERY: PASS. OPTIMIZER RECOVERY: PASS.** Se hicieron 50 actualizaciones de optimizador en WSL2 con ambas GPU. Un primer proceso paró en el paso 5. Un segundo verificó los hashes del checkpoint, el adaptador, el scheduler y las muestras de los momentos y el contador de AdamW. Recuperó el RNG y ejecutó los 45 pasos restantes. Los checkpoints de 10, 25 y 50 pasaron la verificación local. El adaptador final se puso a cero, se recargó con igualdad exacta y permitió generar 4 tokens en ambas GPU en 10,10 s. Se verificaron 240 cambios en muestras de parámetros LoRA.

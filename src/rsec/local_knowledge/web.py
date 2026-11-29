@@ -35,7 +35,8 @@ def render(query):
                 if term
                 else []
             )
-            routed = skills.route(conn, term) if term else []
+            skill_source = {"software": "rsec", "defense": "community"}.get(query.get("tab"), "")
+            routed = skills.route(conn, term, source=skill_source) if term else []
             fragment = index.lookup(conn, ref) if ref else None
     except RsecError:
         return layout(
@@ -44,9 +45,11 @@ def render(query):
     cards = (
         ("Notas inventariadas", info["documents"] + info["sync"].get("private_path", 0)),
         ("Notas indexadas", info["indexed_documents"]),
+        ("Autorizadas para consulta", info["states"].get("RAG_ELIGIBLE", 0)),
         ("Pendientes de revisión", info["states"].get("REVIEW_REQUIRED", 0)),
         ("Duplicados exactos", info["duplicates"]),
         ("Skills externas", catalog["community"]),
+        ("Skills revisadas técnicamente", catalog["reviewed"]),
         ("Skills de consulta", catalog["consultation"]),
         ("Python revisado estáticamente", info["toolkit"].get("syntax_checked", 0)),
         (
@@ -75,7 +78,8 @@ def render(query):
     )
     cards_skills = "".join(
         f'<li class="event"><strong>{esc(item["title"])}</strong><p>{esc(item["description"])}</p>'
-        f"<small>{esc(item['domain'])} · {esc(item['source'])} · {esc(item['revision'])}</small></li>"
+        f"<small>{esc(item['domain'])} · {esc(item['source'])} · {esc(item['revision'])}</small>"
+        f"{guide_details(item)}</li>"
         for item in routed
     )
     details = ""
@@ -110,7 +114,7 @@ def render(query):
     )
     return layout(
         f'<section class="metrics">{metrics}</section>'
-        f'<form method="get" action="/knowledge" class="filters">{inputs}<button class="button primary">Buscar</button></form>'
+        f'<form method="get" action="/knowledge" class="filters"><input type="hidden" name="tab" value="{esc(query.get("tab", ""))}">{inputs}<button class="button primary">Buscar</button></form>'
         '<section class="record"><h2>Búsqueda de conocimiento</h2>'
         f"<ul>{results or '<li>Sin referencias para mostrar.</li>'}</ul>{details}"
         "<h2>Skills de consulta</h2>"
@@ -130,5 +134,29 @@ def layout(content):
     <title>Conocimiento · Rsec</title><link rel="stylesheet" href="/review.css"></head><body>
     <header class="bar"><div class="bar-inner"><a href="/knowledge" class="brand">
     <span class="mark" aria-hidden="true">R</span><strong>Rsec</strong><span class="brand-label">Conocimiento</span></a>
-    <nav class="session"><a href="/" class="button">Corpus SFT</a></nav></div></header>
+    <nav class="session"><a href="/knowledge" class="button">Búsqueda y dashboard</a>
+    <a href="/knowledge?tab=review" class="button">Raven y derechos</a>
+    <a href="/knowledge?tab=defense" class="button">Skills defensivas</a>
+    <a href="/knowledge?tab=software" class="button">Software Skills</a>
+    <a href="/knowledge?tab=quarantine" class="button">Cuarentena</a>
+    <a href="/knowledge?tab=toolkit" class="button">Toolkit</a>
+    <a href="/" class="button">Corpus SFT</a></nav></div></header>
     <main class="shell"><h1>Raven’s Memory y skills</h1>{content}</main></body></html>"""
+
+
+def guide_details(item):
+    labels = {
+        "use_when": "Cuándo usar",
+        "avoid_when": "Cuándo evitar",
+        "prerequisites": "Prerrequisitos",
+        "procedure": "Procedimiento",
+        "verification": "Verificación",
+        "limitations": "Limitaciones",
+    }
+    details = (
+        fields((label, item["guide"][key]) for key, label in labels.items())
+        if item.get("guide")
+        else ""
+    )
+    refs = "".join(f"<li>{esc(ref)}</li>" for ref in item["references"])
+    return f'<details class="section"><summary>Alcance y fuentes</summary><dl>{details}</dl><ul>{refs}</ul></details>'

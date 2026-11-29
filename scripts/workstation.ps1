@@ -15,6 +15,7 @@ param(
   [ValidateRange(128,32768)][int]$Context = 2048,
   [string]$ReviewBundle = 'data/processed/pilot-review-1',
   [switch]$OpenReview,
+  [string]$KnowledgeVault,
   [string]$Reviewers, [string]$Reviewer, [string]$ReviewerPrivateKey,
   [string]$ReviewLedger = 'data/reviews/events'
 )
@@ -110,6 +111,10 @@ try {
       }
       $reviewArgs = @('-m','rsec.cli','data','review-ui',$ReviewBundle,'--preaudit','audits/phase02b/candidate_preaudit.jsonl','--port',$Port,'--ledger',$ReviewLedger)
       if ($OpenReview) { $reviewArgs += '--open-browser' }
+      if ($KnowledgeVault) {
+        $reviewArgs += @('--knowledge','--vault',$KnowledgeVault)
+        if (!$OpenReview) { $reviewArgs += '--open-browser' }
+      }
       if ($Reviewers -or $Reviewer -or $ReviewerPrivateKey) {
         if (!$Reviewers -or !$Reviewer -or !$ReviewerPrivateKey) { throw 'Provide all three reviewer options to enable signing' }
         if (!(Get-Command openssl -ErrorAction SilentlyContinue)) {

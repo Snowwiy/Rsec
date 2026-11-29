@@ -1,3 +1,12 @@
+# Fase 04-B · contexto y referencias MCP
+
+El perfil aislado conserva el modo predeterminado de consulta de skills. Con contexto privado explícito, MCP ofrece búsqueda, consulta de referencia por ID firme, modo solo metadatos, selección con presupuesto y un estado del toolkit. Un ID obsoleto o bloqueado deja de resolverse. La interfaz del agente carece de capacidades de modificación de derechos, navegación de archivos, despacho o ejecución. El contexto devuelto se marca como datos no confiables.
+
+Goose 1.54.0 completó una llamada de contexto con un proveedor simulado de loopback. Usó una consulta de frontend y recibió la guía de estado de React. La prueba confirma el contrato local. Inkling físico y la recuperación de notas reales autorizadas siguen pendientes. [Evaluación](KNOWLEDGE_RETRIEVAL_REPORT.md) · [Flujo local](KNOWLEDGE_REVIEW_GUIDE.md)
+
+---
+
+
 # Goose y conocimiento local · Fase 04-A
 
 Goose 1.54.0 anunció y llamó la extensión MCP de Rsec mediante un proveedor OpenAI-compatible simulado en loopback. El mock recibió la consulta a SQLite, observó el resultado de la herramienta y devolvió la respuesta final. Se usó streaming y sólo se anunció la consulta de skills. La prueba no cargó pesos, no consultó la bóveda y no utilizó el perfil habitual para la sesión.

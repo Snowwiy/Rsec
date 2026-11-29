@@ -1,3 +1,12 @@
+# Handoff · Fase 04-B · v0.4.0-alpha.2
+
+Base integrada `442bcf6` en la rama donde se fusionó #13, árbol idéntico al commit validado `094e310`. Se comprobó `dev` en `fbb1679` y `main` en `de6328d`. La Fase 04-B publica exclusivamente cambios y agregados sanitizados.
+
+La revisión Raven está operativa desde el lanzador. Las siete notas prioritarias y las 72 cuarentenas siguen pendientes de decisiones del propietario. Mantén la bóveda en solo lectura y usa la identidad Ed25519 individual. El catálogo ofrece 22 resúmenes de defensa y 23 guías de software. Goose pasó con un proveedor simulado. WHEA, Inkling físico, QLoRA y el entrenamiento especializado conservan sus bloqueos. [Guía](KNOWLEDGE_REVIEW_GUIDE.md) · [Resultados](TEST_RESULTS.md)
+
+---
+
+
 # Handoff · Fase 04-A · v0.4.0-alpha.1
 
 La rama deriva de `1e571d0`, cabeza validada del PR #12. El perfil de la RTX 3060 quedó verificado a 153 W efectivos y objetivo 80 °C mediante telemetría de solo lectura. La estabilidad WHEA, QLoRA y la generación física de Inkling quedan pendientes.

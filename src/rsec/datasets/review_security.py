@@ -119,12 +119,20 @@ def payload(event):
 
 def sign(event, reviewers, private_key):
     row, _ = reviewers.authority(event.decision.reviewer_id, event.domain)
+    signed = SignedEvent(
+        event=event, key_sha256=row.key_sha256, signature=sign_payload(payload(event), private_key)
+    )
+    verify(signed, reviewers)
+    return signed
+
+
+def sign_payload(message_bytes, private_key):
     path = Path(private_key)
     if path.is_symlink() or path.stat().st_size > 4096 or not bounded_read(path, 4096):
         raise RsecError("A bounded, materialized private key is required")
     with tempfile.TemporaryDirectory() as directory:
         message = Path(directory) / "message"
-        message.write_bytes(payload(event))
+        message.write_bytes(message_bytes)
         sig = openssl(
             [
                 "pkeyutl",
@@ -138,11 +146,7 @@ def sign(event, reviewers, private_key):
                 str(message),
             ]
         )
-    signed = SignedEvent(
-        event=event, key_sha256=row.key_sha256, signature=base64.b64encode(sig).decode()
-    )
-    verify(signed, reviewers)
-    return signed
+    return base64.b64encode(sig).decode()
 
 
 def verify(signed, reviewers):
@@ -153,10 +157,15 @@ def verify(signed, reviewers):
         or date.fromisoformat(event.decision.reviewed_at) < row.added_on
     ):
         raise RsecError("Review key or date is inconsistent with registration")
+    verify_payload(payload(event), signed.signature, key)
+    return signed
+
+
+def verify_payload(message_bytes, signature_text, key):
     with tempfile.TemporaryDirectory() as directory:
         message, signature = Path(directory) / "message", Path(directory) / "signature"
-        message.write_bytes(payload(event))
-        signature.write_bytes(base64.b64decode(signed.signature, validate=True))
+        message.write_bytes(message_bytes)
+        signature.write_bytes(base64.b64decode(signature_text, validate=True))
         openssl(
             [
                 "pkeyutl",
@@ -171,7 +180,6 @@ def verify(signed, reviewers):
                 str(signature),
             ]
         )
-    return signed
 
 
 def event_id(signed):

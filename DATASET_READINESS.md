@@ -1,3 +1,10 @@
+# Datos y revisión · Fase 04-B
+
+**DATASET READINESS BLOCKED.** Se conservan 64 candidatos, cuatro propuestas de corrección, cero decisiones humanas, cero elegibles y cero gold independiente. Los permisos firmados en la vista Raven regulan usos de conocimiento por hash. El formulario mantiene entrenamiento bloqueado y el pipeline SFT conserva su revisión firmada y sus controles independientes. [Activación](KNOWLEDGE_ACTIVATION_REPORT.md)
+
+---
+
+
 # Datos y conocimiento · Fase 04-A
 
 **DATASET READINESS BLOCKED.** Se conservaron los 64 candidatos congelados, las cuatro propuestas y las reservas de evaluación. Cero aprobaciones, cero elegibles y cero gold independiente. La bóveda es un índice de conocimiento separado. Sus notas, scripts y las skills externas no ingresan en el pipeline de SFT. [Derechos](KNOWLEDGE_PRIVACY_POLICY.md) · [Auditoría previa](DATASET_GENERATOR_AUDIT.md)

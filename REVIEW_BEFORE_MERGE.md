@@ -1,3 +1,28 @@
+# Veredictos · Fase 04-B · v0.4.0-alpha.2
+
+| Control | Estado | Evidencia |
+|---|---|---|
+| KNOWLEDGE RIGHTS REVIEW | PASS WITH CONDITIONS | Flujo Ed25519 probado con fixtures. Siete revisiones reales listas para el propietario |
+| OBSIDIAN KNOWLEDGE ACTIVATION | BLOCKED | Cero notas con autorización individual |
+| QUARANTINE REVIEW | PASS WITH CONDITIONS | 72 cribadas y cero resoluciones humanas |
+| PRIVATE KNOWLEDGE SECURITY | PASS WITH CONDITIONS | Sesión local, revisión por hash y pruebas negativas |
+| CYBERSECURITY SKILLS AUDIT | PASS WITH CONDITIONS | Árbol de 818, 28 fichas revisadas y 22 resúmenes de consulta |
+| SOFTWARE SKILLS READINESS | PASS | 23 guías de uso, verificación y límites |
+| TOOLKIT READINESS | PASS WITH CONDITIONS | 137 candidatos visibles, 13 priorizados y cero ejecutores |
+| KNOWLEDGE ROUTER | PASS WITH CONDITIONS | Presupuesto, selección por intención y filtrado probados |
+| RETRIEVAL EVALUATION | PASS WITH CONDITIONS | Recall@3 de 1,00 con notas sintéticas y catálogo real |
+| MCP INTEGRATION | PASS WITH CONDITIONS | Contrato de solo lectura y referencias verificadas en fixtures |
+| GOOSE INTEGRATION | PASS WITH CONDITIONS | Goose real con proveedor simulado. Inkling pendiente |
+| HUMAN REVIEW | BLOCKED | Cero decisiones reales verificadas |
+| DATASET READINESS | BLOCKED | Cero elegibles y gold pendiente |
+| TRAINING READINESS | BLOCKED | Derechos, gold, estabilidad y autorización pendientes |
+| HOST STABILITY | BLOCKED | Incidente WHEA abierto |
+
+[Activación](KNOWLEDGE_ACTIVATION_REPORT.md) · [Evaluación](KNOWLEDGE_RETRIEVAL_REPORT.md)
+
+---
+
+
 # Revisión · Fase 04-A · v0.4.0-alpha.1
 
 | Veredicto | Estado | Evidencia |

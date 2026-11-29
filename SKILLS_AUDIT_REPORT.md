@@ -1,3 +1,14 @@
+# Fase 04-B · catálogo comunitario y selección defensiva
+
+Se conservó la revisión `54a7988`. El análisis completo del árbol halló 818 manifiestos, 818 directorios de scripts, 818 directorios de referencias y 817 licencias por skill. El cotejo de hashes detectó cero cuerpos idénticos y la normalización de títulos agrupó dos grupos de alcance potencialmente solapado. Hubo 104 señales de riesgo por nombre. Son indicadores de triage y requieren revisión individual.
+
+Se fijaron y verificaron los blobs exactos de 25 fichas defensivas adicionales. Se inspeccionaron licencia, subdominio, estructura, referencias declaradas y señales de operaciones. Se contrastó la orientación de consulta con fuentes oficiales de recuperación, auditoría Kubernetes, CloudTrail, SBOM, forensia y modelado de amenazas. Se habilitaron 20 resúmenes de alcance defensivo y se retuvieron cinco por privilegios o alcance especializado. De las 818 entradas, **28** cuentan con una revisión de alcance y **22** se pueden consultar en forma de resumen. Hay **110 bloqueadas y 686 pendientes**. La auditoría de ejecutores y dependencias transitivas queda pendiente. [NIST Incident Response](https://csrc.nist.gov/pubs/sp/800/61/r3/final) · [Kubernetes Auditing](https://kubernetes.io/docs/tasks/debug/debug-cluster/audit/) · [AWS CloudTrail](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-user-guide.html) · [CISA SBOM](https://www.cisa.gov/sbom) · [OWASP Threat Modeling](https://owasp.org/www-community/Threat_Modeling)
+
+El catálogo mantiene cero ejecutores. Repite la inspección estructural con `python -m rsec.cli knowledge skills-audit .rsec-local/skills-tree-04a.json`. [Configuración fijada](configs/knowledge_skills.json)
+
+---
+
+
 # Revisión de skills defensivas · Fase 04-A
 
 | Skill observada | Resultado | Alcance |

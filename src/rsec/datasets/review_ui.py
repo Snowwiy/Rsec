@@ -117,6 +117,7 @@ def serve(
     *,
     open_browser=False,
     knowledge=False,
+    vault=None,
 ):
     rows, registry = load_context(bundle)
     batches = review_batches(rows, registry)
@@ -262,21 +263,80 @@ def serve(
                 return self.send(
                     303,
                     "",
-                    "/knowledge",
+                    "/knowledge?tab=review" if vault else "/knowledge",
                     cookie=f"{session_name}={knowledge_token}; HttpOnly; SameSite=Strict; Path=/knowledge",
                 )
+            if not self.has_knowledge_session():
+                return self.send(403, "Abre una sesión local de conocimiento desde Rsec.")
+            if query.get("tab") in {"review", "quarantine", "toolkit"}:
+                from rsec.local_knowledge.review_web import review_page, toolkit_page
+
+                html = (
+                    toolkit_page(query)
+                    if query["tab"] == "toolkit"
+                    else review_page(query, vault, reviewers, token)
+                )
+                return self.send(200, html)
+            return self.send(200, render(query))
+
+        def has_knowledge_session(self):
             try:
                 jar = SimpleCookie(self.headers.get("Cookie", ""))
                 session = jar.get(session_name)
             except CookieError:
                 session = None
-            if not session or not hmac.compare_digest(
-                session.value.encode("utf-8"), knowledge_token.encode("ascii")
+            return bool(
+                session
+                and hmac.compare_digest(
+                    session.value.encode("utf-8"), knowledge_token.encode("ascii")
+                )
+            )
+
+        def knowledge_post(self):
+            from rsec.local_knowledge import index
+            from rsec.local_knowledge.review import record_action
+
+            if (
+                not knowledge
+                or not vault
+                or not reviewers
+                or not self.local()
+                or not self.has_knowledge_session()
+                or self.headers.get("Origin") != "http://" + address
             ):
-                return self.send(403, "Abre una sesión local de conocimiento desde Rsec.")
-            return self.send(200, render(query))
+                return self.send(403, "Se requiere sesión local firmada")
+            try:
+                size = int(self.headers.get("Content-Length", "-1"))
+                if (
+                    not 0 < size <= 96000
+                    or self.headers.get_content_type() != "application/x-www-form-urlencoded"
+                ):
+                    return self.send(400, "Solicitud inválida")
+                submitted = parse_qs(
+                    self.rfile.read(size).decode(), max_num_fields=14, keep_blank_values=True
+                )
+                if any(len(values) != 1 for values in submitted.values()):
+                    return self.send(400, "Selecciona una sola revisión")
+                form = {key: value[0] for key, value in submitted.items()}
+                if form.pop("human", "") != "yes" or not hmac.compare_digest(
+                    form.pop("csrf", "").encode("utf-8"), token.encode("ascii")
+                ):
+                    return self.send(403, "Confirmación requerida")
+                index.MemoryMonitor().check(force=True)
+                with index.connect(index.DEFAULT_DB, write=True) as conn, conn:
+                    conn.execute("BEGIN IMMEDIATE")
+                    selected = record_action(conn, vault, reviewers, reviewer_id, private_key, form)
+                return self.send(303, "", "/knowledge?tab=review&note=" + selected)
+            except RsecError as error:
+                from rsec.datasets.review_page import esc
+
+                return self.send(409, esc(str(error)))
+            except (OSError, ValueError, KeyError):
+                return self.send(400, "No se registró la decisión. Revisa la entrada y la clave.")
 
         def do_POST(self):
+            if self.path == "/knowledge/decision":
+                return self.knowledge_post()
             if (
                 not self.local()
                 or not reviewers

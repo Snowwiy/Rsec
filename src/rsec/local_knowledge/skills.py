@@ -2,6 +2,7 @@
 
 import json
 import re
+from collections import Counter
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -30,6 +31,15 @@ CREATE VIRTUAL TABLE IF NOT EXISTS skill_fts USING fts5(
 """
 
 
+class Guide(Strict):
+    use_when: str
+    limitations: str
+    avoid_when: str
+    prerequisites: str
+    procedure: str
+    verification: str
+
+
 class AuditedSkill(Strict):
     id: str = Field(pattern=ID_PATTERN)
     title: str = Field(min_length=3, max_length=120)
@@ -44,6 +54,7 @@ class AuditedSkill(Strict):
     git_blob_sha1: str | None = Field(default=None, pattern=r"^[a-f0-9]{40}$")
     consultation: bool
     rationale: str = Field(max_length=300)
+    guide: Guide | None = None
 
 
 def reviewed_catalog(path=CATALOG):
@@ -93,6 +104,33 @@ def load_tree(path):
     return rows, scripts
 
 
+def tree_audit(path):
+    rows, scripts = load_tree(path)
+    tree = json.loads(bounded_read(path, 7_000_000))["tree"]
+    folders = {name: set() for name in rows}
+    for entry in tree:
+        parts = entry["path"].split("/")
+        if len(parts) >= 3 and parts[0] == "skills" and parts[1] in folders:
+            folders[parts[1]].add("/".join(parts[2:]))
+    slugs = Counter(
+        re.sub(
+            r"^(?:analyzing|implementing|performing|conducting|building|validating|auditing|detecting)-",
+            "",
+            key,
+        )
+        for key in rows
+    )
+    return {
+        "inventoried": len(rows),
+        "script_directories": len(scripts),
+        "reference_directories": sum("references" in paths for paths in folders.values()),
+        "per_skill_licenses": sum("LICENSE" in paths for paths in folders.values()),
+        "identical_markdown_blobs": len(rows) - len(set(rows.values())),
+        "matching_topic_clusters": sum(n > 1 for n in slugs.values()),
+        "restricted_name_signals": sum(bool(RISK.search(name)) for name in rows),
+    }
+
+
 def refresh(conn, tree_path=None, catalog=CATALOG):
     reviewed = {row.id: row for row in reviewed_catalog(catalog)}
     rows, scripts = load_tree(tree_path) if tree_path else ({}, set())
@@ -132,7 +170,7 @@ def refresh(conn, tree_path=None, catalog=CATALOG):
                 "dependencies": [],
                 "dependency_status": "unreviewed",
                 "git_blob_sha1": rows.get(item),
-                "revision": REVISION if item in rows else "0.4.0-alpha.1",
+                "revision": REVISION if item in rows else audit.version,
                 "source_url": f"{UPSTREAM}/blob/{REVISION}/skills/{item}/SKILL.md"
                 if item in rows
                 else "",
@@ -182,15 +220,16 @@ def inventory(conn):
     ) | {"execution": 0}
 
 
-def route(conn, query, *, domain="", limit=5, budget=3600):
+def route(conn, query, *, domain="", source="", limit=5, budget=3600):
     expression = match_text(query)
     if not expression or not 1 <= limit <= 5 or inventory(conn)["consultation"] == 0:
         return []
     items = conn.execute(
         """SELECT s.metadata FROM skill_fts f JOIN skills s ON f.id=s.id
         WHERE skill_fts MATCH ? AND s.status='CONSULTATION' AND (?='' OR f.domain=?)
+          AND (?='' OR json_extract(s.metadata,'$.source')=?)
         ORDER BY bm25(skill_fts,0,2,1,2,1.5),s.id LIMIT ?""",
-        (expression, domain, domain, limit),
+        (expression, domain, domain, source, source, limit),
     )
     result = []
     for (raw,) in items:
@@ -211,6 +250,8 @@ def route(conn, query, *, domain="", limit=5, budget=3600):
         }
         hit["selection"] = "BM25 sobre título, resumen revisado, dominio y etiquetas"
         hit["execution_allowed"] = False
+        if item.get("guide"):
+            hit["guide"] = item["guide"]
         length = len(json.dumps(hit, ensure_ascii=False))
         if length <= budget:
             result.append(hit)

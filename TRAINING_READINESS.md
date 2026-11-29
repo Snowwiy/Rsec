@@ -1,3 +1,10 @@
+# Entrenamiento · Fase 04-B
+
+**TRAINING READINESS BLOCKED.** Se mantienen Inkling y el pipeline QLoRA a la espera de resolver WHEA, contar con autorización y construir un corpus mixto firmemente aprobado, replay revisado y gold independiente. La consulta de conocimiento y las guías de programación progresan por separado. [Datos](DATASET_READINESS.md) · [Hardware](HARDWARE_VALIDATION_REPORT.md)
+
+---
+
+
 # Preparación de entrenamiento · Fase 04-A
 
 **TRAINING READINESS BLOCKED.** La integración de recuperación CPU permite ensayar el contrato de consulta. La estación todavía requiere estabilidad y autorización expresa para Inkling y el piloto QLoRA. El corpus conserva cero aprobaciones, cero elegibles y cero gold independiente. El conocimiento de consulta mantiene sus propios derechos y permanece separado de la mezcla y del replay. [Hardware](HARDWARE_VALIDATION_REPORT.md) · [Datos](DATASET_READINESS.md)

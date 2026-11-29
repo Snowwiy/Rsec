@@ -1,6 +1,8 @@
 """Static-only inspection of local Python candidates. Imports are never run."""
 
 import ast
+import json
+import re
 from pathlib import PurePosixPath
 from typing import Literal
 
@@ -27,6 +29,46 @@ RISK_GROUPS = {
     },
     "privilege": {"ctypes", "setuid", "setgid", "chmod", "chown", "sudo"},
 }
+REVIEW_RISK = {
+    "network",
+    "subprocess",
+    "deletion",
+    "credentials",
+    "dynamic_or_serialization",
+    "privilege",
+    "writes",
+}
+FOCUS = {
+    "Integridad y evidencias": r"hash|manifest|evidence|integrity",
+    "Telemetría y detecciones": r"log|telemetry|event|detect",
+    "Casos e informes": r"case|report",
+    "Esquemas": r"schema|normaliz|validat",
+}
+
+
+def candidates(conn):
+    items = []
+    for path, data in conn.execute(
+        "SELECT path,meta FROM docs WHERE status='TOOL_CANDIDATE' ORDER BY path"
+    ):
+        item = json.loads(data)
+        if item.get("syntax") != "parsed" or item.get("kind") in {"test", "fixture"}:
+            continue
+        filename = PurePosixPath(path).name
+        focus = next(
+            (label for label, pattern in FOCUS.items() if re.search(pattern, filename, re.I)), ""
+        )
+        items.append(
+            {
+                **item,
+                "name": filename,
+                "focus": focus,
+                "review_first": bool(focus) and not REVIEW_RISK.intersection(item["flags"]),
+            }
+        )
+    return sorted(
+        items, key=lambda item: (not item["review_first"], len(item["flags"]), item["name"])
+    )
 
 
 class ToolLimits(Strict):

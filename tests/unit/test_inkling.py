@@ -40,11 +40,44 @@ def test_checkpoint_reader_only_changes_local_weight_shards(tmp_path):
 def test_host_guard_reserves_observed_weight_budget_before_launch():
     runner = Path(__file__).parents[2] / "scripts" / "inkling_host_guard.py"
     pressure = run_path(runner)["pressure"]
-    sample = {"limit": 53990, "commit": 27500, "available": 20500}
+    sample = {"limit": 53990, "commit": 27500, "available": 20500, "ram": 32690}
     assert pressure(sample, launch=True) == "Windows commit margin"
     assert pressure(sample) is None
     assert pressure({**sample, "commit": 24500}, launch=True) is None
     assert pressure({**sample, "commit": 49000}) == "Windows commit margin"
+
+
+def test_budgeted_code_keeps_raw_truncated_output_and_binds_measured_prompt(tmp_path):
+    from rsec.inkling_baseline import collect, completion_budget
+
+    assert completion_budget(4096, 2800, 2048) == 1168
+    with pytest.raises(ValueError, match="fewer than 512"):
+        completion_budget(4096, 3600, 2048)
+    budgets = []
+
+    def request(port, path, payload=None, **kwargs):
+        if path == "/props":
+            return {"chat_template": "fixture"}
+        if path == "/apply-template":
+            assert len(payload["messages"]) == 2
+            return {"prompt": "templated"}
+        if path == "/tokenize":
+            return {"tokens": [1] * 2800}
+        budgets.append(payload["max_tokens"])
+        return {"choices": [{"finish_reason": "length", "message": {"content": '{"code":'}}]}
+
+    result = collect(
+        request,
+        1,
+        tmp_path / "baseline",
+        "a" * 64,
+        {"context": 4096},
+        only="code",
+        max_tokens=2048,
+        budgeted_code=True,
+    )
+    assert budgets == [1168] * 12
+    assert result["code"]["truncated_responses"] == 12
 
 
 def test_inference_aggregates_global_and_sliding_window_kv_buffers():

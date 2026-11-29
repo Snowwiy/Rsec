@@ -53,3 +53,10 @@ Added guarded checkout, project-scoped Windows and WSL launchers, private metada
 - Add deterministic evaluation, export/inference adapters, local registry and future RAG/SENTRA contracts.
 - Add hardware profiles, notebooks, read-only CI, security controls and bilingual documentation.
 - Preserve the existing MIT license; distribute no trained Rsec model.
+# v0.3.0-alpha.6
+
+- Investigated the WHEA restart and added authorization, fresh telemetry and projected memory guards for deferred physical validation.
+- Audited the frozen pilot, added four linked reviewer-only proposals and held the pilot outside SFT pending provenance and rights.
+- Added pinned programming source candidates, optional context accounting for CodeBench and a local reviewer setup command.
+
+---

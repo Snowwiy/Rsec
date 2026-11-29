@@ -53,3 +53,11 @@ def decision_for(registry):
     return lambda row, reviewer="test-reviewer", action="approve": decision(
         row, registry, reviewer, action
     )
+
+
+@pytest.fixture
+def test_only_promotion(monkeypatch):
+    """Exercise the SFT bridge with fake approvals outside the real pilot policy."""
+    from rsec.datasets import release
+
+    monkeypatch.setattr(release, "training_hold", lambda _: False)

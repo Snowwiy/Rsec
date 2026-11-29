@@ -7,6 +7,7 @@ from collections import Counter
 from difflib import unified_diff
 from urllib.parse import urlencode, urlsplit
 
+from rsec.datasets.pilot_audit import recommendation, training_hold
 from rsec.datasets.schema import content_hash
 
 STATES = {
@@ -23,6 +24,7 @@ FIELDS = {
     "difficulty": "Dificultad",
     "language": "Idioma",
     "status": "Estado",
+    "correction": "Corrección",
 }
 ACTIONS = {
     "approve": "Aprobar",
@@ -205,7 +207,7 @@ def decision_form(row, query, token, checks, rights):
         <input type="hidden" name="id" value="{esc(row.id)}">
         <input type="hidden" name="view" value="{view}">
         <fieldset><legend>Controles verificados</legend><div class="check-grid">{requirements}</div></fieldset>
-        <label>Comentarios<textarea name="comments" rows="3" maxlength="2400"></textarea></label>
+        <label>Comentarios (motivo obligatorio para corrección)<textarea name="comments" rows="3" maxlength="2400"></textarea></label>
         <label>Propuesta de respuesta<textarea name="proposal" rows="5" maxlength="12000"></textarea></label>
         <label class="confirmation"><input type="checkbox" required name="human" value="yes">
           Confirmo que revisé este registro individualmente.</label>
@@ -216,9 +218,21 @@ def decision_form(row, query, token, checks, rights):
 
 
 def record_view(
-    row, filtered, query, state, rows, registry, events, evidence, signer, token, checks
+    row,
+    filtered,
+    query,
+    state,
+    rows,
+    registry,
+    events,
+    evidence,
+    signer,
+    token,
+    checks,
+    following=None,
 ):
-    rights = registry.permission(row.source_id, row.purpose)
+    hold = training_hold(row)
+    rights = registry.permission(row.source_id, row.purpose) and not hold
     source = registry.get(row.source_id)
     peers = "".join(
         f'<a class="button subtle" lang="{esc(other.language)}" href="{esc(link(query, id=other.id, language=other.language))}">{esc(LANGUAGES.get(other.language, other.language))} ↗</a>'
@@ -252,6 +266,17 @@ def record_view(
     )
     action = decision_form(row, query, token, checks, rights) if signer else ""
     audit = review_value(evidence) if evidence else "<p>Sin preauditoría vinculada.</p>"
+    proposal = recommendation(row)
+    findings = (
+        f'<details class="section" open><summary>Revisión propuesta · {esc(proposal["id"])}</summary>{review_value(proposal)}</details>'
+        if proposal
+        else ""
+    )
+    pending_link = (
+        f'<a class="button subtle" href="{esc(link(query, id=following.id))}">Siguiente pendiente →</a>'
+        if following
+        else ""
+    )
     return f"""
     <article class="record" id="record">
       {navigation(row, filtered, query)}
@@ -259,11 +284,12 @@ def record_view(
         <div><p class="meta">{esc(DOMAINS.get(row.domain, text_label(row.domain)))} · {esc(LEVELS.get(row.difficulty, row.difficulty))} · {esc(LANGUAGES.get(row.language, row.language))}</p>
         <h2>{esc(row.id)}</h2></div>{state_badge(state)}
       </header>
-      {peers}{turns}{code}
+      {pending_link}{peers}{findings}{turns}{code}
       <details class="section" open><summary>Fuentes, referencias y derechos</summary>
         <dl><dt>Fuente</dt><dd>{esc(source.name)}</dd><dt>Licencia</dt><dd>{esc(source.license)}</dd>
         <dt>Procedencia</dt><dd>{esc(row.origin_id)} · {esc(row.source_revision)}</dd>
         <dt>Derechos para {esc(row.purpose)}</dt><dd class="{"allowed" if rights else "blocked"}">{"Documentados" if rights else "Bloqueados"}</dd>
+        {"<dt>Requisito pendiente</dt><dd>Autorización de entrenamiento y procedencia verificable por revisión.</dd>" if hold else ""}
         <dt>Condiciones</dt><dd>{esc(source.training_conditions)}</dd>
         <dt>SHA-256</dt><dd><code class="digest">{content_hash(row)}</code></dd></dl>
         {references(row)}
@@ -285,7 +311,10 @@ def page(rows, batches, registry, query, state, details, evidence, signer, token
     tally = Counter(states.values())
     total = len(rows)
     reviewed = total - tally["pending"]
-    blocked = sum(not registry.permission(row.source_id, row.purpose) for row in rows.values())
+    blocked = sum(
+        training_hold(row) or not registry.permission(row.source_id, row.purpose)
+        for row in rows.values()
+    )
     groups = {str(idx): group for idx, group in enumerate(batches, 1)}
     filtered = [
         row
@@ -295,6 +324,11 @@ def page(rows, batches, registry, query, state, details, evidence, signer, token
             for key in ("domain", "difficulty", "language")
         )
         and (not query.get("status") or states[row.id] == query["status"])
+        and (
+            query.get("correction") != "flagged"
+            or recommendation(row)
+            or states[row.id] == "request_changes"
+        )
     ]
     selected = rows.get(query.get("id")) or (filtered[0] if filtered else None)
     options = {
@@ -309,6 +343,7 @@ def page(rows, batches, registry, query, state, details, evidence, signer, token
             v: LANGUAGES.get(v, v) for v in sorted({row.language for row in rows.values()})
         },
         "status": STATES,
+        "correction": {"flagged": "Corrección prioritaria"},
     }
     filters = "".join(dropdown(key, opt, query.get(key)) for key, opt in options.items())
     metrics = (
@@ -328,6 +363,10 @@ def page(rows, batches, registry, query, state, details, evidence, signer, token
         f"{state_badge(states[row.id])}</a></li>"
         for row in filtered
     )
+    following = None
+    if selected:
+        index = filtered.index(selected) + 1 if selected in filtered else 0
+        following = next((row for row in filtered[index:] if states[row.id] == "pending"), None)
     detail = (
         record_view(
             selected,
@@ -341,6 +380,7 @@ def page(rows, batches, registry, query, state, details, evidence, signer, token
             signer,
             token,
             checks,
+            following,
         )
         if selected
         else '<section class="record empty"><h2>Sin candidatos</h2><p>Ajusta los filtros para continuar.</p></section>'

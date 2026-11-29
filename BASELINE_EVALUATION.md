@@ -1,3 +1,11 @@
+# CyberBench · revisión de alcance Fase 03-E
+
+**CYBERBENCH SEMANTIC REVIEW PENDING.** Los dos `bench-011` muestran una igualdad entre la condición requerida y la observada sobre el responsable documentado. `bench-015-en` muestra adecuación del rol de solo lectura a ese control. Bajo lectura cerrada, `benign` describe el cumplimiento de ese predicado. Ante una pregunta de efectividad operativa más amplia, `insufficient` puede ser una respuesta conservadora. En los tres fallos observados la justificación solo repitió la etiqueta y no explicó el alcance, dato ausente ni implicaciones. La equivalencia del 011 respalda una ambigüedad de alcance y la variante ES del 015 sirve para comparar el razonamiento. No se cambió el resultado mecánico de 29/32 y F1 macro de 90,41 %.
+
+Adjudica por caso si la pregunta fija la unidad evaluada, si la etiqueta coincide con ese alcance y si la justificación cita evidencias. Usa el carril `response-rubric` con predicción inmutable y hash. Un cambio de pregunta o de etiqueta exige versión nueva y conservar resultados históricos. La evaluación del gold permanece independiente de entrenamiento y del generador.
+
+---
+
 # CyberBench · Revisión mecánica Fase 03-D
 
 La línea base permanece en 29/32 etiquetas y F1 macro de 90,41 %. Se cotejaron las tres discrepancias con los datos de desarrollo congelados. Todas contestaron «insufficient» tanto en clasificación como en la explicación.

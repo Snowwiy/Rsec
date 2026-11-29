@@ -35,3 +35,17 @@ Elige dominios según competencias reales. Concede `adjudicate` solo a quien eva
 Guarda las autoridades y eventos fuera del Git público. Desactiva el registro de una clave comprometida, conserva el ledger y revalida decisiones a través de la nueva autoridad antes de usar un release. Los registros marcados `fixture` se rechazan. Las pruebas efectivas de firma usan una autoridad desechable en un workspace temporal y marcan las identidades como de prueba en los nombres. No hay identidades, claves o firmas reales de aprobación distribuidas con el proyecto.
 
 El bridge v2 compatible sigue aceptando decisiones normalizadas. Esa interfaz no autentica un JSONL editado a mano. Para producción conserva el ledger firmado como evidencia y genera el JSONL a través de la exportación verificada antes de relanzar la curación.
+# Alta local de reviewer · Fase 03-E
+
+Las ubicaciones de revisión por defecto no contienen una identidad o ledger real. El asistente revisa el identificador y dominios, exige que la persona indique nombre y autorice generación, restringe permisos del directorio antes de guardar el PEM y valida el registro público Ed25519. El registro y la clave viven bajo `.rsec-local/reviewers`, excluido de Git. El control local registra una declaración del operador, no una verificación externa de identidad o competencia.
+
+Con el Python del entorno aislado y OpenSSL disponible, ejecuta como propietario:
+
+```powershell
+python -m rsec.datasets.reviewer_setup --id $ReviewerId --display-name $ReviewerName --domain ai_security --create-key
+& .\scripts\workstation.ps1 review -OpenReview -Port 8765 -Reviewers $Registry -Reviewer $ReviewerId -ReviewerPrivateKey $Key
+```
+
+Usa el registro y PEM que imprima el asistente. Añade `--domain` solo para dominios cuya revisión puedas asumir. El servidor exige confirmación y derechos por registro. Usa el enlace de descarga de eventos y `review-export` para verificar y extraer revisiones del ledger. Ninguna llave real se generó durante la fase.
+
+---

@@ -1,3 +1,13 @@
+# Evidencia · Fase 03-E · v0.3.0-alpha.6
+
+Windows core obtuvo 235 aprobadas, 7 omitidas por plataforma y 11 ML fuera de selección. Las regresiones cubren telemetría obsoleta, reserva de compromiso, detención del lanzador propio, retención SFT, hashes de propuestas, motivo obligatorio, firma y presupuesto de CodeBench. Los tests de trayectoria positiva del puente SFT usan atestaciones de prueba y una política de prueba delimitada. Una regresión separada comprueba el bloqueo de exportación sobre el corpus real.
+
+WSL2 obtuvo 253 aprobadas con CUDA oculto, modo offline y presupuesto de un hilo para las bibliotecas numéricas. Se generaron wheel y sdist `0.3.0a6`. Windows verificó que el guardia rechaza un segundo proceso supervisado y que un comando sin autorización se detiene antes de lanzar el worker.
+
+La integridad de Git, el checkpoint y el bundle de 64 pasó comprobaciones acotadas. La fase usó CPU, metadatos y mocks. El resultado de `pip check` sigue siendo dos conflictos declarados en el entorno Inkling. [Estabilidad](HOST_STABILITY_REPORT.md) · [Veredictos](REVIEW_BEFORE_MERGE.md)
+
+---
+
 # Evidencia · Fase 03-D · v0.3.0-alpha.5
 
 | Control | Resultado observado |

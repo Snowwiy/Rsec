@@ -1,3 +1,29 @@
+# Revisión · Fase 03-E · v0.3.0-alpha.6
+
+| Veredicto | Estado | Evidencia |
+|---|---|---|
+| HOST STABILITY | BLOCKED | Suspensión explícita y antecedente fatal |
+| WHEA INCIDENT DIAGNOSIS | PASS WITH CONDITIONS | MCE, cronología y antecedentes confirmados; causa raíz pendiente |
+| MEMORY GUARD READINESS | PASS WITH CONDITIONS | Reservas, latido y detención probados sin cargas |
+| HOST MEMORY OPTIMIZATION | PENDING | pread, serialización y tokenización limitada preparados |
+| REPRESENTATIVE SEQUENCE VALIDATION | BLOCKED | 33 efectivos en 03-C; nuevas pruebas suspendidas |
+| INKLING DEPENDENCY COMPATIBILITY | PASS WITH CONDITIONS | Entorno anterior intacto, dos conflictos confirmados |
+| QLoRA READINESS | BLOCKED | Autorización, estabilidad y validación representativa pendientes |
+| DATASET GENERATOR QUALITY | FAIL | 64 validaciones genéricas; cuatro revisiones prioritarias |
+| DATASET RIGHTS | BLOCKED | 64 con procedencia/alcance de entrenamiento pendiente |
+| SOFTWARE ENGINEERING CORPUS | BLOCKED | Tres nuevas fuentes verificadas; cero registros aprobados |
+| HUMAN REVIEW | BLOCKED | Alta local preparada; cero decisiones reales verificadas |
+| GOLD INDEPENDENCE | BLOCKED | Sin conjunto independiente adjudicado |
+| CODEBENCH COMPLETION | PENDING | Protocolo probado con mocks; métricas históricas congeladas |
+| CYBERBENCH SEMANTIC REVIEW | PENDING | Tres discrepancias analizadas; falta adjudicación |
+| ADAPTER EXPORT | PASS WITH CONDITIONS | Safetensors y hash comprobados; GGUF pendiente |
+| GOOSE INTEGRATION | PENDING | Baseline histórica disponible; adaptador sin prueba |
+| PILOT TRAINING READINESS | BLOCKED | Estabilidad, derechos, release mixta, replay y gold pendientes |
+
+[Estabilidad](HOST_STABILITY_REPORT.md) · [Auditoría de 64 casos](DATASET_GENERATOR_AUDIT.md) · [Pruebas](TEST_RESULTS.md)
+
+---
+
 # Revisión · Fase 03-D · v0.3.0-alpha.5
 
 | Veredicto | Estado | Evidencia o condición |

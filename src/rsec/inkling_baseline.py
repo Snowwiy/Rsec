@@ -11,6 +11,7 @@ from rsec.datasets.evidence import Prediction
 from rsec.datasets.release import read_candidates
 from rsec.datasets.schema import content_hash
 from rsec.datasets.software import CODEBENCH, codebench_summary, load_codebench
+from rsec.host_memory import allocation_gate
 from rsec.utils import digest, jsonl, sha256, write_json
 
 SEED = 3407
@@ -54,8 +55,29 @@ def syntax_only(source):
     return True
 
 
-def collect(request, port, output, model_sha256, inference, *, only=None, max_tokens=320):
+def completion_budget(context, prompt_tokens, requested):
+    if not 0 < prompt_tokens < context or not 512 <= requested <= 2048:
+        raise ValueError("Invalid CodeBench context or requested completion budget")
+    budget = min(requested, context - prompt_tokens - 128)
+    if budget < 512:
+        raise ValueError("CodeBench prompt leaves fewer than 512 completion tokens")
+    return budget
+
+
+def collect(
+    request,
+    port,
+    output,
+    model_sha256,
+    inference,
+    *,
+    only=None,
+    max_tokens=320,
+    budgeted_code=False,
+):
     """Run one development prediction per case. Model output is inert data."""
+    if budgeted_code and (only != "code" or max_tokens < 512):
+        raise ValueError("Measured budgets require CodeBench-only mode and at least 512 tokens")
     output = Path(output)
     output.mkdir(exist_ok=False)
     cyber = validate()
@@ -113,17 +135,33 @@ def collect(request, port, output, model_sha256, inference, *, only=None, max_to
         destination = output / f"{track}-predictions.jsonl"
         destination.touch(exist_ok=False)
         for identifier, prompt, case_hash, functional in records:
+            allocation_gate("Benchmark completion", 384, 128)
             start = time.monotonic()
+            messages = [{"role": "system", "content": system}, {"role": "user", "content": prompt}]
+            allotted = max_tokens
+            measured = None
+            if budgeted_code:
+                rendered = request(
+                    port,
+                    "/apply-template",
+                    {
+                        "messages": messages,
+                        "chat_template_kwargs": settings["chat_template_kwargs"],
+                    },
+                )
+                tokens = request(
+                    port, "/tokenize", {"content": rendered["prompt"], "add_special": True}
+                )["tokens"]
+                measured = len(tokens)
+                allotted = completion_budget(inference["context"], measured, max_tokens)
             raw = request(
                 port,
                 "/v1/chat/completions",
                 {
                     **settings,
+                    "max_tokens": allotted,
                     "model": "inkling-2-mini",
-                    "messages": [
-                        {"role": "system", "content": system},
-                        {"role": "user", "content": prompt},
-                    ],
+                    "messages": messages,
                     "response_format": {
                         "type": "json_schema",
                         "json_schema": {
@@ -142,7 +180,11 @@ def collect(request, port, output, model_sha256, inference, *, only=None, max_to
             parsed = None
             try:
                 value = json.loads(response)
-                if isinstance(value, dict) and value.keys() == shape.keys():
+                if (
+                    isinstance(value, dict)
+                    and value.keys() == shape.keys()
+                    and (track != "code" or all(isinstance(value[k], str) for k in shape))
+                ):
                     parsed = value
             except json.JSONDecodeError:
                 pass
@@ -153,6 +195,8 @@ def collect(request, port, output, model_sha256, inference, *, only=None, max_to
                     "response": response,
                     "response_sha256": digest(response),
                     "finish": choice.get("finish_reason"),
+                    "prompt_tokens_measured": measured,
+                    "completion_budget": allotted,
                     "elapsed_seconds": time.monotonic() - start,
                     "schema_keys_valid": parsed is not None,
                     "functional_case": functional,
@@ -178,6 +222,8 @@ def collect(request, port, output, model_sha256, inference, *, only=None, max_to
                 **inference,
                 "temperature": 0,
                 "max_tokens": settings["max_tokens"],
+                "budgeted_code": budgeted_code,
+                "stop_policy": "native_eos",
                 "reasoning_effort": "none",
                 "format": "UD-Q4_K_M",
                 "protocol_sha256": digest(

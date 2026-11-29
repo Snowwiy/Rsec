@@ -1,4 +1,6 @@
-# Rsec AI · v0.3.0-alpha.5
+# Rsec AI · v0.3.0-alpha.6
+
+La Fase 03-E investiga el reinicio WHEA, refuerza las guardas de memoria y audita los 64 candidatos congelados. La promoción SFT espera evidencia de derechos y la validación física sigue suspendida. [Estabilidad](HOST_STABILITY_REPORT.md) · [Auditoría](DATASET_GENERATOR_AUDIT.md) · [Veredictos](REVIEW_BEFORE_MERGE.md)
 
 La Fase 03-D añade fixtures de longitudes representativas, guardas de memoria para la estación y una interfaz bilingüe de revisión. La especialización requiere una release firmada y aprobación humana. [Memoria](MEMORY_PRESSURE_REPORT.md) · [Guía de revisión](DATASET_REVIEW_GUIDE.md) · [Veredictos](REVIEW_BEFORE_MERGE.md)
 

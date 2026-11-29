@@ -7,6 +7,7 @@ import time
 from pathlib import Path
 
 from rsec.errors import RsecError
+from rsec.host_memory import allocation_gate
 from rsec.thermal import sample
 from rsec.utils import bounded_read, sha256, write_json
 
@@ -97,6 +98,10 @@ def instrument(trainer_type, callback_type, torch, output, profile, stages, stop
     last_step_time = None
 
     class CheckedTrainer(trainer_type):
+        def _save_checkpoint(self, *args, **kwargs):
+            allocation_gate("Save training checkpoint", 512, 256)
+            return super()._save_checkpoint(*args, **kwargs)
+
         def _get_train_sampler(self, train_dataset=None):
             if lengths:
                 dataset = self.train_dataset if train_dataset is None else train_dataset
@@ -146,6 +151,7 @@ def instrument(trainer_type, callback_type, torch, output, profile, stages, stop
         def on_step_begin(self, args, state, control, **kwargs):
             nonlocal last_step_time
             if lengths:
+                allocation_gate("Representative optimizer step", 512, 128)
                 last_step_time = time.monotonic()
 
         def on_train_begin(self, args, state, control, **kwargs):

@@ -217,6 +217,10 @@ def evaluate(binary, predictions, output, capture=None):
         solution, task = root / "solution.py", root / "task.json"
         for raw in load_rows(predictions):
             pred = Prediction.model_validate(raw)
+            if pred.conditions.inference.get("budgeted_code") and not capture:
+                raise ValueError(
+                    "Measured-budget CodeBench requires original capture and stop evidence"
+                )
             case = cases[pred.case_id]
             if not case.unit_checks:
                 continue

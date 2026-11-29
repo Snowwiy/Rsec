@@ -1,3 +1,10 @@
+# Preparación de entrenamiento · Fase 04-A
+
+**TRAINING READINESS BLOCKED.** La integración de recuperación CPU permite ensayar el contrato de consulta. La estación todavía requiere estabilidad y autorización expresa para Inkling y el piloto QLoRA. El corpus conserva cero aprobaciones, cero elegibles y cero gold independiente. El conocimiento de consulta mantiene sus propios derechos y permanece separado de la mezcla y del replay. [Hardware](HARDWARE_VALIDATION_REPORT.md) · [Datos](DATASET_READINESS.md)
+
+---
+
+
 # Preparación de especialización · Fase 03-E
 
 **PILOT TRAINING READINESS BLOCKED.** Pendientes salud del host y autorización física, longitudes representativas, procedencia del corpus, aprobación individual, release, replay autorizado y gold independiente. No hay throughput adicional ni datos para estimar un piloto. Conserva 45/30/15/10 como mezcla experimental en registros y tokens efectivos. Repite evaluación de retención en código, defensa, razonamiento, ambos idiomas, visión, tool calling y esquemas estructurados antes de promover un adaptador. [Guardas](HOST_STABILITY_REPORT.md) · [Datos](DATASET_READINESS.md)

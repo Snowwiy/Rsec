@@ -23,6 +23,7 @@ def add_commands(commands, data, benchmark):
     ui.add_argument("--private-key")
     ui.add_argument("--preaudit")
     ui.add_argument("--open-browser", action="store_true")
+    ui.add_argument("--knowledge", action="store_true", help="Open the private knowledge dashboard")
     review = data.add_parser(
         "review-export", help="Verify signed review events and export compatible curation decisions"
     )
@@ -122,6 +123,7 @@ def dispatch_data(args):
             args.private_key,
             args.preaudit,
             open_browser=args.open_browser,
+            knowledge=args.knowledge,
         )
     if args.action == "review-export":
         from rsec.datasets.review_ui import export_reviews

@@ -1,3 +1,10 @@
+# Derechos de conocimiento · Fase 04-A
+
+El inventario privado distingue almacenamiento, consulta, entrenamiento y redistribución por hash. La bóveda conserva cero notas con permiso verificado de consulta y aporta cero ejemplos SFT. Los resúmenes originales de las skills tienen alcance de consulta. El repositorio comunitario se mantiene fijado con su licencia Apache-2.0 y atribución. El material de terceros requiere revisión por ítem. [Política](KNOWLEDGE_PRIVACY_POLICY.md) · [Catálogo](SKILLS_REGISTRY.md)
+
+---
+
+
 # Derechos de adquisición y entrenamiento · Fase 02-B
 
 La autorización efectiva usa el catálogo del track correspondiente, fijado por hash en cada paquete. Disponibilidad pública y aptitud técnica se registran por separado.

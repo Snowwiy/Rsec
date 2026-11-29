@@ -303,7 +303,9 @@ def record_view(
     """
 
 
-def page(rows, batches, registry, query, state, details, evidence, signer, token, checks):
+def page(
+    rows, batches, registry, query, state, details, evidence, signer, token, checks, knowledge=False
+):
     query = {key: val for key, val in query.items() if key in {*FIELDS, "id"} and val}
     if query.get("batch") == "all":
         query.pop("batch")
@@ -389,12 +391,13 @@ def page(rows, batches, registry, query, state, details, evidence, signer, token
         '<a class="button subtle" href="/events">Descargar eventos firmados</a>' if signer else ""
     )
     mode = "Firma habilitada" if signer else "Solo lectura"
+    dashboard = '<a class="button subtle" href="/knowledge">Conocimiento</a>' if knowledge else ""
     return f"""<!doctype html>
     <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Revisión del corpus · Rsec</title><link rel="stylesheet" href="/review.css"></head>
     <body><a class="skip" href="#record">Saltar al candidato</a>
     <header class="bar"><div class="bar-inner"><a href="/" class="brand"><span class="mark" aria-hidden="true">R</span><strong>Rsec</strong><span class="brand-label">Datos</span></a>
-    <div class="session"><span class="pill mode">{mode}</span>{export}</div></div></header>
+    <div class="session"><span class="pill mode">{mode}</span>{dashboard}{export}</div></div></header>
     <main class="shell">
       <h1>Revisión del corpus</h1>
       <section aria-label="Estadísticas" class="metrics">{cards}</section>
@@ -434,7 +437,7 @@ h2{font-size:1.55rem;letter-spacing:-.025em}h3{font-size:1rem}h4{margin-bottom:.
 .progress span{color:var(--muted);font-variant-numeric:tabular-nums}.progress progress{grid-column:1/-1;width:100%;height:9px;accent-color:var(--accent)}
 .filters{display:grid;grid-template-columns:.8fr 1.2fr 1fr .8fr 1.2fr auto;gap:.65rem;margin:1.1rem 0;padding:.85rem;align-items:end}
 .filters label,.decision>label{display:grid;gap:.35rem;color:var(--muted);font-size:.86rem}
-select,textarea{color:var(--text);background:#10141b;border:1px solid var(--border);border-radius:8px;padding:.5rem .65rem;min-width:0;width:100%}
+select,textarea,.filters input{color:var(--text);background:#10141b;border:1px solid var(--border);border-radius:8px;padding:.5rem .65rem;min-width:0;width:100%}
 textarea{resize:vertical}.filters>div,.actions{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
 .button{display:inline-block;border:1px solid var(--border);border-radius:8px;padding:.43rem .7rem;min-height:35px;
   font-weight:650;text-decoration:none;white-space:nowrap;background:var(--raised);color:var(--text);cursor:pointer}

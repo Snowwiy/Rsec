@@ -1,0 +1,11 @@
+# Privacidad y derechos del conocimiento
+
+La única fuente privada utilizada en 04-A fue la carpeta local elegida por el propietario. No se envía contenido, índice, permisos, rutas o consultas a proveedores remotos. La copia de trabajo SQLite y las decisiones se guardan bajo `.rsec-local/knowledge`, ignorado por Git, con acceso local restringido al crear el directorio. El inventario registra metadatos y hashes. En cuarentena evita almacenar cuerpo, encabezados y referencias de la nota.
+
+El importador omite directorios de herramientas, configuraciones, bytecode, `Raven.md`, `Home.md`, rutas privadas y enlaces. Aplica detección heurística de secretos, identificadores, datos de contacto, marcas privadas y patrones de instrucciones en el contenido. La detección admite falsos positivos y falsos negativos. Las notas de seguridad que analizan instrucciones maliciosas pueden quedar en cuarentena. Los controles bloquean contenido dudoso aunque exista un permiso declarado.
+
+Los permisos de almacenamiento, consulta privada, entrenamiento y redistribución son independientes. El manifiesto local vincula la decisión de consulta con ruta relativa, hash íntegro, procedencia y licencia. El frontmatter, las referencias y la propiedad de la carpeta suministran pistas de procedencia. Revisa por separado material CompTIA, libros, AWS, MITRE, NIST, OWASP, INCIBE, contribuciones del propietario y resúmenes generados con asistencia. La consulta privada solo se habilita con permisos aplicables y una revisión exacta. Los borradores permanecen fuera de búsqueda.
+
+El indexador usa borrado lógico y `secure_delete` de SQLite/FTS5. La política no certifica borrado forense del disco, sus copias o historial. Las referencias y fragmentos solo se muestran en una sesión local autorizada. MCP anuncia por defecto únicamente la consulta de skills. Habilitar contexto privado exige un perfil dedicado y un proveedor controlado de loopback. El texto recuperado se trata como datos no confiables y la extensión carece de red, terminal o ejecutor.
+
+Un permiso de consulta local no es una aprobación SFT firmada. Para datos de entrenamiento se mantienen revisión Ed25519 por persona, rights por uso, validación y separación de suites. [Revisión](REVIEWER_SECURITY.md) · [Contrato de datos](DATASET_READINESS.md)

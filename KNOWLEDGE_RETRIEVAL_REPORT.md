@@ -1,0 +1,9 @@
+# Recuperación local · Fase 04-A
+
+La búsqueda léxica usa SQLite FTS5 y BM25, sin modelo ni GPU. Las pruebas independientes comprueban selección por texto, entidad y metadatos, citas por líneas y hash, deduplicación, vínculos, retirada por edición/borrado y exclusión de material sin permiso. Los resultados reales de la bóveda tienen cero fragmentos autorizados y el catálogo sí sirve cinco tarjetas de consulta. [Inventario](KNOWLEDGE_INVENTORY.md) · [Registry](SKILLS_REGISTRY.md)
+
+La vista HTTP respondió 403 sin la sesión local, 200 tras el enlace de inicio y 200 al abrir una consulta SQLite que devolvió la tarjeta esperada. La revisión de candidatos respondió 200 en la misma instancia. La prueba usa loopback y no transmite contenido privado. La búsqueda offline se probó con ficheros y catálogo locales. [Interfaz](OBSIDIAN_IMPORT_GUIDE.md)
+
+Windows consultó seis notas sintéticas, una referencia esperada por consulta. Acertó 6/6 en posición 1 y verificó los seis hashes y rangos de líneas. Recall@3 fue 1,00 y MRR 1,00. La mediana por búsqueda tras abrir SQLite fue 0,347 ms y el máximo 0,742 ms. El proceso de la fixture alcanzó 23 MiB de memoria privada. Las cinco consultas al catálogo real seleccionaron su tarjeta esperada en posición 1. Estas mediciones son una comprobación funcional con un conjunto pequeño.
+
+La inspección de configuraciones locales encontró un candidato `EmbeddingGemma2Model` sin `auto_map`. Solo se leyó configuración. Licencia aplicable al paquete, versiones del runtime, dimensiones de salida y rendimiento quedan por verificar antes de habilitar un proveedor. El ensayo futuro debe medir Recall@k, Precision@k, MRR, nDCG, fiabilidad de citas, latencia, RAM/VRAM y comportamiento adversarial sobre un conjunto separado. Mantén una condición sin recuperación para las comparaciones posteriores de Inkling. [Arquitectura](KNOWLEDGE_ARCHITECTURE.md)

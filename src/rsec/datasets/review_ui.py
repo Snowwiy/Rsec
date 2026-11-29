@@ -4,6 +4,7 @@ import hmac
 import ipaddress
 import secrets
 from datetime import date
+from http.cookies import CookieError, SimpleCookie
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
@@ -115,6 +116,7 @@ def serve(
     preaudit=None,
     *,
     open_browser=False,
+    knowledge=False,
 ):
     rows, registry = load_context(bundle)
     batches = review_batches(rows, registry)
@@ -132,6 +134,12 @@ def serve(
         raise RsecError("Signed review requires registry, reviewer ID and private key together")
     reviewers = Reviewers(reviewer_registry) if reviewer_registry else None
     token = secrets.token_urlsafe(32)
+    if knowledge and not open_browser:
+        raise RsecError(
+            "Private knowledge requires a local browser session; also use --open-browser"
+        )
+    knowledge_token = secrets.token_urlsafe(32) if knowledge else ""
+    session_name = f"rsec_knowledge_{port}"
     directory = Path(ledger)
     address = f"127.0.0.1:{port}"
     if not 1024 <= port <= 65535:
@@ -177,7 +185,16 @@ def serve(
         def log_message(self, *_args):
             pass
 
-        def send(self, status, body, location=None, *, mime="text/html", jsonl_download=False):
+        def send(
+            self,
+            status,
+            body,
+            location=None,
+            *,
+            mime="text/html",
+            jsonl_download=False,
+            cookie=None,
+        ):
             self.send_response(status)
             mime = "application/x-ndjson" if jsonl_download else mime
             self.send_header("Content-Type", mime + "; charset=utf-8")
@@ -191,6 +208,9 @@ def serve(
             )
             self.send_header("Cache-Control", "no-store")
             self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Referrer-Policy", "no-referrer")
+            if cookie:
+                self.send_header("Set-Cookie", cookie)
             if location:
                 self.send_header("Location", location)
             self.end_headers()
@@ -211,6 +231,8 @@ def serve(
             if target.path == "/events" and reviewers:
                 body = "".join(history[key].model_dump_json() + "\n" for key in sorted(history))
                 return self.send(200, body, jsonl_download=True)
+            if target.path == "/knowledge" and knowledge:
+                return self.knowledge_view(target.query)
             if target.path != "/":
                 return self.send(404, "No disponible")
             query = {k: v[0] for k, v in parse_qs(target.query).items()}
@@ -227,8 +249,32 @@ def serve(
                     reviewers,
                     token,
                     CHECKS,
+                    knowledge,
                 ),
             )
+
+        def knowledge_view(self, query_string):
+            from rsec.local_knowledge.web import render
+
+            query = {key: values[0] for key, values in parse_qs(query_string).items()}
+            bootstrap = query.pop("local_session", "")
+            if hmac.compare_digest(bootstrap.encode("utf-8"), knowledge_token.encode("ascii")):
+                return self.send(
+                    303,
+                    "",
+                    "/knowledge",
+                    cookie=f"{session_name}={knowledge_token}; HttpOnly; SameSite=Strict; Path=/knowledge",
+                )
+            try:
+                jar = SimpleCookie(self.headers.get("Cookie", ""))
+                session = jar.get(session_name)
+            except CookieError:
+                session = None
+            if not session or not hmac.compare_digest(
+                session.value.encode("utf-8"), knowledge_token.encode("ascii")
+            ):
+                return self.send(403, "Abre una sesión local de conocimiento desde Rsec.")
+            return self.send(200, render(query))
 
         def do_POST(self):
             if (
@@ -309,7 +355,12 @@ def serve(
         if open_browser:
             import webbrowser
 
-            webbrowser.open(f"http://{address}/?batch=1&status=pending")
+            destination = (
+                f"/knowledge?local_session={knowledge_token}"
+                if knowledge
+                else "/?batch=1&status=pending"
+            )
+            webbrowser.open(f"http://{address}{destination}")
         try:
             server.serve_forever()
         except KeyboardInterrupt:

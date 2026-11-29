@@ -1,3 +1,15 @@
+# Registro de hardware · Fase 04-A · 2026-11-29
+
+| GPU | Límite efectivo Windows | Límite efectivo WSL2 | Predeterminado | Temperatura objetivo Windows |
+|---|---:|---:|---:|---:|
+| RTX 3060 | 153,00 W | 153,00 W | 170,00 W | 80 °C |
+| RTX 4070 | 215,00 W | 215,00 W | 215,00 W | 84 °C |
+
+El propietario restauró y guardó manualmente el perfil de la RTX 3060 en Afterburner. La consulta de Windows confirmó el objetivo informado por el driver y ambas consultas confirmaron `153 / 170 W = 90 %`. La Fase 03-E había observado 187 W. Se conservaron los parámetros observados y se consultó el driver 621.40. La temperatura de núcleo de la 3060 fue 29,66 °C en la primera muestra Windows y 32,60 °C en WSL2. La validación se limitó a telemetría pasiva. [Incidente WHEA](HOST_STABILITY_REPORT.md)
+
+---
+
+
 # Hardware · v0.3.0-alpha.2 · 2026-11-27
 
 Windows 11 y Ubuntu 24.04 WSL2 detectaron las dos GPU con el controlador Windows 621.40. PyTorch 2.8.0+cu128 comprobó la identidad por UUID, asignando el índice lógico 0 a la GPU elegida en cada prueba individual.

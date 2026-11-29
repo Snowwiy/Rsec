@@ -1,0 +1,142 @@
+{
+  "version": 1,
+  "skills": [
+    {
+      "id": "performing-ransomware-tabletop-exercise",
+      "title": "Ejercicio de mesa de recuperación de ransomware",
+      "description": "Planifica un caso ficticio para ensayar triage, escalación, coordinación con dueños de servicios y recuperación con copias verificadas. Asigna observadores y recoge decisiones, supuestos, objetivos y acciones posteriores con responsable.",
+      "domain": "incident-response",
+      "tags": [
+        "ransomware",
+        "tabletop",
+        "recovery",
+        "respaldo",
+        "continuidad"
+      ],
+      "license": "MIT summary; Apache-2.0 upstream",
+      "author": "mahipal",
+      "version": "1.0.0",
+      "references": [
+        "https://csrc.nist.gov/pubs/sp/800/84/final",
+        "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+      ],
+      "blob_sha256": "2ad84771cac3f3bb8c48e2982865008eec0d3f955ca6f268ca4e32b10dc3e749",
+      "consultation": true,
+      "rationale": "Consulta acotada a planificación y recuperación de un escenario ficticio. Sin ejecutores upstream.",
+      "git_blob_sha1": "97a2b1e488c5823b55607741b78c31acd7bd2c12"
+    },
+    {
+      "id": "performing-soc-tabletop-exercise",
+      "title": "Ejercicio de mesa para un SOC",
+      "description": "Diseña un ejercicio con objetivos observables y datos sintéticos. Define roles, puntos de decisión, criterios de comunicación y una retrospectiva con responsables. Contrasta tiempos de escalación y decisiones documentadas.",
+      "domain": "soc-operations",
+      "tags": [
+        "soc",
+        "triage",
+        "tabletop",
+        "incident",
+        "escalación"
+      ],
+      "license": "MIT summary; Apache-2.0 upstream",
+      "author": "mahipal",
+      "version": "1.0",
+      "references": [
+        "https://csrc.nist.gov/pubs/sp/800/84/final",
+        "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+      ],
+      "blob_sha256": "2a203e90eb207b23e7a09b4df58480154d139b09a6bfae4d6153c43617762051",
+      "consultation": true,
+      "rationale": "Consulta de diseño, conducción y retrospectiva de mesa. Sin automatización ni acceso a sistemas.",
+      "git_blob_sha1": "6009e2f22ce73a7cac74e8f1c9af743aea3db98d"
+    },
+    {
+      "id": "performing-soc2-type2-audit-preparation",
+      "title": "Preparación del alcance de una auditoría SOC 2",
+      "description": "Evalúa alcance y evidencia de controles con un profesional cualificado. Mantén separadas la recolección técnica y la evaluación de efectividad.",
+      "domain": "governance-risk-compliance",
+      "tags": [
+        "soc2",
+        "auditoría",
+        "evidencia"
+      ],
+      "license": "MIT summary; Apache-2.0 upstream",
+      "author": "mukul975",
+      "version": "1.0",
+      "references": [
+        "https://www.aicpa-cima.com/resources/landing/system-and-organization-controls-soc-suite-of-services"
+      ],
+      "blob_sha256": "8d94fe1449f575b41c7d0ffe8784555a897640a0b1203179d748209a9526fa64",
+      "consultation": false,
+      "rationale": "La automatización propuesta accede a cuentas y telemetría. Falta auditar permisos, datos y dependencias.",
+      "git_blob_sha1": "f1f07f8e8f4f5e12370ff39b1539e0cc219399cd"
+    },
+    {
+      "id": "sqlite-query-planning",
+      "title": "Depurar consultas SQL con SQLite",
+      "description": "Reproduce la consulta con una muestra representativa, inspecciona el plan, compara índices sobre columnas usadas por filtros y uniones, y verifica resultados y tiempos tras cada cambio. Conserva consultas parametrizadas.",
+      "domain": "software-engineering",
+      "tags": [
+        "sqlite",
+        "sql",
+        "testing",
+        "performance",
+        "indices",
+        "debugging"
+      ],
+      "license": "MIT",
+      "author": "Rsec",
+      "version": "0.4.0-alpha.1",
+      "references": [
+        "https://www.sqlite.org/eqp.html",
+        "https://www.sqlite.org/queryplanner.html"
+      ],
+      "consultation": true,
+      "rationale": "Guía original de análisis y validación local con enlaces oficiales de SQLite."
+    },
+    {
+      "id": "python-regression-testing",
+      "title": "Diseñar pruebas de regresión en Python",
+      "description": "Reproduce primero la falla con una prueba mínima, aísla la causa, corrige y ejecuta de nuevo tanto el caso nuevo como el contrato existente. Usa fixtures explícitas para dependencias externas y comprueba casos de error y de borde.",
+      "domain": "software-engineering",
+      "tags": [
+        "python",
+        "testing",
+        "regresión",
+        "fixtures",
+        "debugging",
+        "refactorización"
+      ],
+      "license": "MIT",
+      "author": "Rsec",
+      "version": "0.4.0-alpha.1",
+      "references": [
+        "https://docs.python.org/3/library/unittest.html"
+      ],
+      "consultation": true,
+      "rationale": "Consulta sobre verificación funcional de cambios sin ejecutar entradas recuperadas."
+    },
+    {
+      "id": "typescript-api-contracts",
+      "title": "Comprobar contratos de API con TypeScript",
+      "description": "Delimita la entrada externa como desconocida, valida su forma en ejecución y representa variantes internas con uniones discriminadas. Prueba errores y compatibilidad antes de refactorizar consumidores de la API.",
+      "domain": "software-engineering",
+      "tags": [
+        "typescript",
+        "javascript",
+        "api",
+        "frontend",
+        "backend",
+        "refactorización",
+        "validación"
+      ],
+      "license": "MIT",
+      "author": "Rsec",
+      "version": "0.4.0-alpha.1",
+      "references": [
+        "https://www.typescriptlang.org/docs/handbook/2/narrowing.html"
+      ],
+      "consultation": true,
+      "rationale": "Guía original limitada a arquitectura y pruebas de entradas."
+    }
+  ]
+}

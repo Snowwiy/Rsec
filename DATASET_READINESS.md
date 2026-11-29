@@ -1,3 +1,10 @@
+# Datos y conocimiento · Fase 04-A
+
+**DATASET READINESS BLOCKED.** Se conservaron los 64 candidatos congelados, las cuatro propuestas y las reservas de evaluación. Cero aprobaciones, cero elegibles y cero gold independiente. La bóveda es un índice de conocimiento separado. Sus notas, scripts y las skills externas no ingresan en el pipeline de SFT. [Derechos](KNOWLEDGE_PRIVACY_POLICY.md) · [Auditoría previa](DATASET_GENERATOR_AUDIT.md)
+
+---
+
+
 # Estado de datos · Fase 03-E
 
 **DATASET RIGHTS BLOCKED. HUMAN REVIEW BLOCKED.** 64 pendientes y 64 retenidos por procedencia y derechos, cuatro propuestas prioritarias y cero aprobados/elegibles. El catálogo de programación incorpora tres fuentes fijadas, con ingestión y entrenamiento retenidos. La fase aporta el mecanismo de revisión y ruta de alta real; no existe un ledger verificado en la ubicación configurada. Cualquier revisión autorizada debe vincularse al original y volver a pasar derechos, controles y firma individual. [Calidad](DATASET_GENERATOR_AUDIT.md) · [Derechos](DATASET_LICENSE_REPORT.md)

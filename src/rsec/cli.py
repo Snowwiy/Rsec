@@ -26,6 +26,9 @@ def parser():
     add_inkling_arguments(
         commands.add_parser("inkling", help="Inspect or smoke-test local Inkling 2 Mini")
     )
+    from rsec.local_knowledge.commands import add_commands as add_knowledge_commands
+
+    add_knowledge_commands(commands)
     data = commands.add_parser("data", help="Acquire, curate and verify datasets")
     ds = data.add_subparsers(dest="action", required=True)
     download = ds.add_parser("download", help="Acquire explicitly reviewed sources")
@@ -131,6 +134,10 @@ def parser():
 def dispatch(args):
     from rsec import phase02b
 
+    if args.command == "knowledge":
+        from rsec.local_knowledge.commands import dispatch as dispatch_knowledge
+
+        return dispatch_knowledge(args)
     if args.command == "gpu":
         return phase02b.dispatch_gpu(args)
     if args.command == "data" and args.action in phase02b.DATA_ACTIONS:

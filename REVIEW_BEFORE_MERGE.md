@@ -1,3 +1,29 @@
+# Revisión · Fase 04-A · v0.4.0-alpha.1
+
+| Veredicto | Estado | Evidencia |
+|---|---|---|
+| OBSIDIAN IMPORT | PASS | Inventario real de solo lectura y ZIP sintético validado |
+| PRIVATE KNOWLEDGE SECURITY | PASS WITH CONDITIONS | Cuarentena, permisos, sesión UI y pruebas. El cribado es heurístico |
+| KNOWLEDGE INDEX | PASS WITH CONDITIONS | Inventario real y fragmentos sintéticos. Cero notas privadas autorizadas |
+| FTS5 RETRIEVAL | PASS WITH CONDITIONS | Recuperación, filtros, citas y métrica sintética. Corpus privado pendiente |
+| KNOWLEDGE SYNCHRONIZATION | PASS | 486 hashes sin cambios y pruebas de altas, edición, retirada y rollback transaccional |
+| SKILLS REGISTRY | PASS | 818 externas fijadas y conteos verificados |
+| DEFENSIVE SKILLS AUDIT | PASS WITH CONDITIONS | Dos resúmenes habilitados, uno bloqueado, resto pendiente |
+| SKILL ROUTER | PASS | Dos tarjetas externas y tres de ingeniería. Cero ejecución |
+| TOOLKIT STATIC AUDIT | PASS WITH CONDITIONS | 196 analizados por AST. Revisión manual sin completar |
+| TOOL EXECUTION SECURITY | PASS WITH CONDITIONS | Extensión de solo lectura y despacho bloqueado. Sandbox dinámico futuro |
+| SOFTWARE ENGINEERING KNOWLEDGE | PASS WITH CONDITIONS | Tres tarjetas verificadas. Cobertura adicional pendiente |
+| GOOSE KNOWLEDGE INTEGRATION | PASS WITH CONDITIONS | Goose real y proveedor simulado local. Inkling pendiente |
+| DATASET RIGHTS | BLOCKED | Cero registros SFT con derechos verificados |
+| HUMAN REVIEW | BLOCKED | Cero decisiones humanas firmadas observadas |
+| TRAINING READINESS | BLOCKED | WHEA, autorización, corpus, replay y gold pendientes |
+| HOST STABILITY | BLOCKED | 153 W y 80 °C observados. Causa raíz WHEA pendiente |
+
+[Interfaz e importación](OBSIDIAN_IMPORT_GUIDE.md) · [Pruebas](TEST_RESULTS.md) · [Catálogo](SKILLS_REGISTRY.md)
+
+---
+
+
 # Revisión · Fase 03-E · v0.3.0-alpha.6
 
 | Veredicto | Estado | Evidencia |

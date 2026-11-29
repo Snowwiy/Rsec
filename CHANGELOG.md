@@ -1,3 +1,13 @@
+# Fase 04-A · v0.4.0-alpha.1
+
+- Importación privada no destructiva de Obsidian, sincronización incremental y permisos por revisión.
+- SQLite FTS5/BM25, citas verificables, grafo de enlaces y panel de conocimiento local.
+- Catálogo de skills fijado, consulta acotada, revisión estática del toolkit y perfil Goose independiente.
+- Registro pasivo a 153 W efectivos y 80 °C objetivo en la RTX 3060. Las cargas intensivas y el entrenamiento continúan suspendidos.
+
+---
+
+
 # Changelog
 
 ## 0.3.0-alpha.4 · Inkling training stabilization

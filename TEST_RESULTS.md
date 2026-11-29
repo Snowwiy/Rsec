@@ -1,3 +1,21 @@
+# Evidencia · Fase 04-A · v0.4.0-alpha.1
+
+| Control | Resultado |
+|---|---|
+| Windows CPU | 244 aprobadas, 7 omitidas por plataforma, 11 ML deseleccionadas. OpenSSL local habilitó las comprobaciones Ed25519 |
+| WSL2 offline con CUDA oculto | 262 aprobadas, incluidas ML en CPU |
+| Construcción WSL2 | Wheel y sdist `0.4.0a1` generados |
+| Obsidian real | 292 Markdown, 196 Python y 486 hashes sin cambios en la repetición |
+| SQLite sintético | 6/6 primeras posiciones y 6/6 citas verificadas. Mediana 0,347 ms |
+| Skills | 818 metadatos externos y 5/5 selecciones de referencia en posición 1 |
+| UI de loopback | Sesión 403/200, búsqueda y revisión del corpus 200 |
+| Goose 1.54.0 | Llamada MCP real con proveedor de loopback simulado y respuesta final |
+| Hardware | 153 W efectivos en Windows y WSL2, objetivo 80 °C en Windows |
+
+Las nuevas regresiones cubren YAML y vínculos, derechos por hash, cita e integridad, ZIP traversal y enlaces, cuarentena, deduplicación, análisis AST, enrutamiento, inyección en contenido, límites y rollback por telemetría. Los perfiles de Inkling pesado, QLoRA y embeddings permanecen suspendidos. [Inventario](KNOWLEDGE_INVENTORY.md) · [Recuperación](KNOWLEDGE_RETRIEVAL_REPORT.md) · [Estado](REVIEW_BEFORE_MERGE.md)
+
+---
+
 # Evidencia · Fase 03-E · v0.3.0-alpha.6
 
 Windows core obtuvo 235 aprobadas, 7 omitidas por plataforma y 11 ML fuera de selección. Las regresiones cubren telemetría obsoleta, reserva de compromiso, detención del lanzador propio, retención SFT, hashes de propuestas, motivo obligatorio, firma y presupuesto de CodeBench. Los tests de trayectoria positiva del puente SFT usan atestaciones de prueba y una política de prueba delimitada. Una regresión separada comprueba el bloqueo de exportación sobre el corpus real.

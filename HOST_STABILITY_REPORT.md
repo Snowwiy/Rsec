@@ -1,3 +1,10 @@
+# Seguimiento de la estación · Fase 04-A · 2026-11-29
+
+El propietario restableció el perfil de Afterburner. Windows y WSL2 confirmaron **153 W de 170 W** efectivos en la RTX 3060. Windows también informó **80 °C** como temperatura objetivo. El registro de 187 W queda como observación histórica. Las cargas intensivas continúan suspendidas y la causa raíz de WHEA permanece pendiente. [Registro de hardware](HARDWARE_VALIDATION_REPORT.md)
+
+---
+
+
 # Estabilidad del host · Fase 03-E
 
 **HOST STABILITY BLOCKED. WHEA INCIDENT DIAGNOSIS PASS WITH CONDITIONS.** Se confirmó el Machine Check Exception fatal WHEA-Logger 18 del 28 de noviembre de 2026. Windows informó Cache Hierarchy Error y APIC 5. El registro disponible desde el 1 de octubre incluye tres WHEA 18 anteriores, dos con APIC 6 y uno con APIC 7. APIC identifica un procesador lógico en el contexto del error y no mapea por sí solo un núcleo físico defectuoso. [Arquitectura WHEA de Microsoft](https://learn.microsoft.com/windows-hardware/drivers/whea/)

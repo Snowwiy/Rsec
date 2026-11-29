@@ -1,3 +1,12 @@
+# Handoff · Fase 04-A · v0.4.0-alpha.1
+
+La rama deriva de `1e571d0`, cabeza validada del PR #12. El perfil de la RTX 3060 quedó verificado a 153 W efectivos y objetivo 80 °C mediante telemetría de solo lectura. La estabilidad WHEA, QLoRA y la generación física de Inkling quedan pendientes.
+
+El índice privado inventarió 292 notas y 196 archivos Python. La segunda sincronización comprobó 486 hashes sin reindexar. No hay notas autorizadas para búsqueda privada. Revisa el manifiesto local si deseas habilitar notas individuales. La biblioteca comunitaria registra 818 entradas y permite consultar dos tarjetas externas acotadas. Tres tarjetas originales preservan el carril de programación. Goose llamó la extensión con un proveedor simulado en loopback. [Importación y UI](OBSIDIAN_IMPORT_GUIDE.md) · [Resultados](TEST_RESULTS.md) · [Veredictos](REVIEW_BEFORE_MERGE.md)
+
+---
+
+
 # Handoff · Fase 03-E · v0.3.0-alpha.6
 
 La rama depende de `e15cbaa`, cabeza validada del PR #11, todavía abierto. Los PR #7–#10 figuran fusionados; 08 y 09 se integraron en ramas dependientes y #10 llevó `dev` a `main` conservando el contenido hasta 03-A. Se conservaron cambios y ramas.

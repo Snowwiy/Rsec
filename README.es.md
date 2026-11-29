@@ -1,4 +1,6 @@
-# Rsec AI · v0.3.0-alpha.4
+# Rsec AI · v0.3.0-alpha.5
+
+La Fase 03-D añade fixtures de longitudes representativas, guardas de memoria para la estación y una interfaz bilingüe de revisión. La especialización requiere una release firmada y aprobación humana. [Memoria](MEMORY_PRESSURE_REPORT.md) · [Guía de revisión](DATASET_REVIEW_GUIDE.md) · [Veredictos](REVIEW_BEFORE_MERGE.md)
 
 La Fase 03-C estabilizó el fixture técnico de Inkling 2 Mini en dos GPU hasta 50 pasos QLoRA. Verificó recuperación del adaptador, optimizador, scheduler y RNG. CodeBench y CyberBench mantienen suites de desarrollo independientes. La revisión humana y una release firmada siguen siendo requisitos para la especialización. [Perfil QLoRA](INKLING_TRAINING_PROFILE.md) · [Baselines](BASELINE_EVALUATION.md) · [Guía de revisión](DATASET_REVIEW_GUIDE.md) · [Veredictos](REVIEW_BEFORE_MERGE.md)
 

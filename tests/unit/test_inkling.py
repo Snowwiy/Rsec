@@ -5,7 +5,46 @@ import pytest
 
 from rsec import inkling, inkling_run
 from rsec.errors import RsecError
+from rsec.inkling_lengths import checkpoint_pread, fixtures, plan
 from rsec.utils import write_json
+
+
+def test_representative_text_stays_inside_its_band_and_accumulation_keeps_the_pairs():
+    targets = [128, 256, 512]
+    texts, pairs = fixtures(targets, lambda prompt, response: f"{prompt} {response}", str.split)
+    assert len(pairs) == len(texts) == 6
+    for text, target in zip(texts, [128, 128, 256, 256, 512, 512], strict=True):
+        assert target * 0.85 <= len(text.split()) <= target
+    assert plan(targets, 1, True) == (2, 4, 6)
+    assert plan(targets, 2, True) == (1, 2, 3)
+    with pytest.raises(RsecError, match="prefix"):
+        plan([512, 128], 1, True)
+
+
+def test_checkpoint_reader_only_changes_local_weight_shards(tmp_path):
+    from types import SimpleNamespace
+
+    def reader(_, **kwargs):
+        return kwargs["backend"]
+
+    module = SimpleNamespace(safe_open=reader)
+    root = tmp_path / "verified"
+    with pytest.raises(RuntimeError, match="loading"):
+        with checkpoint_pread(module, root):
+            assert module.safe_open(root / "model.safetensors", backend="mmap") == "pread"
+            assert module.safe_open(tmp_path / "outside.safetensors", backend="mmap") == "mmap"
+            raise RuntimeError("loading failed")
+    assert module.safe_open is reader
+
+
+def test_host_guard_reserves_observed_weight_budget_before_launch():
+    runner = Path(__file__).parents[2] / "scripts" / "inkling_host_guard.py"
+    pressure = run_path(runner)["pressure"]
+    sample = {"limit": 53990, "commit": 27500, "available": 20500}
+    assert pressure(sample, launch=True) == "Windows commit margin"
+    assert pressure(sample) is None
+    assert pressure({**sample, "commit": 24500}, launch=True) is None
+    assert pressure({**sample, "commit": 49000}) == "Windows commit margin"
 
 
 def test_inference_aggregates_global_and_sliding_window_kv_buffers():

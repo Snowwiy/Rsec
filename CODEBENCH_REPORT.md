@@ -1,3 +1,13 @@
+# Rsec-CodeBench · Fase 03-D
+
+El diagnóstico vincula las terminaciones originales a cada predicción. Distingue truncamiento, formato inválido, error de compilación aislada y fallo funcional. El denominador del pass@1 global es de ocho casos Python. El pass@1 condicionado cuenta solo respuestas completas con código. Los casos, referencias y pruebas se conservaron.
+
+Al reproducir la captura de Fase 03-C en Bubblewrap, se confirmaron 4 truncamientos, 4 respuestas completas, 0 errores de compilación, 0 fallos funcionales, pass@1 global de 50 % y pass@1 condicionado de 100 %. La primera captura nueva con F16 y presupuesto 1 024 se interrumpió por compromiso de Windows antes de guardar una suite completa.
+
+La alternativa mapeada con KV Q8_0 se detuvo durante la carga. Se retiró dicha ruta del probe y se defendió la entrada con presupuesto de memoria, carga directa y microbatch 128. En el último control no había reserva suficiente para otro ensayo. **CODEBENCH COMPLETION BLOCKED para la captura 03-D.** Las cifras de 50 % y 100 % corresponden a las predicciones conservadas de 03-C. [Presión de memoria](MEMORY_PRESSURE_REPORT.md)
+
+---
+
 # Rsec-CodeBench · Fase 03-C
 
 Rsec-CodeBench tiene 12 casos bilingües de desarrollo, con ocho ejercicios Python y cuatro diseños. La captura usa el mismo protocolo congelado que la línea base, una predicción por caso y verificación estática con AST. Los cuatro diseños necesitan una revisión de rúbrica. Una muestra por caso permite calcular pass@1 y deja pendientes pass@2 y pass@5. [Protocolo](BASELINE_EVALUATION.md) · [Suite](src/rsec/datasets/software.py)

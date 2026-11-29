@@ -110,6 +110,8 @@ def collect(request, port, output, model_sha256, inference, *, only=None, max_to
             "additionalProperties": False,
         }
         rows, scored = [], []
+        destination = output / f"{track}-predictions.jsonl"
+        destination.touch(exist_ok=False)
         for identifier, prompt, case_hash, functional in records:
             start = time.monotonic()
             raw = request(
@@ -159,10 +161,10 @@ def collect(request, port, output, model_sha256, inference, *, only=None, max_to
                     else None,
                 }
             )
+            with destination.open("a", encoding="utf-8") as captured:
+                captured.write(json.dumps(rows[-1], ensure_ascii=False) + "\n")
             if track == "cyber" and parsed is not None:
                 scored.append({"id": identifier, **parsed})
-        destination = output / f"{track}-predictions.jsonl"
-        jsonl(destination, rows)
         suite_hash = sha256(DEFAULT_BENCH if track == "cyber" else CODEBENCH)
         conditions = {
             "base_model": "Inkling 2 Mini",

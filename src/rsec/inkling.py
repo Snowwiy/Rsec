@@ -158,6 +158,8 @@ def smoke(
     resume=None,
     context=512,
     rank=8,
+    representative=None,
+    pread=False,
 ):
     """Exercise the vendor's single-process layer split using only synthetic text."""
     if not 1 <= accumulation <= 8 or (not stages and not 1 <= steps <= 4):
@@ -166,10 +168,22 @@ def smoke(
         raise RsecError("Inkling smoke requires the single-process layer split")
     checkpoint = Path(checkpoint).resolve(strict=True)
     evidence = inspect_checkpoint(checkpoint)
+    if pread and not representative:
+        raise RsecError("The alternate reader is only for supervised representative fixtures")
+    if representative:
+        from rsec.inkling_lengths import plan
+
+        if stages or resume or stop_after or rank != 8:
+            raise RsecError("Use a new representative run with the conservative rank-8 profile")
+        # Forking several tokenizers after loading the weights duplicated host commit reservations.
+        os.environ["UNSLOTH_DATASET_NUM_PROC"] = "1"
+        stages = plan(representative, accumulation, attention_only)
+        context = representative[-1]
     if stages:
         from rsec import inkling_run
 
-        inkling_run.validate_plan(stages, stop_after, resume, context, rank)
+        if not representative:
+            inkling_run.validate_plan(stages, stop_after, resume, context, rank)
         os.environ["UNSLOTH_MOE_DISABLE_AUTOTUNE"] = "1"
         os.environ["UNSLOTH_INKLING2_FLEX"] = "0"
         profile = {
@@ -180,6 +194,10 @@ def smoke(
             "revision": REVISION,
             "stages": list(stages),
         }
+        if representative:
+            profile["representative_lengths"] = representative
+            profile["weight_reader"] = "pread" if pread else "default"
+            profile["tokenization_workers"] = 1
         recovery = inkling_run.recover(resume, profile, stages) if resume else None
         steps = stages[-1]
     output = Path(output).resolve()
@@ -206,18 +224,34 @@ def smoke(
 
     if not torch.cuda.is_available() or torch.cuda.device_count() != 2:
         raise RsecError("Expose exactly two CUDA devices by UUID for the Inkling smoke")
+    if representative:
+        starting_free = [torch.cuda.mem_get_info(i)[0] // 1024**2 for i in range(2)]
+        if any(free < floor for free, floor in zip(starting_free, (10300, 9700), strict=True)):
+            raise RsecError(
+                f"Representative CUDA preflight needs 10300/9700 MiB, found {starting_free}"
+            )
     for index in range(2):
         torch.cuda.reset_peak_memory_stats(index)
 
     start = time.perf_counter()
-    model, processor = fast_model.from_pretrained(
-        model_name=str(checkpoint),
-        max_seq_length=context,
-        load_in_4bit=True,
-        full_finetuning=False,
-        trust_remote_code=False,
-        local_files_only=True,
-    )
+    from contextlib import nullcontext
+
+    reader = nullcontext()
+    if pread:
+        from transformers import modeling_utils
+
+        from rsec.inkling_lengths import checkpoint_pread
+
+        reader = checkpoint_pread(modeling_utils, checkpoint)
+    with reader:
+        model, processor = fast_model.from_pretrained(
+            model_name=str(checkpoint),
+            max_seq_length=context,
+            load_in_4bit=True,
+            full_finetuning=False,
+            trust_remote_code=False,
+            local_files_only=True,
+        )
     placement = {p.device.index for p in model.parameters() if p.device.type == "cuda"}
     if placement != {0, 1}:
         raise RsecError("The checkpoint did not place parameters across both CUDA devices")
@@ -263,15 +297,25 @@ def smoke(
         ("What is two plus five? Give the number only.", "7"),
         ("¿Cuál es el doble de cuatro? Responde con el número.", "8"),
     ]
-    texts = [
-        processor.apply_chat_template(
+
+    def render(question, answer):
+        return processor.apply_chat_template(
             [{"role": "user", "content": question}, {"role": "assistant", "content": answer}],
             tokenize=False,
             add_generation_prompt=False,
             reasoning_effort="none",
         )
-        for question, answer in pairs
-    ]
+
+    texts = [render(question, answer) for question, answer in pairs]
+    if representative:
+        from rsec.inkling_lengths import fixtures
+
+        tokenizer = getattr(processor, "tokenizer", processor)
+        texts, pairs = fixtures(
+            representative,
+            render,
+            lambda text: tokenizer(text, add_special_tokens=False)["input_ids"],
+        )
     trainer_type, callbacks, stage_stats = SFTTrainer, [], {}
     if stages:
         trainer_type, observer, stage_stats = inkling_run.instrument(
@@ -299,6 +343,7 @@ def smoke(
             logging_nan_inf_filter=not stages,
             report_to="none",
             packing=False,
+            **({"dataset_num_proc": 1} if representative else {}),
         ),
         callbacks=callbacks,
     )
@@ -352,7 +397,7 @@ def smoke(
             or digest == recovery[1]["files"]["adapter_model.safetensors"]
         ):
             raise RsecError("Full training recovery or continued adapter updates were not verified")
-        if recovery and final_step == steps:
+        if (recovery or representative) and final_step == steps:
             start_inference = time.perf_counter()
             try:
                 model.eval()
@@ -366,6 +411,20 @@ def smoke(
                 inputs = tokenizer(prompt, return_tensors="pt", add_special_tokens=False)
                 inputs = inputs.to(model.get_input_embeddings().weight.device)
                 with torch.inference_mode():
+                    if representative:
+                        if min(torch.cuda.mem_get_info(i)[0] for i in range(2)) < 256 * 1024**2:
+                            raise RsecError(
+                                "Insufficient free VRAM for optional adapter comparison"
+                            )
+                        with model.disable_adapter():
+                            base = model(**inputs, use_cache=False).logits[0, -1].float().cpu()
+                        adapted = model(**inputs, use_cache=False).logits[0, -1].float().cpu()
+                        maximum_delta = float((base - adapted).abs().max())
+                        if not math.isfinite(maximum_delta) or maximum_delta <= 0:
+                            raise RsecError(
+                                "Expected a finite difference from the recovered adapter"
+                            )
+                        stage_stats["adapter_delta_max"] = maximum_delta
                     tokens = model.generate(**inputs, max_new_tokens=4, do_sample=False)
                 count = tokens.shape[-1] - inputs["input_ids"].shape[-1]
                 if count < 1:
@@ -422,9 +481,27 @@ def add_arguments(parser):
     parser.add_argument("--resume", type=Path)
     parser.add_argument("--context", type=int, default=512)
     parser.add_argument("--rank", type=int, default=8)
+    parser.add_argument("--representative", nargs="+", type=int)
+    parser.add_argument(
+        "--pread", action="store_true", help="Avoid memory mapping the fixture weights"
+    )
 
 
 def dispatch(args):
+    if args.pread and not args.representative:
+        raise RsecError("The alternate reader is only for supervised representative fixtures")
+    if args.representative:
+        from rsec.inkling_lengths import plan
+
+        plan(args.representative, args.accumulation, args.attention_only)
+        if (
+            args.smoke_output is None
+            or args.stages
+            or args.resume
+            or args.stop_after
+            or args.rank != 8
+        ):
+            raise RsecError("Use a new representative run with the conservative rank-8 profile")
     if args.stages:
         from rsec.inkling_run import validate_plan
 
@@ -439,6 +516,12 @@ def dispatch(args):
         return inspect_checkpoint(args.checkpoint)
     if os.name != "posix":
         raise RsecError("Run the Inkling CUDA fixture in the isolated WSL2/Linux environment")
+    if (
+        args.representative
+        and "microsoft" in os.uname().release.casefold()
+        and not os.environ.get("RSEC_ABORT_FILE")
+    ):
+        raise RsecError("Start the WSL2 fixture through the Windows host memory guard")
     if not args.uuid or len(set(args.uuid)) != 2 or len(args.uuid) != 2:
         raise RsecError("Use exactly two distinct --uuid arguments for thermal supervision")
     if any(not re.fullmatch(r"GPU-[0-9a-fA-F-]{36}", value) for value in args.uuid):
@@ -461,6 +544,10 @@ def dispatch(args):
     ]
     if args.attention_only:
         command.append("--attention-only")
+    if args.representative:
+        command.extend(["--representative", *map(str, args.representative)])
+    if args.pread:
+        command.append("--pread")
     if args.stages:
         command.extend(
             [
@@ -476,7 +563,13 @@ def dispatch(args):
             command.extend(["--stop-after", str(args.stop_after)])
         if args.resume:
             command.extend(["--resume", str(args.resume)])
-    supervise_process(args.uuid, args.smoke_output, command, timeout=2400 if args.stages else 1200)
+    supervise_process(
+        args.uuid,
+        args.smoke_output,
+        command,
+        timeout=2400 if args.stages else 1200,
+        memory_guard=bool(args.representative),
+    )
     return json.loads((output / "validation.json").read_text(encoding="utf-8"))
 
 
@@ -496,6 +589,8 @@ def main():
         resume=args.resume,
         context=args.context,
         rank=args.rank,
+        representative=args.representative,
+        pread=args.pread,
     )
 
 

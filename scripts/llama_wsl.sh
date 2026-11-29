@@ -69,6 +69,13 @@ inventory=$("$RSEC_LLAMA_SERVER" --list-devices 2>&1)
 mapfile -t available < <(sed -nE 's/^[[:space:]]*CUDA[0-9]+:[[:space:]]*(.+) \(.*/\1/p' <<< "$inventory")
 [[ "${available[*]}" == "${names[*]}" ]] || die 'llama.cpp CUDA inventory differs from the selected devices'
 extra=()
+batch=${RSEC_LLAMA_BATCH:-}
+ubatch=${RSEC_LLAMA_UBATCH:-}
+if [[ -n "$batch" || -n "$ubatch" ]]; then
+  [[ "$batch" =~ ^[1-9][0-9]{1,3}$ && "$ubatch" =~ ^[1-9][0-9]{1,3}$ ]] || die 'Select positive batch and microbatch sizes'
+  (( ubatch <= batch )) || die 'Microbatch exceeds the logical batch'
+  extra+=(--batch-size "$batch" --ubatch-size "$ubatch")
+fi
 if [[ "${RSEC_LLAMA_VERBOSE:-0}" == 1 ]]; then extra+=(--verbose); fi
 if [[ "${RSEC_LLAMA_MMAP:-1}" == 0 ]]; then extra+=(--load-mode none); fi
 if [[ -n "$projector" ]]; then extra+=(--mmproj "$projector"); fi

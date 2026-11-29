@@ -9,6 +9,7 @@
 | 03-A · v0.3.0-alpha.2 | Verify the RTX 4070 and RTX 3060 under WSL2 | Both GPUs, NCCL over host shared memory, and synthetic DDP/FSDP fixtures physically exercised |
 | 03-B | Adopt Inkling 2 Mini and retain Granite 3B as fallback | Verified GGUF and NF4 packages, dual-GPU inference through 32K, isolated Goose coding fixture, two QLoRA steps and adapter recovery with conditions |
 | 03-C · v0.3.0-alpha.4 | Stabilize Inkling 2 Mini, collect development baselines and prepare human review | 50 technical QLoRA steps, optimizer/scheduler/RNG recovery, sustained GPU telemetry and 64 review candidates |
+| 03-D · v0.3.0-alpha.5 | Measure host pressure and representative QLoRA, improve the local corpus review and test CodeBench completions | Host guard, CPU tokenization and signed review workflow tested. Representative QLoRA and a fresh CodeBench capture remain blocked by host memory |
 | 03 · BLOCKED | First local specialization pilot | Signed mixed release, independent gold, pre/post retention and reproducible mixed vs single-track comparison |
 | 04 | Advanced defensive and software specialization | SOC, DFIR, secure coding, general programming, frontend/backend, testing and repo-level tasks with verified isolated evaluation |
 | 05 | Local RAG and repository context | Versioned local knowledge, code indexing, hybrid retrieval, citations and trust boundaries |

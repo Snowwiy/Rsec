@@ -1,3 +1,11 @@
+# Handoff · Fase 03-D · v0.3.0-alpha.5
+
+Los PR #7, #8 y #9 figuran fusionados. `dev` llegó al #7. La rama `feat/rsec-pilot-readiness-v0.3.0` parte de `a0a299d`, la fusión del #9 en la rama de adopción de Inkling, cuyo árbol coincide con `2d284fb`. Así se conservan las fases ya validadas sin incluir sus diffs nuevamente en el PR de la Fase 03-D.
+
+El corpus permanece a la espera del propietario. El lote 1 se abre con el lanzador habitual y tiene 16 registros bilingües. Las corridas QLoRA representativas se detuvieron por compromiso de Windows. `pread` completó una carga, pero el proceso se detuvo al iniciar la tokenización. La nueva suite CodeBench quedó incompleta. El último control encontró actividad en la RTX 4070 y compromiso insuficiente para iniciar otra carga. [PR #11](https://github.com/Snowwiy/Rsec/pull/11) · [Memoria](MEMORY_PRESSURE_REPORT.md) · [Revisión](DATASET_REVIEW_GUIDE.md)
+
+---
+
 # Handoff · Fase 03-C · v0.3.0-alpha.4
 
 La rama `feat/rsec-training-stabilization-v0.3.0` y el [PR #9](https://github.com/Snowwiy/Rsec/pull/9) parten de `9989de8`, cabeza del [PR #8](https://github.com/Snowwiy/Rsec/pull/8) al comenzar, sobre la validación de [PR #7](https://github.com/Snowwiy/Rsec/pull/7). Se conservaron los entornos y los pesos existentes. El límite efectivo observado de la RTX 3060 es 153 W y el de la RTX 4070 es 215 W.

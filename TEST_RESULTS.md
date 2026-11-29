@@ -1,3 +1,21 @@
+# Evidencia · Fase 03-D · v0.3.0-alpha.5
+
+| Control | Resultado observado |
+|---|---|
+| Windows, suite core offline | 229 aprobadas, 7 omitidas por plataforma, 11 ML fuera de selección |
+| WSL2, suite offline con CUDA oculto | 247 aprobadas |
+| Ruff, verificador del repositorio y Gitleaks | Aprobaron con la configuración vigente |
+| Builds Windows y WSL2 | Wheel y sdist `0.3.0a5` |
+| Auditoría del lock CPU | Sin vulnerabilidades conocidas en paquetes auditables. PyPI omitió el wheel de PyTorch CPU |
+| Interfaz en Edge | HTTP 200, CSS local y navegación EN/ES del lote 1. Prueba de origen, CSRF, una decisión por candidato y firma con una clave efímera de test |
+| Longitudes Inkling | Cinco bandas tokenizadas en CPU. Cero actualizaciones CUDA en las sesiones 03-D |
+| CodeBench | Se reprodujo el puntaje histórico en Bubblewrap. Las capturas nuevas se interrumpieron |
+| Procedencia del lote | 64 registros regenerados de forma idéntica al archivo congelado |
+
+[Mediciones de memoria](MEMORY_PRESSURE_REPORT.md) · [Revisión](DATASET_REVIEW_GUIDE.md)
+
+---
+
 # Evidencia · Fase 03-C · v0.3.0-alpha.4
 
 | Entorno o control | Resultado observado |

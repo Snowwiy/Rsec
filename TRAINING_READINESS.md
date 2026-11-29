@@ -1,3 +1,15 @@
+# Entrenamiento · Fase 03-D
+
+**PILOT TRAINING READINESS BLOCKED.** Hay cero ejemplos elegibles y cero casos gold privados adjudicados. Antes del piloto se requiere aprobación individual, derechos efectivos, release mixta firmada, replay revisado y prueba independiente congelada. El piloto de 16 ejemplos se usa para probar la liberación.
+
+Para estimar una corrida, suma los tokens efectivos de las conversaciones elegibles por banda y divide cada subtotal por su throughput de entrenamiento medido. Registra además los tokens objetivo que entran en la pérdida. Ajusta pasos según microbatch, acumulación y épocas. Añade una carga inicial y el tiempo de cada checkpoint y recuperación. Estima energía usando potencia de placa medida en esa carga y almacenamiento a partir del tamaño de un checkpoint real multiplicado por la retención elegida. Los 10,26 tokens/s históricos de entradas de 29/33 no sustentan el cálculo de una época representativa. [Perfil](INKLING_TRAINING_PROFILE.md) · [Derechos y revisión](DATASET_READINESS.md)
+
+El mecanismo existente `rsec data benchmark gold-import` valida la procedencia y las adjudicaciones, vincula hashes y compara contra reservas y material de entrenamiento. Congela la evaluación privada con ese mecanismo antes de ajustar hiperparámetros. [Implementación](src/rsec/datasets/gold.py)
+
+Los tokens elegibles por época siguen en cero y no se obtuvo una tasa de entrenamiento representativa en esta estación. Por eso la duración, energía y checkpoints de un piloto de 500–1 000 ejemplos aún no se pueden estimar con evidencia representativa de Inkling. [Validación de longitudes](QLORA_VALIDATION_REPORT.md)
+
+---
+
 # Entrenamiento · Fase 03-C
 
 **DATASET RELEASE: BLOCKED. TRAINING READINESS: BLOCKED.** El fixture técnico de Inkling alcanzó 50 pasos y recuperó adaptador, optimizador, scheduler y RNG en un proceso nuevo. El corpus tiene 64 candidatos pendientes, cero aprobaciones humanas, cero registros elegibles y cero ejemplos gold privados adjudicados.

@@ -15,7 +15,7 @@ from collections import defaultdict
 from contextlib import closing, suppress
 from pathlib import Path
 
-from rsec.thermal import THERMAL_FLAGS, sample
+from rsec.thermal import THERMAL_FLAGS, memory_snapshot, sample
 
 
 def request(port, path, data=None, timeout=15):
@@ -194,6 +194,10 @@ def validate(args):
         raise ValueError("Reasoning budget must be between 0 and 999")
     if not 64 <= args.baseline_max_tokens <= 1024:
         raise ValueError("Baseline response budget must be between 64 and 1024")
+    if args.baseline_only and not args.baseline_gguf_sha:
+        raise ValueError("Baseline-only mode needs a verified GGUF digest")
+    if args.baseline_only:
+        contexts = []
     dest = args.output
     dest.mkdir(parents=True, exist_ok=False)
     with socket.socket() as sock:
@@ -211,6 +215,7 @@ def validate(args):
     stopped = threading.Event()
     failures = []
     children = []
+    host_abort = os.environ.get("RSEC_ABORT_FILE")
     report = {
         "status": "interrupted",
         "context": args.context,
@@ -220,6 +225,8 @@ def validate(args):
     }
 
     def capture():
+        if host_abort and Path(host_abort).exists():
+            raise RuntimeError("Windows host requested a safety stop")
         data = sample(uuids)
         t = max(gpu["temperature.gpu"] for gpu in data.values())
         row = {"elapsed": time.perf_counter() - started, "gpus": data}
@@ -229,6 +236,12 @@ def validate(args):
                 rss = re.search(r"^VmRSS:\s+(\d+) kB$", status, re.MULTILINE)
                 if rss:
                     row["server_rss_bytes"] = int(rss[1]) * 1024
+        if host_abort:
+            row["memory"] = memory_snapshot(children[0].pid if children else None)
+            if row["memory"]["MemAvailable"] < 512 * 1024**2:
+                raise RuntimeError("WSL available memory is below 512 MiB")
+            with (dest / "thermal-progress.jsonl").open("a", encoding="utf-8") as trace:
+                trace.write(json.dumps(row) + "\n")
         samples.append(row)
         if t >= 85 or any(
             str(gpu.get(flag, "")).casefold() in {"active", "yes"}
@@ -268,6 +281,9 @@ def validate(args):
         "HIP_VISIBLE_DEVICES": "",
         "NO_PROXY": "127.0.0.1,localhost,::1",
     }
+    if args.baseline_only:
+        env["RSEC_LLAMA_BATCH"] = "512"
+        env["RSEC_LLAMA_UBATCH"] = "128"
     log_path = dest / "llama.log"
     wrapper = Path.cwd() / "scripts/llama_wsl.sh"
     with log_path.open("wb") as log:
@@ -370,6 +386,7 @@ def validate(args):
                         "split": args.split,
                         "kv_cache": args.cache,
                         "reasoning_budget": args.reasoning_budget,
+                        "baseline_only": args.baseline_only,
                         "backend": "llama.cpp",
                     },
                     only=args.baseline_track,
@@ -458,6 +475,9 @@ def main():
     cli.add_argument("--ttft", action="store_true")
     cli.add_argument("--baseline-gguf-sha", help="Also collect development baselines")
     cli.add_argument("--baseline-track", choices=("cyber", "code"))
+    cli.add_argument(
+        "--baseline-only", action="store_true", help="Skip context fixtures and use bounded batches"
+    )
     cli.add_argument("--baseline-max-tokens", type=int, default=320)
     cli.add_argument("--goose-driver", type=Path, help="Explicit local integration driver")
     return validate(cli.parse_args())

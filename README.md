@@ -1,4 +1,6 @@
-# Rsec AI · v0.4.0-alpha.1
+# Rsec AI · v0.4.0-alpha.2
+
+Phase 04-B adds signed review for Raven revisions, quarantine triage, separate defensive and software consultation guides, and read-only MCP context and citation tools. Private retrieval awaits the owner's individual decisions. [Review guide](KNOWLEDGE_REVIEW_GUIDE.md) · [Activation report](KNOWLEDGE_ACTIVATION_REPORT.md)
 
 Phase 04-A adds a private Obsidian inventory, offline SQLite FTS5 retrieval, a reviewed skills router and an isolated Goose MCP profile. Real vault notes remain subject to per-revision retrieval rights. Host stability and specialized training remain blocked. [Knowledge architecture](KNOWLEDGE_ARCHITECTURE.md) · [Import guide](OBSIDIAN_IMPORT_GUIDE.md) · [Verdicts](REVIEW_BEFORE_MERGE.md)
 

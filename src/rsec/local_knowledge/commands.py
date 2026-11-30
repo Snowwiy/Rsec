@@ -17,16 +17,31 @@ def add_commands(commands):
     sync.add_argument("--rights", type=Path)
     choices.add_parser("status", help="Return sanitized counts")
     choices.add_parser("rights-draft", help="Create a private, unapproved per-note manifest")
+    quarantine = choices.add_parser(
+        "quarantine-audit", help="Audit quarantined notes without printing any text"
+    )
+    quarantine.add_argument("source", type=Path)
     find = choices.add_parser("search", help="Find approved local context, including private text")
     find.add_argument("query")
     for field in ("domain", "source", "tag", "license"):
         find.add_argument("--" + field, default="")
     catalog = choices.add_parser("skills-refresh", help="Index metadata from the pinned Git tree")
     catalog.add_argument("--tree", type=Path)
+    skill_audit = choices.add_parser(
+        "skills-audit", help="Audit the complete pinned tree without reading scripts"
+    )
+    skill_audit.add_argument("tree", type=Path)
     router = choices.add_parser("route", help="Select eligible consultation cards")
     router.add_argument("query")
     router.add_argument("--domain", default="")
     router.add_argument("--limit", type=int, default=5)
+    context = choices.add_parser(
+        "context", help="Route approved cards and optionally private excerpts"
+    )
+    context.add_argument("query")
+    context.add_argument("--budget", type=int, default=6000)
+    context.add_argument("--limit", type=int, default=3)
+    context.add_argument("--private-context", action="store_true")
     mcp = choices.add_parser("mcp", help="Read-only stdio extension for an isolated local client")
     mcp.add_argument("--private-context", action="store_true")
 
@@ -80,11 +95,20 @@ def dispatch(args):
         prepare_root()
         with index.connect(index.DEFAULT_DB, write=True) as conn:
             return skills.refresh(conn, args.tree)
+    if args.action == "skills-audit":
+        return skills.tree_audit(args.tree)
     if args.action == "mcp":
         from rsec.local_knowledge.mcp import serve
 
         serve(private_context=args.private_context)
         return None
+    if args.action == "quarantine-audit":
+        from rsec.local_knowledge.review import quarantine_audit
+
+        with index.connect(index.DEFAULT_DB) as conn:
+            rows, summary = quarantine_audit(conn, args.source)
+        write_json(index.DEFAULT_DB.parent / "quarantine-audit.json", rows, overwrite=True)
+        return {"audited": len(rows), **summary}
     with index.connect(index.DEFAULT_DB) as conn:
         if args.action == "status":
             return index.dashboard(conn) | {"skills": skills.inventory(conn)}
@@ -92,6 +116,12 @@ def dispatch(args):
             return rights_draft(conn)
         if args.action == "route":
             return {"results": skills.route(conn, args.query, domain=args.domain, limit=args.limit)}
+        if args.action == "context":
+            from rsec.local_knowledge.routing import select
+
+            return select(
+                conn, args.query, budget=args.budget, limit=args.limit, private=args.private_context
+            )
         return {
             "results": index.search(
                 conn,

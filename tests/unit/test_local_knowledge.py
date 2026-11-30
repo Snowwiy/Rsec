@@ -150,7 +150,24 @@ def test_toolkit_inspects_aliases_without_loading_code(tmp_path):
 @pytest.fixture
 def catalog_db(tmp_path, local_db):
     tree = tmp_path / "tree.json"
-    pins = {row.id: row.git_blob_sha1 for row in skills.reviewed_catalog()}
+    prior = [
+        row
+        for row in skills.reviewed_catalog()
+        if row.id
+        in {
+            "performing-soc-tabletop-exercise",
+            "performing-ransomware-tabletop-exercise",
+            "performing-soc2-type2-audit-preparation",
+            "sqlite-query-planning",
+            "python-regression-testing",
+            "typescript-api-contracts",
+        }
+    ]
+    pins = {row.id: row.git_blob_sha1 for row in prior}
+    catalog = tmp_path / "skills.json"
+    catalog.write_text(
+        json.dumps({"version": 1, "skills": [row.model_dump() for row in prior]}), encoding="utf-8"
+    )
     entries = [
         {"path": f"skills/{key}/SKILL.md", "mode": "100644", "sha": pins.get(key, "a" * 40)}
         for key in (
@@ -165,7 +182,7 @@ def catalog_db(tmp_path, local_db):
         json.dumps({"sha": skills.REVISION, "truncated": False, "tree": entries}), encoding="utf-8"
     )
     with index.connect(local_db, write=True) as conn:
-        assert skills.refresh(conn, tree)["community"] == 4
+        assert skills.refresh(conn, tree, catalog)["community"] == 4
     return local_db
 
 

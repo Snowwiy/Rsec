@@ -1,3 +1,10 @@
+# Fase 04-B · revisión del inventario Python
+
+Se conservaron los 196 archivos analizados por AST. La vista privada agrupa 137 candidatos que pasaron la sintaxis y el cribado previo y que no se clasificaron como fixture o prueba. Señala 13 para revisión prioritaria de integridad, evidencias, normalización, telemetría e informes. La prioridad combina nombre y ausencia de indicadores estáticos de alto impacto. Entradas, salidas, propósito y efectos efectivos requieren inspección manual. Cero ejecutores y cero módulos privados ejecutados. [Activación y límites](KNOWLEDGE_ACTIVATION_REPORT.md)
+
+---
+
+
 # Auditoría estática de Raven Toolkit · Fase 04-A
 
 Se localizaron 196 archivos Python, 195 bajo el directorio de scripts señalado, y 55 clasificados como pruebas por nombre. Los 196 pasaron el análisis de sintaxis. Veinticuatro activaron el cribado de privacidad o instrucciones y quedaron en cuarentena. Solo se escribieron metadatos de la revisión en el índice privado.

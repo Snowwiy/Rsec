@@ -1,5 +1,7 @@
 # Importar y actualizar Raven’s Memory
 
+Desde 04-B la revisión individual se realiza en la interfaz firmada. El manifiesto de archivo de esta página se mantiene para instalaciones legadas y pruebas. Las decisiones por revisión vigentes de la interfaz se almacenan en SQLite. [Abrir la cola de revisión](KNOWLEDGE_REVIEW_GUIDE.md)
+
 Ejecuta desde la raíz de Rsec con su Python aislado y SQLite 3.42 o posterior con FTS5. Introduce la ruta autorizada cuando se solicite. La fuente se abre en solo lectura y la base queda en `.rsec-local/knowledge/index.sqlite3`, en un directorio ignorado por Git.
 
 ```powershell

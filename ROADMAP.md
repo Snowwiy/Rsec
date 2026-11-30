@@ -13,6 +13,7 @@
 | 03-E · v0.3.0-alpha.6 | Host incident diagnosis and corpus quality review | WHEA history, verified memory guard mocks, audit of 64 drafts and retained training-rights gate |
 | 03 · BLOCKED | First local specialization pilot | Owner-authorized stable host, representative sequences, signed mixed release, independent gold and retention comparison |
 | 04-A · v0.4.0-alpha.1 | Local knowledge, skills and toolkit review | Inventory, FTS5 and explicit rights tested on CPU, Goose fixture, physical Inkling and private retrieval approval pending |
+| 04-B · v0.4.0-alpha.2 | Signed private review and practical consultation | Seven priority drafts ready for the owner, 22 defensive consultation cards, 23 software guides, expanded MCP and retrieval evaluation |
 | 04 | Advanced defensive and software specialization | SOC, DFIR, secure coding, general programming, frontend/backend, testing and repo-level tasks with verified isolated evaluation |
 | 05 | Local RAG and repository context | Versioned local knowledge, code indexing, hybrid retrieval, citations and trust boundaries |
 | 06 | Multi-GPU optimization | Physical 4070/3060 comparison, measured communication/memory and inference |

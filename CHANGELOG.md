@@ -1,3 +1,13 @@
+# Fase 04-B · v0.4.0-alpha.2
+
+- Revisión de derechos por SHA-256 en la UI privada y autorización individual Ed25519.
+- Auditoría de cuarentena y copias sanitizadas con hash y permiso separados.
+- Ampliación de skills de defensa e ingeniería y evaluación de recuperación local.
+- Navegación del Toolkit y nuevas consultas MCP de contexto, citas y estado.
+
+---
+
+
 # Fase 04-A · v0.4.0-alpha.1
 
 - Importación privada no destructiva de Obsidian, sincronización incremental y permisos por revisión.

@@ -1,3 +1,12 @@
+# Fase 04-B · primera liberación de ingeniería
+
+El catálogo de ingeniería tiene 23 guías de consulta, 20 añadidas en esta fase. Cada guía describe condiciones de uso, prerrequisitos, procedimiento, verificación, límites, versión, licencia y referencia primaria. Los carriles cubren lectura de repositorios, diagnóstico, APIs, refactorización, pruebas, excepciones, SQL, frontend, backend, escritorio, dependencias, recursos, arquitectura y PyTorch. La navegación de Software Skills mantiene este carril independiente. La publicación evita extraer manuales completos y las guías permanecen fuera de SFT.
+
+La revisión HTTP de los 40 enlaces únicos del catálogo combinado obtuvo 39 respuestas 200 y una 202. Las referencias y resúmenes son objetos distintos. El paso siguiente de cobertura incluye Vue, Angular, Qt, Java, C/C++, scripts de shell y accesibilidad avanzada. [Catálogo](configs/knowledge_skills.json) · [OpenAPI](https://spec.openapis.org/oas/latest.html) · [React](https://react.dev/learn/choosing-the-state-structure) · [PostgreSQL](https://www.postgresql.org/docs/current/sql-altertable.html)
+
+---
+
+
 # Conocimiento de programación e ingeniería · Fase 04-A
 
 | Fuente comprobada | Capacidad de consulta | Derechos y alcance |

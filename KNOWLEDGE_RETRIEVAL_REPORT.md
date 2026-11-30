@@ -1,3 +1,25 @@
+# Fase 04-B · evaluación de recuperación
+
+El conjunto de 17 consultas contiene 14 positivas y tres negativas. Combina notas sintéticas con las tarjetas verificadas del catálogo real. Incluye SOC, DFIR, detecciones, nube, programación, arquitectura, consultas bilingües y una solicitud ambigua. Las negativas prueban una nota en cuarentena, una sin derechos y una consulta desconocida. [Evaluador](scripts/evaluate_knowledge.py)
+
+| Métrica | Resultado |
+|---|---:|
+| Recall@3 | 1,00 |
+| Primer resultado correcto | 13/14 |
+| Precisión entre resultados devueltos | 38,9 % |
+| MRR | 0,9643 |
+| Citas válidas por hash | 2/2 |
+| Casos negativos con resultado | 0/3 |
+| Duplicados | 0 |
+| Resultados no relevantes según la referencia cerrada | 22 |
+| Mediana / máximo | 1,432 / 3,846 ms |
+| Memoria residente pico de la carga sintética | 35 MiB |
+
+La relevancia usa una referencia por consulta y la precisión refleja coincidencias colaterales normales con BM25. En la primera corrida una petición de herramienta produjo una coincidencia colateral. Descartar verbos de ejecución de los términos de búsqueda eliminó esa coincidencia. El router conserva esos verbos para identificar intención. Las notas reales siguen a la espera de autorización. La generación de Inkling queda fuera de esta evaluación.
+
+---
+
+
 # Recuperación local · Fase 04-A
 
 La búsqueda léxica usa SQLite FTS5 y BM25, sin modelo ni GPU. Las pruebas independientes comprueban selección por texto, entidad y metadatos, citas por líneas y hash, deduplicación, vínculos, retirada por edición/borrado y exclusión de material sin permiso. Los resultados reales de la bóveda tienen cero fragmentos autorizados y el catálogo sí sirve cinco tarjetas de consulta. [Inventario](KNOWLEDGE_INVENTORY.md) · [Registry](SKILLS_REGISTRY.md)

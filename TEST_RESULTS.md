@@ -1,3 +1,20 @@
+# Evidencia · Fase 04-B · v0.4.0-alpha.2
+
+| Control | Resultado |
+|---|---|
+| Windows CPU | 249 aprobadas, 7 omitidas por plataforma, 11 ML deseleccionadas |
+| WSL2 offline con CUDA oculto | 267 aprobadas, incluidas ML en CPU |
+| Construcción | Wheel y sdist `0.4.0a2` |
+| Revisión firmada | Ed25519 con llaves efímeras en fixtures y revocación por SHA-256 |
+| UI real de loopback | Siete prioritarias visibles, cuatro vistas comprobadas y 403 sin sesión o sin firma |
+| Bóveda | 486 registros sin cambios y 72 notas auditadas en cuarentena |
+| Recuperación | 13/14 en primer lugar, Recall@3 de 1,00 y 0/3 negativos con resultados |
+| Goose 1.54.0 | Cinco métodos de consulta anunciados con opt-in y llamada de contexto a proveedor simulado |
+
+La batería verifica derechos independientes, copia sanitizada, revisión de borradores, referencias obsoletas, límite de contexto, ausencia de despacho y fichas de software. Los fixtures firmados permanecen separados de las decisiones reales. [Activación](KNOWLEDGE_ACTIVATION_REPORT.md) · [Evaluación](KNOWLEDGE_RETRIEVAL_REPORT.md)
+
+---
+
 # Evidencia · Fase 04-A · v0.4.0-alpha.1
 
 | Control | Resultado |

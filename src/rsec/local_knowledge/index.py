@@ -66,10 +66,15 @@ class Permission(Strict):
     private_rag: bool
     training: bool
     redistribution: bool
+    draft_rag: bool = False
 
     @model_validator(mode="after")
     def reviewed(self):
         obsidian.relative(self.path)
+        if self.draft_rag and (not self.private_rag or self.training):
+            raise ValueError(
+                "Draft exception applies only to individually reviewed private retrieval"
+            )
         if obsidian.screened(self.provenance + "\n" + self.license):
             raise ValueError("Sensitive provenance")
         if self.private_rag and (
@@ -91,6 +96,8 @@ def load_permissions(path):
         ):
             raise ValueError
         permissions = [Permission.model_validate(item) for item in raw["notes"]]
+        if any(item.draft_rag for item in permissions):
+            raise ValueError
     except (TypeError, ValueError, OSError, ValidationError, RsecError):
         raise RsecError("Invalid local note rights manifest") from None
     result = {item.path: item for item in permissions}
@@ -130,6 +137,9 @@ def connect(db=DEFAULT_DB, *, write=False):
             if write:
                 conn.execute("PRAGMA secure_delete=ON")
                 conn.executescript(SQL)
+                from rsec.local_knowledge.review import SCHEMA as REVIEW_SCHEMA
+
+                conn.executescript(REVIEW_SCHEMA)
                 conn.execute("INSERT INTO search_fts(search_fts,rank) VALUES('secure-delete',1)")
                 conn.commit()
             yield conn
@@ -186,6 +196,25 @@ def clear_note(conn, path):
     conn.execute("DELETE FROM chunks WHERE path=?", (path,))
     conn.execute("DELETE FROM link_targets WHERE origin=?", (path,))
     conn.execute("DELETE FROM docs WHERE path=?", (path,))
+
+
+def permission_digest(permission, action):
+    if not action:
+        return digest([IMPORT_REVISION, permission.model_dump() if permission else {}])
+    return digest([IMPORT_REVISION, action, permission.model_dump() if permission else {}])
+
+
+def withhold_note(conn, path, action):
+    conn.execute(
+        "DELETE FROM search_fts WHERE rowid IN (SELECT row_id FROM chunks WHERE path=?)", (path,)
+    )
+    conn.execute("DELETE FROM chunks WHERE path=?", (path,))
+    conn.execute("DELETE FROM link_targets WHERE origin=?", (path,))
+    status = "REJECTED" if action == "reject" else "SANITIZATION_REQUIRED"
+    conn.execute(
+        "UPDATE docs SET status=CASE WHEN status='QUARANTINED' THEN status ELSE ? END,decision=? WHERE path=?",
+        (status, permission_digest(None, action), path),
+    )
 
 
 def insert_note(conn, path, sha, decision, status, meta, links, fragments):
@@ -313,7 +342,10 @@ def record(conn, path, stamp, decision, raw, permission, counts):
         )
         return
     allowed = bool(
-        permission and permission.storage and permission.private_rag and not meta["draft"]
+        permission
+        and permission.storage
+        and permission.private_rag
+        and (not meta["draft"] or permission.draft_rag)
     )
     meta["rights"] = permission.model_dump(exclude={"path", "sha256"}) if permission else {}
     meta["source"] = "raven"
@@ -330,6 +362,8 @@ def record(conn, path, stamp, decision, raw, permission, counts):
 
 
 def sync_entries(conn, entries, rights, monitor, counts):
+    from rsec.local_knowledge.review import active_permission, preserve_copies
+
     total, touched, case_names = 0, set(), set()
     for path, length, read in entries:
         monitor.check()
@@ -353,17 +387,24 @@ def sync_entries(conn, entries, rights, monitor, counts):
         stamp = obsidian.sha(raw)
         grant = rights.get(path)
         permission = grant if grant and grant.sha256 == stamp else None
-        decision = digest([IMPORT_REVISION, permission.model_dump() if permission else {}])
+        permission, action = active_permission(conn, path, stamp, permission)
+        decision = permission_digest(permission, action)
         existing = conn.execute("SELECT sha,decision FROM docs WHERE path=?", (path,)).fetchone()
         if existing is not None and tuple(existing) == (stamp, decision):
             counts["unchanged"] += 1
             continue
         clear_note(conn, path)
         record(conn, path, stamp, decision, raw, permission, counts)
+        if action in {"reject", "sanitize"}:
+            withhold_note(conn, path, action)
         counts["updated" if existing else "new"] += 1
+    preserve_copies(conn, touched)
     for (path,) in conn.execute("SELECT path FROM docs").fetchall():
         if path not in touched:
             clear_note(conn, path)
+            conn.execute(
+                "UPDATE raven_active SET action='stale',grant_json=NULL WHERE path=?", (path,)
+            )
             counts["removed"] += 1
 
 

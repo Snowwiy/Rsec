@@ -1,3 +1,8 @@
+## Fase 04-B · decisiones de consulta
+
+La interfaz aplica una decisión Ed25519 individual vinculada a la ruta relativa, hash, dominio, revisor, fecha, motivo y decisión previa. Usa cookie de sesión, origen de loopback, CSRF y confirmación explícita. El manifiesto SQLite de decisiones prevalece sobre el manifiesto legado para las revisiones administradas por la interfaz. Los cambios de contenido invalidan permisos al sincronizar. Una firma de consulta permite indexar un borrador revisado cuando se confirma expresamente su alcance privado. La redistribución se registra por separado y el entrenamiento sigue bloqueado. Una derivada tiene hash propio y permiso independiente. [Flujo de revisión](KNOWLEDGE_REVIEW_GUIDE.md)
+
+
 # Privacidad y derechos del conocimiento
 
 La única fuente privada utilizada en 04-A fue la carpeta local elegida por el propietario. No se envía contenido, índice, permisos, rutas o consultas a proveedores remotos. La copia de trabajo SQLite y las decisiones se guardan bajo `.rsec-local/knowledge`, ignorado por Git, con acceso local restringido al crear el directorio. El inventario registra metadatos y hashes. En cuarentena evita almacenar cuerpo, encabezados y referencias de la nota.

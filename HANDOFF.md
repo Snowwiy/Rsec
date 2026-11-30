@@ -1,3 +1,31 @@
+# Handoff · Fase 04-B · v0.4.0-alpha.2
+
+Base integrada `442bcf6` en la rama donde se fusionó #13, árbol idéntico al commit validado `094e310`. Se comprobó `dev` en `fbb1679` y `main` en `de6328d`. La Fase 04-B publica exclusivamente cambios y agregados sanitizados.
+
+La revisión Raven está operativa desde el lanzador. Las siete notas prioritarias y las 72 cuarentenas siguen pendientes de decisiones del propietario. Mantén la bóveda en solo lectura y usa la identidad Ed25519 individual. El catálogo ofrece 22 resúmenes de defensa y 23 guías de software. Goose pasó con un proveedor simulado. WHEA, Inkling físico, QLoRA y el entrenamiento especializado conservan sus bloqueos. [Guía](KNOWLEDGE_REVIEW_GUIDE.md) · [Resultados](TEST_RESULTS.md)
+
+---
+
+
+# Handoff · Fase 04-A · v0.4.0-alpha.1
+
+La rama deriva de `1e571d0`, cabeza validada del PR #12. El perfil de la RTX 3060 quedó verificado a 153 W efectivos y objetivo 80 °C mediante telemetría de solo lectura. La estabilidad WHEA, QLoRA y la generación física de Inkling quedan pendientes.
+
+El índice privado inventarió 292 notas y 196 archivos Python. La segunda sincronización comprobó 486 hashes sin reindexar. No hay notas autorizadas para búsqueda privada. Revisa el manifiesto local si deseas habilitar notas individuales. La biblioteca comunitaria registra 818 entradas y permite consultar dos tarjetas externas acotadas. Tres tarjetas originales preservan el carril de programación. Goose llamó la extensión con un proveedor simulado en loopback. [Importación y UI](OBSIDIAN_IMPORT_GUIDE.md) · [Resultados](TEST_RESULTS.md) · [Veredictos](REVIEW_BEFORE_MERGE.md)
+
+---
+
+
+# Handoff · Fase 03-E · v0.3.0-alpha.6
+
+La rama depende de `e15cbaa`, cabeza validada del PR #11, todavía abierto. Los PR #7–#10 figuran fusionados; 08 y 09 se integraron en ramas dependientes y #10 llevó `dev` a `main` conservando el contenido hasta 03-A. Se conservaron cambios y ramas.
+
+El WHEA 18 del 28 de noviembre fue fatal y reportó Cache Hierarchy Error. Hay episodios anteriores y la causa raíz sigue sin confirmarse. La fase completó auditoría e integridad acotada, pruebas ligeras y preparación del supervisor. Las cargas físicas siguen suspendidas. [Estabilidad](HOST_STABILITY_REPORT.md) · [Memoria](MEMORY_PRESSURE_REPORT.md)
+
+Bloqueos restantes: autorización de reanudación tras validar estabilidad, resolución de derechos, alta real y decisiones individuales, corpus mixto, gold, CodeBench 03-E y validaciones del adaptador. Las cuatro propuestas prioritarias son material de revisión. [Auditoría](DATASET_GENERATOR_AUDIT.md) · [Alta](REVIEWER_SECURITY.md) · [Veredictos](REVIEW_BEFORE_MERGE.md)
+
+---
+
 # Handoff · Fase 03-D · v0.3.0-alpha.5
 
 Los PR #7, #8 y #9 figuran fusionados. `dev` llegó al #7. La rama `feat/rsec-pilot-readiness-v0.3.0` parte de `a0a299d`, la fusión del #9 en la rama de adopción de Inkling, cuyo árbol coincide con `2d284fb`. Así se conservan las fases ya validadas sin incluir sus diffs nuevamente en el PR de la Fase 03-D.

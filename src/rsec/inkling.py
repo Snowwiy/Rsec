@@ -11,6 +11,7 @@ from importlib import import_module
 from pathlib import Path
 
 from rsec.errors import RsecError
+from rsec.host_memory import allocation_gate
 from rsec.utils import bounded_read, sha256, write_json
 
 ARCHITECTURE = "Inkling2LoopForConditionalGeneration"
@@ -177,6 +178,7 @@ def smoke(
             raise RsecError("Use a new representative run with the conservative rank-8 profile")
         # Forking several tokenizers after loading the weights duplicated host commit reservations.
         os.environ["UNSLOTH_DATASET_NUM_PROC"] = "1"
+        os.environ["HF_DEACTIVATE_ASYNC_LOAD"] = "1"
         stages = plan(representative, accumulation, attention_only)
         context = representative[-1]
     if stages:
@@ -212,6 +214,7 @@ def smoke(
         os.environ[name] = "1"
     os.environ.setdefault("UNSLOTH_COMPILE_LOCATION", str(output / "unsloth_compiled_cache"))
 
+    allocation_gate("CUDA and Unsloth initialization", 1024, 512)
     fast_model = import_module("unsloth").FastModel
     train_on_responses_only = import_module("unsloth.chat_templates").train_on_responses_only
 
@@ -243,6 +246,7 @@ def smoke(
         from rsec.inkling_lengths import checkpoint_pread
 
         reader = checkpoint_pread(modeling_utils, checkpoint)
+    allocation_gate("NF4 weight load", 19 * 1024, 8 * 1024)
     with reader:
         model, processor = fast_model.from_pretrained(
             model_name=str(checkpoint),
@@ -270,6 +274,7 @@ def smoke(
     load_seconds = time.perf_counter() - start
     print(f"Inkling weights placed on two GPU devices in {load_seconds:.1f} s", flush=True)
 
+    allocation_gate("LoRA adapters", 768, 256)
     model = fast_model.get_peft_model(
         model,
         finetune_vision_layers=False,
@@ -322,6 +327,7 @@ def smoke(
             SFTTrainer, TrainerCallback, torch, output, profile, stages, stop_after, recovery
         )
         callbacks = [observer]
+    allocation_gate("Tokenization and trainer setup", 768, 512)
     trainer = trainer_type(
         model=model,
         processing_class=processor,
@@ -351,8 +357,10 @@ def smoke(
         trainer,
         instruction_part="<|message_user|>",
         response_part="<|message_model|>",
+        **({"num_proc": 1} if representative else {}),
     )
     start = time.perf_counter()
+    allocation_gate("Optimizer initialization and training", 1024, 512)
     stats = trainer.train(resume_from_checkpoint=str(recovery[0]) if stages and recovery else None)
     for index in range(2):
         torch.cuda.synchronize(index)
@@ -372,6 +380,7 @@ def smoke(
     if stages:
         adapter = output / "trainer" / f"checkpoint-{final_step}"
     else:
+        allocation_gate("Save PEFT adapter", 256, 128)
         adapter = output / "adapter"
         model.save_pretrained(adapter, safe_serialization=True, save_embedding_layers=False)
         processor.save_pretrained(adapter)
@@ -400,6 +409,7 @@ def smoke(
         if (recovery or representative) and final_step == steps:
             start_inference = time.perf_counter()
             try:
+                allocation_gate("Adapter inference", 768, 256)
                 model.eval()
                 prompt = processor.apply_chat_template(
                     [{"role": "user", "content": pairs[0][0]}],
@@ -516,10 +526,8 @@ def dispatch(args):
         return inspect_checkpoint(args.checkpoint)
     if os.name != "posix":
         raise RsecError("Run the Inkling CUDA fixture in the isolated WSL2/Linux environment")
-    if (
-        args.representative
-        and "microsoft" in os.uname().release.casefold()
-        and not os.environ.get("RSEC_ABORT_FILE")
+    if "microsoft" in os.uname().release.casefold() and not all(
+        os.environ.get(key) for key in ("RSEC_ABORT_FILE", "RSEC_MEMORY_SNAPSHOT")
     ):
         raise RsecError("Start the WSL2 fixture through the Windows host memory guard")
     if not args.uuid or len(set(args.uuid)) != 2 or len(args.uuid) != 2:

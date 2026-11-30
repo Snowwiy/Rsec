@@ -8,6 +8,7 @@ import signal
 import subprocess
 import sys
 import time
+from contextlib import suppress
 from pathlib import Path
 
 from rsec.utils import write_json
@@ -106,7 +107,7 @@ def memory_snapshot(pid=None):
         try:
             for line in status.read_text().splitlines():
                 name, _, value = line.partition(":")
-                if name in {"VmRSS", "VmSwap"}:
+                if name in {"VmRSS", "VmSwap", "RssAnon", "VmData"}:
                     values[name] = int(value.split()[0]) * 1024
         except FileNotFoundError:
             pass
@@ -182,11 +183,22 @@ def supervise_process(
         raise
     finally:
         if proc is not None and proc.poll() is None:
-            if os.name == "posix":
+            if os.name == "posix" and not memory_guard:
                 os.killpg(proc.pid, signal.SIGKILL)
+                proc.wait()
+            elif os.name == "posix":
+                try:
+                    os.killpg(proc.pid, signal.SIGTERM)
+                    proc.wait(timeout=4)
+                except subprocess.TimeoutExpired:
+                    with suppress(ProcessLookupError):
+                        os.killpg(proc.pid, signal.SIGKILL)
+                    proc.wait()
+                except ProcessLookupError:
+                    proc.wait()
             else:
                 proc.kill()
-            proc.wait()
+                proc.wait()
         write_json(
             directory / "thermal.json",
             {

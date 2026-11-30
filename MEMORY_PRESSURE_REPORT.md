@@ -1,3 +1,13 @@
+# Guardia y presión de memoria · Fase 03-E
+
+**MEMORY GUARD READINESS PASS WITH CONDITIONS. HOST MEMORY OPTIMIZATION PENDING.** La fase auditó en frío las trazas del host y añadió verificación antes de CUDA, carga NF4/GGUF, LoRA, tokenización, optimizador, entrenamiento, inferencia y checkpoints del fixture. El supervisor exige autorización explícita e inicia una sola carga propia. Publica un latido de Windows para WSL2 y los puntos de asignación fallan ante datos vencidos, ausentes o insuficientes. Se mantiene la reserva absoluta de RAM y el máximo de 4 GiB o 10 % de compromiso, además del presupuesto de la siguiente asignación. Aviso a 85 % y detención tras 3 s sostenidos a 92 % si la reserva absoluta no obligó a detener antes.
+
+Windows registra compromiso, RAM, archivo de paginación y memoria privada del lanzador cuando es accesible. WSL2 registra disponible, caché, RSS, memoria anónima y swap del worker; la telemetría GPU permanece por dispositivo. El cierre señala al grupo propio con gracia acotada y finalización forzada si sigue vivo. El muestreo no predice saltos instantáneos. Los presupuestos son estimaciones preventivas y requieren validación física.
+
+El perfil prospectivo de 32 GiB usa pread, desactiva carga asíncrona de Transformers en el fixture, y limita tokenización y máscaras a un proceso. Se conserva la separación temporal de NF4 y GGUF, y se descartó el mapeo GGUF del probe. Precarga secuencial, pretokenización y reutilización de batches requieren comparar hashes de plantilla, tokenizer y etiquetas de pérdida antes de adoptarse. Los perfiles de 64/128 GiB siguen siendo escenarios. No se presume que resolverán el MCE. [Estabilidad](HOST_STABILITY_REPORT.md)
+
+---
+
 # Presión de memoria de Inkling · Fase 03-D
 
 Windows y WSL2 siguieron usando el mismo almacenamiento, controladores y límites. El supervisor de Windows lee RAM disponible, memoria comprometida, límite, caché y el uso del archivo de paginación cuando el contador responde. WSL2 registra memoria disponible, caché, RSS del worker y swap. Los archivos de telemetría permanecen en el área privada.

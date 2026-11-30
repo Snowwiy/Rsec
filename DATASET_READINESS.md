@@ -1,3 +1,23 @@
+# Datos y revisión · Fase 04-B
+
+**DATASET READINESS BLOCKED.** Se conservan 64 candidatos, cuatro propuestas de corrección, cero decisiones humanas, cero elegibles y cero gold independiente. Los permisos firmados en la vista Raven regulan usos de conocimiento por hash. El formulario mantiene entrenamiento bloqueado y el pipeline SFT conserva su revisión firmada y sus controles independientes. [Activación](KNOWLEDGE_ACTIVATION_REPORT.md)
+
+---
+
+
+# Datos y conocimiento · Fase 04-A
+
+**DATASET READINESS BLOCKED.** Se conservaron los 64 candidatos congelados, las cuatro propuestas y las reservas de evaluación. Cero aprobaciones, cero elegibles y cero gold independiente. La bóveda es un índice de conocimiento separado. Sus notas, scripts y las skills externas no ingresan en el pipeline de SFT. [Derechos](KNOWLEDGE_PRIVACY_POLICY.md) · [Auditoría previa](DATASET_GENERATOR_AUDIT.md)
+
+---
+
+
+# Estado de datos · Fase 03-E
+
+**DATASET RIGHTS BLOCKED. HUMAN REVIEW BLOCKED.** 64 pendientes y 64 retenidos por procedencia y derechos, cuatro propuestas prioritarias y cero aprobados/elegibles. El catálogo de programación incorpora tres fuentes fijadas, con ingestión y entrenamiento retenidos. La fase aporta el mecanismo de revisión y ruta de alta real; no existe un ledger verificado en la ubicación configurada. Cualquier revisión autorizada debe vincularse al original y volver a pasar derechos, controles y firma individual. [Calidad](DATASET_GENERATOR_AUDIT.md) · [Derechos](DATASET_LICENSE_REPORT.md)
+
+---
+
 # Estado de datos · Fase 03-D
 
 Hay 64 borradores pendientes, cero decisiones humanas verificadas y cero elegibles. La fuente original se vincula con `rsec-pilot` y la revisión `generator-1.0.0`. Se regeneraron los 64 registros en un directorio temporal y coincidieron byte a byte con la revisión del repositorio. El registro documenta derechos de los escenarios originales y deja los documentos externos como referencias con sus derechos propios. Una decisión técnica no amplía esos permisos. Si una revisión incorpora contenido de procedencia incierta, servicios comerciales o material de terceros, debe obtener autorización efectiva por revisión antes de intentar la liberación. [Generador](src/rsec/datasets/pilot.py) · [Derechos](docs/LICENSE_MATRIX.md)

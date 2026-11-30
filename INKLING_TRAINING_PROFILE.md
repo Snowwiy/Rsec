@@ -1,3 +1,11 @@
+# Perfil técnico · Fase 03-E
+
+**VALIDACIÓN FÍSICA SUSPENDIDA por el propietario.** El máximo CUDA comprobado sigue siendo 33 tokens en 03-C. Conserva NF4, doble cuantización, LoRA de atención rank 8, microbatch 1, acumulación 1, atención eager y heurísticas MoE. El siguiente perfil, sin validar físicamente, usa pread, carga secuencial y un solo proceso para tokenización y máscaras. Usa el lanzador de Windows con `--authorize-physical` únicamente tras recibir autorización. El guardia transmite el marcador y latido al worker por WSLENV.
+
+Una vez autorizado, registra WHEA de reposo, confirma límites y recursos y realiza una carga inicial controlada. Mide 128, 256 y 512 efectivos con un único modelo cargado y contabiliza labels sin máscara. 1 024 y 2 048 dependen de memoria y estabilidad verificadas en la banda anterior. Aplica 80/85 °C y detención por inestabilidad, falta de telemetría o compromiso proyectado. [Estabilidad](HOST_STABILITY_REPORT.md) · [Guardia](MEMORY_PRESSURE_REPORT.md)
+
+---
+
 # Perfil técnico de Inkling 2 Mini · Fase 03-D
 
 El ensayo de longitudes usa el checkpoint local NF4 y la configuración conservadora de atención rank 8, batch 1, acumulación 1, atención eager y heurísticas MoE. Genera dos conversaciones de aritmética por banda, EN y ES, con preguntas y respuestas extensas de forma controlada. Tokeniza con la plantilla nativa y verifica los tokens de entrada y las etiquetas de pérdida ya en cada microbatch. Los hitos guardan checkpoint y comprueban el margen antes de subir de 128 a 256, 512 o 1 024. 2 048 se reserva a un ensayo posterior con margen medido. La acumulación 2 agrupa dos microbatches de la misma banda y requiere su propia medición para una comparación.

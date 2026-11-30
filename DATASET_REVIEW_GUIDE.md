@@ -1,3 +1,11 @@
+# Revisión humana local · Fase 03-E
+
+En la interfaz oscura, selecciona **Corrección → Corrección prioritaria**. Las fichas de las familias 024 y 027 muestran la revisión propuesta, alcance, evidencia por confirmar, SHA-256 del original y hash propio. Solicitar corrección requiere un motivo. Siguiente pendiente conserva los filtros. Las objeciones firmadas y el historial siguen accesibles en el ledger. Los 64 candidatos originales tienen bloqueada la promoción SFT hasta acreditar derechos. [Auditoría](DATASET_GENERATOR_AUDIT.md)
+
+Para revisar usa `workstation.ps1 review -OpenReview -Port 8765`. El alta de identidad sigue siendo voluntaria y requiere que la persona autorice su clave. [Alta local](REVIEWER_SECURITY.md)
+
+---
+
 # Revisión humana local · Fase 03-D
 
 La interfaz muestra el avance, cuatro indicadores, filtros desplegables y navegación entre candidatos. Cada ficha enlaza su versión en español o inglés, presenta la respuesta estructurada, conserva el texto original, resalta código y agrupa referencias, procedencia, licencia, derechos y SHA-256. El historial muestra diferencias por línea y propuestas. [Lanzador](scripts/workstation.ps1)

@@ -1,3 +1,80 @@
+# Veredictos · Fase 04-B · v0.4.0-alpha.2
+
+| Control | Estado | Evidencia |
+|---|---|---|
+| KNOWLEDGE RIGHTS REVIEW | PASS WITH CONDITIONS | Flujo Ed25519 probado con fixtures. Siete revisiones reales listas para el propietario |
+| OBSIDIAN KNOWLEDGE ACTIVATION | BLOCKED | Cero notas con autorización individual |
+| QUARANTINE REVIEW | PASS WITH CONDITIONS | 72 cribadas y cero resoluciones humanas |
+| PRIVATE KNOWLEDGE SECURITY | PASS WITH CONDITIONS | Sesión local, revisión por hash y pruebas negativas |
+| CYBERSECURITY SKILLS AUDIT | PASS WITH CONDITIONS | Árbol de 818, 28 fichas revisadas y 22 resúmenes de consulta |
+| SOFTWARE SKILLS READINESS | PASS | 23 guías de uso, verificación y límites |
+| TOOLKIT READINESS | PASS WITH CONDITIONS | 137 candidatos visibles, 13 priorizados y cero ejecutores |
+| KNOWLEDGE ROUTER | PASS WITH CONDITIONS | Presupuesto, selección por intención y filtrado probados |
+| RETRIEVAL EVALUATION | PASS WITH CONDITIONS | Recall@3 de 1,00 con notas sintéticas y catálogo real |
+| MCP INTEGRATION | PASS WITH CONDITIONS | Contrato de solo lectura y referencias verificadas en fixtures |
+| GOOSE INTEGRATION | PASS WITH CONDITIONS | Goose real con proveedor simulado. Inkling pendiente |
+| HUMAN REVIEW | BLOCKED | Cero decisiones reales verificadas |
+| DATASET READINESS | BLOCKED | Cero elegibles y gold pendiente |
+| TRAINING READINESS | BLOCKED | Derechos, gold, estabilidad y autorización pendientes |
+| HOST STABILITY | BLOCKED | Incidente WHEA abierto |
+
+[Activación](KNOWLEDGE_ACTIVATION_REPORT.md) · [Evaluación](KNOWLEDGE_RETRIEVAL_REPORT.md)
+
+---
+
+
+# Revisión · Fase 04-A · v0.4.0-alpha.1
+
+| Veredicto | Estado | Evidencia |
+|---|---|---|
+| OBSIDIAN IMPORT | PASS | Inventario real de solo lectura y ZIP sintético validado |
+| PRIVATE KNOWLEDGE SECURITY | PASS WITH CONDITIONS | Cuarentena, permisos, sesión UI y pruebas. El cribado es heurístico |
+| KNOWLEDGE INDEX | PASS WITH CONDITIONS | Inventario real y fragmentos sintéticos. Cero notas privadas autorizadas |
+| FTS5 RETRIEVAL | PASS WITH CONDITIONS | Recuperación, filtros, citas y métrica sintética. Corpus privado pendiente |
+| KNOWLEDGE SYNCHRONIZATION | PASS | 486 hashes sin cambios y pruebas de altas, edición, retirada y rollback transaccional |
+| SKILLS REGISTRY | PASS | 818 externas fijadas y conteos verificados |
+| DEFENSIVE SKILLS AUDIT | PASS WITH CONDITIONS | Dos resúmenes habilitados, uno bloqueado, resto pendiente |
+| SKILL ROUTER | PASS | Dos tarjetas externas y tres de ingeniería. Cero ejecución |
+| TOOLKIT STATIC AUDIT | PASS WITH CONDITIONS | 196 analizados por AST. Revisión manual sin completar |
+| TOOL EXECUTION SECURITY | PASS WITH CONDITIONS | Extensión de solo lectura y despacho bloqueado. Sandbox dinámico futuro |
+| SOFTWARE ENGINEERING KNOWLEDGE | PASS WITH CONDITIONS | Tres tarjetas verificadas. Cobertura adicional pendiente |
+| GOOSE KNOWLEDGE INTEGRATION | PASS WITH CONDITIONS | Goose real y proveedor simulado local. Inkling pendiente |
+| DATASET RIGHTS | BLOCKED | Cero registros SFT con derechos verificados |
+| HUMAN REVIEW | BLOCKED | Cero decisiones humanas firmadas observadas |
+| TRAINING READINESS | BLOCKED | WHEA, autorización, corpus, replay y gold pendientes |
+| HOST STABILITY | BLOCKED | 153 W y 80 °C observados. Causa raíz WHEA pendiente |
+
+[Interfaz e importación](OBSIDIAN_IMPORT_GUIDE.md) · [Pruebas](TEST_RESULTS.md) · [Catálogo](SKILLS_REGISTRY.md)
+
+---
+
+
+# Revisión · Fase 03-E · v0.3.0-alpha.6
+
+| Veredicto | Estado | Evidencia |
+|---|---|---|
+| HOST STABILITY | BLOCKED | Suspensión explícita y antecedente fatal |
+| WHEA INCIDENT DIAGNOSIS | PASS WITH CONDITIONS | MCE, cronología y antecedentes confirmados; causa raíz pendiente |
+| MEMORY GUARD READINESS | PASS WITH CONDITIONS | Reservas, latido y detención probados sin cargas |
+| HOST MEMORY OPTIMIZATION | PENDING | pread, serialización y tokenización limitada preparados |
+| REPRESENTATIVE SEQUENCE VALIDATION | BLOCKED | 33 efectivos en 03-C; nuevas pruebas suspendidas |
+| INKLING DEPENDENCY COMPATIBILITY | PASS WITH CONDITIONS | Entorno anterior intacto, dos conflictos confirmados |
+| QLoRA READINESS | BLOCKED | Autorización, estabilidad y validación representativa pendientes |
+| DATASET GENERATOR QUALITY | FAIL | 64 validaciones genéricas; cuatro revisiones prioritarias |
+| DATASET RIGHTS | BLOCKED | 64 con procedencia/alcance de entrenamiento pendiente |
+| SOFTWARE ENGINEERING CORPUS | BLOCKED | Tres nuevas fuentes verificadas; cero registros aprobados |
+| HUMAN REVIEW | BLOCKED | Alta local preparada; cero decisiones reales verificadas |
+| GOLD INDEPENDENCE | BLOCKED | Sin conjunto independiente adjudicado |
+| CODEBENCH COMPLETION | PENDING | Protocolo probado con mocks; métricas históricas congeladas |
+| CYBERBENCH SEMANTIC REVIEW | PENDING | Tres discrepancias analizadas; falta adjudicación |
+| ADAPTER EXPORT | PASS WITH CONDITIONS | Safetensors y hash comprobados; GGUF pendiente |
+| GOOSE INTEGRATION | PENDING | Baseline histórica disponible; adaptador sin prueba |
+| PILOT TRAINING READINESS | BLOCKED | Estabilidad, derechos, release mixta, replay y gold pendientes |
+
+[Estabilidad](HOST_STABILITY_REPORT.md) · [Auditoría de 64 casos](DATASET_GENERATOR_AUDIT.md) · [Pruebas](TEST_RESULTS.md)
+
+---
+
 # Revisión · Fase 03-D · v0.3.0-alpha.5
 
 | Veredicto | Estado | Evidencia o condición |

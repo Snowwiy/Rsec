@@ -137,7 +137,9 @@ def test_curate_pending_reproducible_and_no_self_expert(tmp_path, subset, regist
         curate([path], tmp_path / "escape", "../escape")
 
 
-def test_expert_bridge_reuses_actual_legacy_record_contract(tmp_path, subset, decision_for):
+def test_expert_bridge_reuses_actual_legacy_record_contract(
+    tmp_path, subset, decision_for, test_only_promotion
+):
     path = save(tmp_path / "input.jsonl", subset)
     decisions = save(tmp_path / "decisions.jsonl", [decision_for(r) for r in subset])
     output = tmp_path / "release"
@@ -196,7 +198,9 @@ def test_bundle_tampering_rejected(tmp_path, subset, attack, make_symlink):
         "reserved",
     ],
 )
-def test_sft_cannot_bypass_quality_or_split_gates(tmp_path, subset, decision_for, attack):
+def test_sft_cannot_bypass_quality_or_split_gates(
+    tmp_path, subset, decision_for, attack, test_only_promotion
+):
     source = save(tmp_path / "input.jsonl", subset)
     decisions = save(tmp_path / "decisions.jsonl", [decision_for(r) for r in subset])
     root = tmp_path / "release"
@@ -257,7 +261,9 @@ def test_quarantine_hashes_only_duplicates_unknown_inputs_and_reserved(tmp_path,
         read_reserved([malformed])
 
 
-def test_partial_human_review_does_not_destroy_a_pending_bundle(tmp_path, subset, decision_for):
+def test_partial_human_review_does_not_destroy_a_pending_bundle(
+    tmp_path, subset, decision_for, test_only_promotion
+):
     source = save(tmp_path / "input.jsonl", subset)
     decisions = save(tmp_path / "one-review.jsonl", [decision_for(subset[0])])
     result = curate(

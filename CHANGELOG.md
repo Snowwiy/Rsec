@@ -1,3 +1,23 @@
+# Fase 04-B · v0.4.0-alpha.2
+
+- Revisión de derechos por SHA-256 en la UI privada y autorización individual Ed25519.
+- Auditoría de cuarentena y copias sanitizadas con hash y permiso separados.
+- Ampliación de skills de defensa e ingeniería y evaluación de recuperación local.
+- Navegación del Toolkit y nuevas consultas MCP de contexto, citas y estado.
+
+---
+
+
+# Fase 04-A · v0.4.0-alpha.1
+
+- Importación privada no destructiva de Obsidian, sincronización incremental y permisos por revisión.
+- SQLite FTS5/BM25, citas verificables, grafo de enlaces y panel de conocimiento local.
+- Catálogo de skills fijado, consulta acotada, revisión estática del toolkit y perfil Goose independiente.
+- Registro pasivo a 153 W efectivos y 80 °C objetivo en la RTX 3060. Las cargas intensivas y el entrenamiento continúan suspendidos.
+
+---
+
+
 # Changelog
 
 ## 0.3.0-alpha.4 · Inkling training stabilization
@@ -53,3 +73,10 @@ Added guarded checkout, project-scoped Windows and WSL launchers, private metada
 - Add deterministic evaluation, export/inference adapters, local registry and future RAG/SENTRA contracts.
 - Add hardware profiles, notebooks, read-only CI, security controls and bilingual documentation.
 - Preserve the existing MIT license; distribute no trained Rsec model.
+# v0.3.0-alpha.6
+
+- Investigated the WHEA restart and added authorization, fresh telemetry and projected memory guards for deferred physical validation.
+- Audited the frozen pilot, added four linked reviewer-only proposals and held the pilot outside SFT pending provenance and rights.
+- Added pinned programming source candidates, optional context accounting for CodeBench and a local reviewer setup command.
+
+---

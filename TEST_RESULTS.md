@@ -1,3 +1,48 @@
+# Evidencia · Fase 04-B · v0.4.0-alpha.2
+
+| Control | Resultado |
+|---|---|
+| Windows CPU | 249 aprobadas, 7 omitidas por plataforma, 11 ML deseleccionadas |
+| WSL2 offline con CUDA oculto | 267 aprobadas, incluidas ML en CPU |
+| Construcción | Wheel y sdist `0.4.0a2` |
+| Revisión firmada | Ed25519 con llaves efímeras en fixtures y revocación por SHA-256 |
+| UI real de loopback | Siete prioritarias visibles, cuatro vistas comprobadas y 403 sin sesión o sin firma |
+| Bóveda | 486 registros sin cambios y 72 notas auditadas en cuarentena |
+| Recuperación | 13/14 en primer lugar, Recall@3 de 1,00 y 0/3 negativos con resultados |
+| Goose 1.54.0 | Cinco métodos de consulta anunciados con opt-in y llamada de contexto a proveedor simulado |
+
+La batería verifica derechos independientes, copia sanitizada, revisión de borradores, referencias obsoletas, límite de contexto, ausencia de despacho y fichas de software. Los fixtures firmados permanecen separados de las decisiones reales. [Activación](KNOWLEDGE_ACTIVATION_REPORT.md) · [Evaluación](KNOWLEDGE_RETRIEVAL_REPORT.md)
+
+---
+
+# Evidencia · Fase 04-A · v0.4.0-alpha.1
+
+| Control | Resultado |
+|---|---|
+| Windows CPU | 244 aprobadas, 7 omitidas por plataforma, 11 ML deseleccionadas. OpenSSL local habilitó las comprobaciones Ed25519 |
+| WSL2 offline con CUDA oculto | 262 aprobadas, incluidas ML en CPU |
+| Construcción WSL2 | Wheel y sdist `0.4.0a1` generados |
+| Obsidian real | 292 Markdown, 196 Python y 486 hashes sin cambios en la repetición |
+| SQLite sintético | 6/6 primeras posiciones y 6/6 citas verificadas. Mediana 0,347 ms |
+| Skills | 818 metadatos externos y 5/5 selecciones de referencia en posición 1 |
+| UI de loopback | Sesión 403/200, búsqueda y revisión del corpus 200 |
+| Goose 1.54.0 | Llamada MCP real con proveedor de loopback simulado y respuesta final |
+| Hardware | 153 W efectivos en Windows y WSL2, objetivo 80 °C en Windows |
+
+Las nuevas regresiones cubren YAML y vínculos, derechos por hash, cita e integridad, ZIP traversal y enlaces, cuarentena, deduplicación, análisis AST, enrutamiento, inyección en contenido, límites y rollback por telemetría. Los perfiles de Inkling pesado, QLoRA y embeddings permanecen suspendidos. [Inventario](KNOWLEDGE_INVENTORY.md) · [Recuperación](KNOWLEDGE_RETRIEVAL_REPORT.md) · [Estado](REVIEW_BEFORE_MERGE.md)
+
+---
+
+# Evidencia · Fase 03-E · v0.3.0-alpha.6
+
+Windows core obtuvo 235 aprobadas, 7 omitidas por plataforma y 11 ML fuera de selección. Las regresiones cubren telemetría obsoleta, reserva de compromiso, detención del lanzador propio, retención SFT, hashes de propuestas, motivo obligatorio, firma y presupuesto de CodeBench. Los tests de trayectoria positiva del puente SFT usan atestaciones de prueba y una política de prueba delimitada. Una regresión separada comprueba el bloqueo de exportación sobre el corpus real.
+
+WSL2 obtuvo 253 aprobadas con CUDA oculto, modo offline y presupuesto de un hilo para las bibliotecas numéricas. Se generaron wheel y sdist `0.3.0a6`. Windows verificó que el guardia rechaza un segundo proceso supervisado y que un comando sin autorización se detiene antes de lanzar el worker.
+
+La integridad de Git, el checkpoint y el bundle de 64 pasó comprobaciones acotadas. La fase usó CPU, metadatos y mocks. El resultado de `pip check` sigue siendo dos conflictos declarados en el entorno Inkling. [Estabilidad](HOST_STABILITY_REPORT.md) · [Veredictos](REVIEW_BEFORE_MERGE.md)
+
+---
+
 # Evidencia · Fase 03-D · v0.3.0-alpha.5
 
 | Control | Resultado observado |

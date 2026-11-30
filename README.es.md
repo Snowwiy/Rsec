@@ -1,4 +1,10 @@
-# Rsec AI · v0.3.0-alpha.5
+# Rsec AI · v0.4.0-alpha.2
+
+La Fase 04-B añade revisión firmada de Raven, cribado de cuarentena, bibliotecas de defensa y programación, y consultas MCP de contexto y citas. La recuperación de notas privadas espera las decisiones individuales del propietario. [Guía de revisión](KNOWLEDGE_REVIEW_GUIDE.md) · [Activación](KNOWLEDGE_ACTIVATION_REPORT.md)
+
+La Fase 04-A incorpora un inventario privado de Obsidian, búsqueda SQLite FTS5 offline, consulta de skills revisadas y un perfil MCP aislado para Goose. La recuperación privada requiere derechos por revisión. El incidente WHEA y el entrenamiento especializado siguen pendientes. [Arquitectura](KNOWLEDGE_ARCHITECTURE.md) · [Importación](OBSIDIAN_IMPORT_GUIDE.md) · [Veredictos](REVIEW_BEFORE_MERGE.md)
+
+La Fase 03-E investiga el reinicio WHEA, refuerza las guardas de memoria y audita los 64 candidatos congelados. La promoción SFT espera evidencia de derechos y la validación física sigue suspendida. [Estabilidad](HOST_STABILITY_REPORT.md) · [Auditoría](DATASET_GENERATOR_AUDIT.md) · [Veredictos](REVIEW_BEFORE_MERGE.md)
 
 La Fase 03-D añade fixtures de longitudes representativas, guardas de memoria para la estación y una interfaz bilingüe de revisión. La especialización requiere una release firmada y aprobación humana. [Memoria](MEMORY_PRESSURE_REPORT.md) · [Guía de revisión](DATASET_REVIEW_GUIDE.md) · [Veredictos](REVIEW_BEFORE_MERGE.md)
 

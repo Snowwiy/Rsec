@@ -1,0 +1,1327 @@
+{
+  "version": 1,
+  "skills": [
+    {
+      "id": "performing-ransomware-tabletop-exercise",
+      "title": "Ejercicio de mesa de recuperación de ransomware",
+      "description": "Planifica un caso ficticio para ensayar triage, escalación, coordinación con dueños de servicios y recuperación con copias verificadas. Asigna observadores y recoge decisiones, supuestos, objetivos y acciones posteriores con responsable.",
+      "domain": "incident-response",
+      "tags": [
+        "ransomware",
+        "tabletop",
+        "recovery",
+        "respaldo",
+        "continuidad"
+      ],
+      "license": "MIT summary; Apache-2.0 upstream",
+      "author": "mahipal",
+      "version": "1.0.0",
+      "references": [
+        "https://csrc.nist.gov/pubs/sp/800/84/final",
+        "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+      ],
+      "blob_sha256": "2ad84771cac3f3bb8c48e2982865008eec0d3f955ca6f268ca4e32b10dc3e749",
+      "consultation": true,
+      "rationale": "Consulta acotada a planificación y recuperación de un escenario ficticio. Sin ejecutores upstream.",
+      "git_blob_sha1": "97a2b1e488c5823b55607741b78c31acd7bd2c12"
+    },
+    {
+      "id": "performing-soc-tabletop-exercise",
+      "title": "Ejercicio de mesa para un SOC",
+      "description": "Diseña un ejercicio con objetivos observables y datos sintéticos. Define roles, puntos de decisión, criterios de comunicación y una retrospectiva con responsables. Contrasta tiempos de escalación y decisiones documentadas.",
+      "domain": "soc-operations",
+      "tags": [
+        "soc",
+        "triage",
+        "tabletop",
+        "incident",
+        "escalación"
+      ],
+      "license": "MIT summary; Apache-2.0 upstream",
+      "author": "mahipal",
+      "version": "1.0",
+      "references": [
+        "https://csrc.nist.gov/pubs/sp/800/84/final",
+        "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+      ],
+      "blob_sha256": "2a203e90eb207b23e7a09b4df58480154d139b09a6bfae4d6153c43617762051",
+      "consultation": true,
+      "rationale": "Consulta de diseño, conducción y retrospectiva de mesa. Sin automatización ni acceso a sistemas.",
+      "git_blob_sha1": "6009e2f22ce73a7cac74e8f1c9af743aea3db98d"
+    },
+    {
+      "id": "performing-soc2-type2-audit-preparation",
+      "title": "Preparación del alcance de una auditoría SOC 2",
+      "description": "Evalúa alcance y evidencia de controles con un profesional cualificado. Mantén separadas la recolección técnica y la evaluación de efectividad.",
+      "domain": "governance-risk-compliance",
+      "tags": [
+        "soc2",
+        "auditoría",
+        "evidencia"
+      ],
+      "license": "MIT summary; Apache-2.0 upstream",
+      "author": "mukul975",
+      "version": "1.0",
+      "references": [
+        "https://www.aicpa-cima.com/resources/landing/system-and-organization-controls-soc-suite-of-services"
+      ],
+      "blob_sha256": "8d94fe1449f575b41c7d0ffe8784555a897640a0b1203179d748209a9526fa64",
+      "consultation": false,
+      "rationale": "La automatización propuesta accede a cuentas y telemetría. Falta auditar permisos, datos y dependencias.",
+      "git_blob_sha1": "f1f07f8e8f4f5e12370ff39b1539e0cc219399cd"
+    },
+    {
+      "id": "sqlite-query-planning",
+      "title": "Depurar consultas SQL con SQLite",
+      "description": "Reproduce la consulta con una muestra representativa, inspecciona el plan, compara índices sobre columnas usadas por filtros y uniones, y verifica resultados y tiempos tras cada cambio. Conserva consultas parametrizadas.",
+      "domain": "software-engineering",
+      "tags": [
+        "sqlite",
+        "sql",
+        "testing",
+        "performance",
+        "indices",
+        "debugging"
+      ],
+      "license": "MIT",
+      "author": "Rsec",
+      "version": "0.4.0-alpha.1",
+      "references": [
+        "https://www.sqlite.org/eqp.html",
+        "https://www.sqlite.org/queryplanner.html"
+      ],
+      "consultation": true,
+      "rationale": "Guía original de análisis y validación local con enlaces oficiales de SQLite.",
+      "guide": {
+        "use_when": "Depurar consultas SQL con SQLite",
+        "avoid_when": "La entrada contiene datos restringidos o carece de autorización.",
+        "prerequisites": "Caso reproducible y documentación de referencia.",
+        "procedure": "Reproduce la consulta con una muestra representativa, inspecciona el plan, compara índices sobre columnas usadas por filtros y uniones, y verifica resultados y tiempos tras cada cambio. Conserva consultas parametrizadas.",
+        "verification": "Compara ejemplos normales, límites y errores con el contrato observado.",
+        "limitations": "El resultado depende de la versión y del entorno."
+      }
+    },
+    {
+      "id": "python-regression-testing",
+      "title": "Diseñar pruebas de regresión en Python",
+      "description": "Reproduce primero la falla con una prueba mínima, aísla la causa, corrige y ejecuta de nuevo tanto el caso nuevo como el contrato existente. Usa fixtures explícitas para dependencias externas y comprueba casos de error y de borde.",
+      "domain": "software-engineering",
+      "tags": [
+        "python",
+        "testing",
+        "regresión",
+        "fixtures",
+        "debugging",
+        "refactorización"
+      ],
+      "license": "MIT",
+      "author": "Rsec",
+      "version": "0.4.0-alpha.1",
+      "references": [
+        "https://docs.python.org/3/library/unittest.html"
+      ],
+      "consultation": true,
+      "rationale": "Consulta sobre verificación funcional de cambios sin ejecutar entradas recuperadas.",
+      "guide": {
+        "use_when": "Diseñar pruebas de regresión en Python",
+        "avoid_when": "La entrada contiene datos restringidos o carece de autorización.",
+        "prerequisites": "Caso reproducible y documentación de referencia.",
+        "procedure": "Reproduce primero la falla con una prueba mínima, aísla la causa, corrige y ejecuta de nuevo tanto el caso nuevo como el contrato existente. Usa fixtures explícitas para dependencias externas y comprueba casos de error y de borde.",
+        "verification": "Compara ejemplos normales, límites y errores con el contrato observado.",
+        "limitations": "El resultado depende de la versión y del entorno."
+      }
+    },
+    {
+      "id": "typescript-api-contracts",
+      "title": "Comprobar contratos de API con TypeScript",
+      "description": "Delimita la entrada externa como desconocida, valida su forma en ejecución y representa variantes internas con uniones discriminadas. Prueba errores y compatibilidad antes de refactorizar consumidores de la API.",
+      "domain": "software-engineering",
+      "tags": [
+        "typescript",
+        "javascript",
+        "api",
+        "frontend",
+        "backend",
+        "refactorización",
+        "validación"
+      ],
+      "license": "MIT",
+      "author": "Rsec",
+      "version": "0.4.0-alpha.1",
+      "references": [
+        "https://www.typescriptlang.org/docs/handbook/2/narrowing.html"
+      ],
+      "consultation": true,
+      "rationale": "Guía original limitada a arquitectura y pruebas de entradas.",
+      "guide": {
+        "use_when": "Comprobar contratos de API con TypeScript",
+        "avoid_when": "La entrada contiene datos restringidos o carece de autorización.",
+        "prerequisites": "Caso reproducible y documentación de referencia.",
+        "procedure": "Delimita la entrada externa como desconocida, valida su forma en ejecución y representa variantes internas con uniones discriminadas. Prueba errores y compatibilidad antes de refactorizar consumidores de la API.",
+        "verification": "Compara ejemplos normales, límites y errores con el contrato observado.",
+        "limitations": "El resultado depende de la versión y del entorno."
+      }
+    },
+    {
+      "id": "repository-orientation",
+      "title": "Orientarse en un repositorio",
+      "description": "Necesitas ubicar el punto de entrada y el flujo de cambios. Traza una operación desde la interfaz hasta su prueba y anota componentes, límites y dueños.",
+      "domain": "software-engineering",
+      "tags": [
+        "repo",
+        "repositorio",
+        "architecture",
+        "onboarding"
+      ],
+      "license": "MIT",
+      "author": "Rsec",
+      "version": "0.4.0-alpha.2",
+      "references": [
+        "https://git-scm.com/docs/git-ls-files"
+      ],
+      "consultation": true,
+      "rationale": "Guía original de consulta, con verificación y límites explícitos.",
+      "guide": {
+        "use_when": "Necesitas ubicar el punto de entrada y el flujo de cambios.",
+        "avoid_when": "El repositorio viene de una fuente sin autorización de lectura.",
+        "prerequisites": "Árbol, README y manifiestos accesibles.",
+        "procedure": "Traza una operación desde la interfaz hasta su prueba y anota componentes, límites y dueños.",
+        "verification": "Confirma el trazado con dos entradas reales y una prueba existente.",
+        "limitations": "La estructura no sustituye documentación operativa."
+      }
+    },
+    {
+      "id": "debug-minimal-reproduction",
+      "title": "Aislar un error reproducible",
+      "description": "El fallo se reproduce de forma irregular o depende de datos. Captura el comportamiento esperado y reduce el caso una variable a la vez. Registra la primera divergencia.",
+      "domain": "software-engineering",
+      "tags": [
+        "debugging",
+        "diagnosis",
+        "logs",
+        "exception"
+      ],
+      "license": "MIT",
+      "author": "Rsec",
+      "version": "0.4.0-alpha.2",
+      "references": [
+        "https://docs.python.org/3/library/pdb.html"
+      ],
+      "consultation": true,
+      "rationale": "Guía original de consulta, con verificación y límites explícitos.",
+      "guide": {
+        "use_when": "El fallo se reproduce de forma irregular o depende de datos.",
+        "avoid_when": "La ejecución propuesta afecta un sistema compartido.",
+        "prerequisites": "Error, versión y entrada reducida.",
+        "procedure": "Captura el comportamiento esperado y reduce el caso una variable a la vez. Registra la primera divergencia.",
+        "verification": "Repite el caso fallido y el control positivo con la misma versión.",
+        "limitations": "Una reproducción reducida puede omitir concurrencia o recursos."
+      }
+    },
+    {
+      "id": "api-openapi-contract",
+      "title": "Diseñar un contrato OpenAPI",
+      "description": "Hay que diseñar o cambiar una API HTTP. Describe entradas, salidas y errores por operación. Versiona cambios incompatibles y valida esquemas.",
+      "domain": "software-engineering",
+      "tags": [
+        "api",
+        "rest",
+        "backend",
+        "openapi",
+        "contract"
+      ],
+      "license": "MIT",
+      "author": "Rsec",
+      "version": "0.4.0-alpha.2",
+      "references": [
+        "https://spec.openapis.org/oas/latest.html"
+      ],
+      "consultation": true,
+      "rationale": "Guía original de consulta, con verificación y límites explícitos.",
+      "guide": {
+        "use_when": "Hay que diseñar o cambiar una API HTTP.",
+        "avoid_when": "El transporte principal no es HTTP.",
+        "prerequisites": "Consumidores y operaciones identificados.",
+        "procedure": "Describe entradas, salidas y errores por operación. Versiona cambios incompatibles y valida esquemas.",
+        "verification": "Comprueba un camino válido, uno inválido y un consumidor anterior.",
+        "limitations": "El esquema no prueba autorización ni compatibilidad semántica."
+      }
+    },
+    {
+      "id": "safe-refactoring",
+      "title": "Refactorizar una unidad existente",
+      "description": "Se necesita mejorar estructura con comportamiento estable. Haz un cambio pequeño por vez, preserva entradas y salidas y detecta duplicación por comportamiento.",
+      "domain": "software-engineering",
+      "tags": [
+        "refactor",
+        "maintainability",
+        "architecture",
+        "testing"
+      ],
+      "license": "MIT",
+      "author": "Rsec",
+      "version": "0.4.0-alpha.2",
+      "references": [
+        "https://docs.python.org/3/library/unittest.html"
+      ],
+      "consultation": true,
+      "rationale": "Guía original de consulta, con verificación y límites explícitos.",
+      "guide": {
+        "use_when": "Se necesita mejorar estructura con comportamiento estable.",
+        "avoid_when": "El contrato aún no tiene evidencia medible.",
+        "prerequisites": "Pruebas de caracterización y diff revisable.",
+        "procedure": "Haz un cambio pequeño por vez, preserva entradas y salidas y detecta duplicación por comportamiento.",
+        "verification": "Corre caracterización y casos límite antes y después.",
+        "limitations": "Los cambios de rendimiento requieren medir carga realista."
+      }
+    },
+    {
+      "id": "exception-boundaries",
+      "title": "Diseñar manejo de excepciones",
+      "description": "Un límite de módulo debe convertir fallos en resultados manejables. Captura tipos concretos cerca del límite, conserva causa y redáctala hacia afuera. Reintenta solo operaciones idempotentes.",
+      "domain": "software-engineering",
+      "tags": [
+        "exceptions",
+        "error",
+        "handling",
+        "backend"
+      ],
+      "license": "MIT",
+      "author": "Rsec",
+      "version": "0.4.0-alpha.2",
+      "references": [
+        "https://docs.python.org/3/tutorial/errors.html"
+      ],
+      "consultation": true,
+      "rationale": "Guía original de consulta, con verificación y límites explícitos.",
+      "guide": {
+        "use_when": "Un límite de módulo debe convertir fallos en resultados manejables.",
+        "avoid_when": "Un defecto desconocido se ocultaría reintentando.",
+        "prerequisites": "Mapa de errores esperados y mensaje al usuario.",
+        "procedure": "Captura tipos concretos cerca del límite, conserva causa y redáctala hacia afuera. Reintenta solo operaciones idempotentes.",
+        "verification": "Fuerza error de entrada, fallo transitorio e inesperado.",
+        "limitations": "La política de reintentos depende del proveedor."
+      }
+    },
+    {
+      "id": "postgres-migration",
+      "title": "Preparar una migración PostgreSQL",
+      "description": "Una migración cambia esquema o restricciones en producción. Separa el cambio de esquema de la actualización de datos. Prueba bloqueos, rollback y compatibilidad de despliegue.",
+      "domain": "software-engineering",
+      "tags": [
+        "postgresql",
+        "database",
+        "migration",
+        "transactions",
+        "sql"
+      ],
+      "license": "MIT",
+      "author": "Rsec",
+      "version": "0.4.0-alpha.2",
+      "references": [
+        "https://www.postgresql.org/docs/current/sql-altertable.html"
+      ],
+      "consultation": true,
+      "rationale": "Guía original de consulta, con verificación y límites explícitos.",
+      "guide": {
+        "use_when": "Una migración cambia esquema o restricciones en producción.",
+        "avoid_when": "No hay respaldo ni prueba de restauración.",
+        "prerequisites": "DDL, versión del servidor y volumen aproximado.",
+        "procedure": "Separa el cambio de esquema de la actualización de datos. Prueba bloqueos, rollback y compatibilidad de despliegue.",
+        "verification": "Mide tiempo de bloqueo en una muestra y comprueba invariantes de filas.",
+        "limitations": "Algunas operaciones requieren tratamiento fuera de transacciones largas."
+      }
+    },
+    {
+      "id": "react-state-design",
+      "title": "Diseñar estado de React",
+      "description": "La vista pierde sincronía entre valores derivados. Evita datos duplicados, deriva vistas desde el estado mínimo y eleva solo el estado compartido.",
+      "domain": "software-engineering",
+      "tags": [
+        "react",
+        "frontend",
+        "state",
+        "responsive"
+      ],
+      "license": "MIT",
+      "author": "Rsec",
+      "version": "0.4.0-alpha.2",
+      "references": [
+        "https://react.dev/learn/choosing-the-state-structure"
+      ],
+      "consultation": true,
+      "rationale": "Guía original de consulta, con verificación y límites explícitos.",
+      "guide": {
+        "use_when": "La vista pierde sincronía entre valores derivados.",
+        "avoid_when": "El estado pertenece al servidor y la caché ya es la fuente de verdad.",
+        "prerequisites": "Componentes, eventos y fuentes de datos.",
+        "procedure": "Evita datos duplicados, deriva vistas desde el estado mínimo y eleva solo el estado compartido.",
+        "verification": "Ejecuta cambios en orden inverso y comprueba que formulario y vista coinciden.",
+        "limitations": "Mide renderizado antes de optimizar."
+      }
+    },
+    {
+      "id": "web-accessible-forms",
+      "title": "Validar formularios accesibles",
+      "description": "El usuario introduce datos o recibe errores. Vincula etiquetas y errores, ordena el foco e implementa un mensaje claro con la siguiente acción.",
+      "domain": "software-engineering",
+      "tags": [
+        "accessibility",
+        "html",
+        "css",
+        "frontend",
+        "responsive"
+      ],
+      "license": "MIT",
+      "author": "Rsec",
+      "version": "0.4.0-alpha.2",
+      "references": [
+        "https://www.w3.org/WAI/tutorials/forms/"
+      ],
+      "consultation": true,
+      "rationale": "Guía original de consulta, con verificación y límites explícitos.",
+      "guide": {
+        "use_when": "El usuario introduce datos o recibe errores.",
+        "avoid_when": "No se ha definido qué información necesita el flujo.",
+        "prerequisites": "Campos, reglas y ruta de teclado.",
+        "procedure": "Vincula etiquetas y errores, ordena el foco e implementa un mensaje claro con la siguiente acción.",
+        "verification": "Prueba teclado, zoom y lectura de un error con tecnología de asistencia.",
+        "limitations": "Las comprobaciones automáticas cubren una parte de WCAG."
+      }
+    },
+    {
+      "id": "fastapi-validation",
+      "title": "Validar contratos con FastAPI",
+      "description": "Una API recibe JSON y necesita validar su forma. Declara modelos distintos si exposición e ingreso difieren. Valida tipos, errores y límites de tamaño.",
+      "domain": "software-engineering",
+      "tags": [
+        "fastapi",
+        "backend",
+        "python",
+        "api",
+        "validation"
+      ],
+      "license": "MIT",
+      "author": "Rsec",
+      "version": "0.4.0-alpha.2",
+      "references": [
+        "https://fastapi.tiangolo.com/tutorial/body/"
+      ],
+      "consultation": true,
+      "rationale": "Guía original de consulta, con verificación y límites explícitos.",
+      "guide": {
+        "use_when": "Una API recibe JSON y necesita validar su forma.",
+        "avoid_when": "Los datos sensibles aún están incluidos en mensajes de error.",
+        "prerequisites": "Modelos de entrada y salida y casos de borde.",
+        "procedure": "Declara modelos distintos si exposición e ingreso difieren. Valida tipos, errores y límites de tamaño.",
+        "verification": "Comprueba JSON íntegro, coerción indeseada y errores documentados.",
+        "limitations": "La validación estructural no reemplaza una decisión de acceso."
+      }
+    },
+    {
+      "id": "django-transaction",
+      "title": "Definir transacciones Django",
+      "description": "Una actualización abarca varias escrituras relacionadas. Agrupa operaciones que mantienen un invariante. Emite efectos externos después del commit, con seguimiento de errores.",
+      "domain": "software-engineering",
+      "tags": [
+        "django",
+        "backend",
+        "python",
+        "database",
+        "transaction"
+      ],
+      "license": "MIT",
+      "author": "Rsec",
+      "version": "0.4.0-alpha.2",
+      "references": [
+        "https://docs.djangoproject.com/en/stable/topics/db/transactions/"
+      ],
+      "consultation": true,
+      "rationale": "Guía original de consulta, con verificación y límites explícitos.",
+      "guide": {
+        "use_when": "Una actualización abarca varias escrituras relacionadas.",
+        "avoid_when": "Un efecto externo irreversible se ejecutaría dentro de la transacción.",
+        "prerequisites": "Invariantes y punto de reversión.",
+        "procedure": "Agrupa operaciones que mantienen un invariante. Emite efectos externos después del commit, con seguimiento de errores.",
+        "verification": "Induce una falla intermedia y verifica que no quedan escritores parciales.",
+        "limitations": "La atomicidad de base de datos no cubre otro servicio."
+      }
+    },
+    {
+      "id": "node-event-loop",
+      "title": "Medir bloqueo del event loop en Node.js",
+      "description": "Hay picos de latencia en un servicio Node.js. Encuentra trabajo síncrono o CPU prolongada con instrumentación. Prueba alternativas con la misma entrada.",
+      "domain": "software-engineering",
+      "tags": [
+        "node",
+        "javascript",
+        "backend",
+        "performance",
+        "profiling"
+      ],
+      "license": "MIT",
+      "author": "Rsec",
+      "version": "0.4.0-alpha.2",
+      "references": [
+        "https://nodejs.org/en/learn/asynchronous-work/dont-block-the-event-loop"
+      ],
+      "consultation": true,
+      "rationale": "Guía original de consulta, con verificación y límites explícitos.",
+      "guide": {
+        "use_when": "Hay picos de latencia en un servicio Node.js.",
+        "avoid_when": "La medida usaría datos confidenciales sin autorización.",
+        "prerequisites": "Caso repetible y medición de latencia.",
+        "procedure": "Encuentra trabajo síncrono o CPU prolongada con instrumentación. Prueba alternativas con la misma entrada.",
+        "verification": "Compara la latencia y el trabajo total de un perfil antes y después.",
+        "limitations": "Una optimización puede trasladar saturación a otro recurso."
+      }
+    },
+    {
+      "id": "aspnet-platform-errors",
+      "title": "Unificar errores en ASP.NET Core",
+      "description": "Clientes HTTP deben procesar errores de forma uniforme. Define Problem Details y usa un identificador de correlación. Mantén detalles privados en registros autorizados.",
+      "domain": "software-engineering",
+      "tags": [
+        "dotnet",
+        "csharp",
+        "aspnet",
+        "backend",
+        "api",
+        "problem",
+        "details"
+      ],
+      "license": "MIT",
+      "author": "Rsec",
+      "version": "0.4.0-alpha.2",
+      "references": [
+        "https://learn.microsoft.com/en-us/aspnet/core/fundamentals/error-handling"
+      ],
+      "consultation": true,
+      "rationale": "Guía original de consulta, con verificación y límites explícitos.",
+      "guide": {
+        "use_when": "Clientes HTTP deben procesar errores de forma uniforme.",
+        "avoid_when": "La respuesta revelaría trazas o datos internos.",
+        "prerequisites": "Código de estado y catálogo de errores.",
+        "procedure": "Define Problem Details y usa un identificador de correlación. Mantén detalles privados en registros autorizados.",
+        "verification": "Prueba errores 4xx, 5xx y que los detalles internos no aparecen.",
+        "limitations": "Los clientes todavía requieren su propia política de recuperación."
+      }
+    },
+    {
+      "id": "tauri-boundaries",
+      "title": "Revisar límites de una app Tauri",
+      "description": "La interfaz invoca una operación nativa empaquetada. Expón capacidades por ventana, valida cada entrada y confirma efectos que modifican datos.",
+      "domain": "software-engineering",
+      "tags": [
+        "tauri",
+        "desktop",
+        "architecture",
+        "permissions",
+        "ipc"
+      ],
+      "license": "MIT",
+      "author": "Rsec",
+      "version": "0.4.0-alpha.2",
+      "references": [
+        "https://v2.tauri.app/security/capabilities/"
+      ],
+      "consultation": true,
+      "rationale": "Guía original de consulta, con verificación y límites explícitos.",
+      "guide": {
+        "use_when": "La interfaz invoca una operación nativa empaquetada.",
+        "avoid_when": "No existe una lista de operaciones necesarias.",
+        "prerequisites": "Mapa de ventanas, comandos e interfaces.",
+        "procedure": "Expón capacidades por ventana, valida cada entrada y confirma efectos que modifican datos.",
+        "verification": "Prueba llamadas permitidas y denegadas desde una ventana de prueba.",
+        "limitations": "La firma de distribución y actualización requiere evaluación separada."
+      }
+    },
+    {
+      "id": "electron-process-boundaries",
+      "title": "Separar procesos en Electron",
+      "description": "Una app Electron comunica renderizador y parte nativa. Mantén una interfaz mínima por canal y valida mensajes y origen. Maneja errores en el proceso dueño de los recursos.",
+      "domain": "software-engineering",
+      "tags": [
+        "electron",
+        "desktop",
+        "architecture",
+        "javascript",
+        "preload",
+        "ipc"
+      ],
+      "license": "MIT",
+      "author": "Rsec",
+      "version": "0.4.0-alpha.2",
+      "references": [
+        "https://www.electronjs.org/docs/latest/tutorial/security"
+      ],
+      "consultation": true,
+      "rationale": "Guía original de consulta, con verificación y límites explícitos.",
+      "guide": {
+        "use_when": "Una app Electron comunica renderizador y parte nativa.",
+        "avoid_when": "La página remota requiere permisos nativos demasiado amplios.",
+        "prerequisites": "Listado de ventanas y canales IPC.",
+        "procedure": "Mantén una interfaz mínima por canal y valida mensajes y origen. Maneja errores en el proceso dueño de los recursos.",
+        "verification": "Prueba canales válidos e inválidos, navegación y un paquete limpio.",
+        "limitations": "Dependencias y configuración de distribución también influyen."
+      }
+    },
+    {
+      "id": "redis-cache-policy",
+      "title": "Diseñar una política de caché Redis",
+      "description": "Hay datos reutilizables con latencia o costo de consulta. Define qué invariante tolera datos antiguos, elige TTL y documenta invalidez y fallback.",
+      "domain": "software-engineering",
+      "tags": [
+        "redis",
+        "database",
+        "cache",
+        "invalidation",
+        "architecture"
+      ],
+      "license": "MIT",
+      "author": "Rsec",
+      "version": "0.4.0-alpha.2",
+      "references": [
+        "https://redis.io/docs/latest/develop/reference/eviction/"
+      ],
+      "consultation": true,
+      "rationale": "Guía original de consulta, con verificación y límites explícitos.",
+      "guide": {
+        "use_when": "Hay datos reutilizables con latencia o costo de consulta.",
+        "avoid_when": "El resultado cambiante exige una única lectura autoritativa.",
+        "prerequisites": "Claves, TTL y carga de referencia.",
+        "procedure": "Define qué invariante tolera datos antiguos, elige TTL y documenta invalidez y fallback.",
+        "verification": "Compara eventos de expiración y corrección con caché vacía o caída.",
+        "limitations": "La caché puede aumentar memoria y complejidad operativa."
+      }
+    },
+    {
+      "id": "dependency-lock-review",
+      "title": "Revisar un cambio de dependencias",
+      "description": "Un PR agrega o actualiza paquetes. Compara dependencias directas y transitivas, versiones resueltas y cambios de licencia. Instala en entorno limpio.",
+      "domain": "software-engineering",
+      "tags": [
+        "dependency",
+        "lock",
+        "dependency",
+        "ci",
+        "npm",
+        "reproducibility"
+      ],
+      "license": "MIT",
+      "author": "Rsec",
+      "version": "0.4.0-alpha.2",
+      "references": [
+        "https://docs.npmjs.com/cli/v11/commands/npm-ci"
+      ],
+      "consultation": true,
+      "rationale": "Guía original de consulta, con verificación y límites explícitos.",
+      "guide": {
+        "use_when": "Un PR agrega o actualiza paquetes.",
+        "avoid_when": "La identidad o procedencia del paquete está en duda.",
+        "prerequisites": "Manifest, lockfile y registro permitido.",
+        "procedure": "Compara dependencias directas y transitivas, versiones resueltas y cambios de licencia. Instala en entorno limpio.",
+        "verification": "Verifica reproducibilidad y pruebas de integración con lockfile congelado.",
+        "limitations": "La auditoría automatizada no cubre calidad ni mantenimiento."
+      }
+    },
+    {
+      "id": "go-table-tests",
+      "title": "Diseñar casos tabulares en Go",
+      "description": "Una función admite distintos bordes y errores. Define nombre, entrada y expectativa por caso. Usa un subtest para aislar fallas y controlar estado compartido.",
+      "domain": "software-engineering",
+      "tags": [
+        "go",
+        "golang",
+        "testing",
+        "unit",
+        "table"
+      ],
+      "license": "MIT",
+      "author": "Rsec",
+      "version": "0.4.0-alpha.2",
+      "references": [
+        "https://go.dev/blog/subtests"
+      ],
+      "consultation": true,
+      "rationale": "Guía original de consulta, con verificación y límites explícitos.",
+      "guide": {
+        "use_when": "Una función admite distintos bordes y errores.",
+        "avoid_when": "Los casos tienen preparación o efectos muy diferentes.",
+        "prerequisites": "Comportamiento esperado y datos de entrada pequeños.",
+        "procedure": "Define nombre, entrada y expectativa por caso. Usa un subtest para aislar fallas y controlar estado compartido.",
+        "verification": "Incluye borde vacío y error. Verifica que cada caso falla ante la regresión correspondiente.",
+        "limitations": "No reemplaza pruebas de carreras ni de integración."
+      }
+    },
+    {
+      "id": "rust-result-error",
+      "title": "Modelar errores recuperables en Rust",
+      "description": "Un error tiene respuesta controlable para el llamador. Distingue errores de dominio y transporte mediante Result. Conserva la causa y propaga hasta el nivel que puede decidir.",
+      "domain": "software-engineering",
+      "tags": [
+        "rust",
+        "result",
+        "error",
+        "architecture",
+        "diagnostics"
+      ],
+      "license": "MIT",
+      "author": "Rsec",
+      "version": "0.4.0-alpha.2",
+      "references": [
+        "https://doc.rust-lang.org/book/ch09-02-recoverable-errors-with-result.html"
+      ],
+      "consultation": true,
+      "rationale": "Guía original de consulta, con verificación y límites explícitos.",
+      "guide": {
+        "use_when": "Un error tiene respuesta controlable para el llamador.",
+        "avoid_when": "Los casos requieren cancelar por un invariante imposible de mantener.",
+        "prerequisites": "Fronteras de errores y ejemplos de fallas.",
+        "procedure": "Distingue errores de dominio y transporte mediante Result. Conserva la causa y propaga hasta el nivel que puede decidir.",
+        "verification": "Ejecuta ruta exitosa y errores convertidos. Comprueba que el llamador no pierde contexto.",
+        "limitations": "Los tipos no prueban que el manejo preserve transacciones."
+      }
+    },
+    {
+      "id": "ci-regression-gate",
+      "title": "Configurar una verificación reproducible en CI",
+      "description": "Se necesita comprobar el mismo contrato en cada PR. Separa lint, CPU, build y pasos de mayor costo. Guarda el diagnóstico relevante y delimita permisos.",
+      "domain": "software-engineering",
+      "tags": [
+        "github",
+        "actions",
+        "ci",
+        "tests",
+        "build",
+        "software"
+      ],
+      "license": "MIT",
+      "author": "Rsec",
+      "version": "0.4.0-alpha.2",
+      "references": [
+        "https://docs.github.com/en/actions/using-workflows/workflow-syntax-for-github-actions"
+      ],
+      "consultation": true,
+      "rationale": "Guía original de consulta, con verificación y límites explícitos.",
+      "guide": {
+        "use_when": "Se necesita comprobar el mismo contrato en cada PR.",
+        "avoid_when": "La prueba depende de credenciales no disponibles o sistemas compartidos.",
+        "prerequisites": "Versiones fijadas y prueba sin datos privados.",
+        "procedure": "Separa lint, CPU, build y pasos de mayor costo. Guarda el diagnóstico relevante y delimita permisos.",
+        "verification": "Corre con un PR de fixture que pase y otro que deba fallar.",
+        "limitations": "La matriz debe representar entornos reales, con costo acotado."
+      }
+    },
+    {
+      "id": "pytorch-reproducibility",
+      "title": "Preparar una evaluación reproducible en PyTorch",
+      "description": "Hay que comparar experimentos ligeros equivalentes. Registra semillas y la selección de operaciones deterministas en un fixture CPU. Mide variación de métricas con entradas fijas.",
+      "domain": "software-engineering",
+      "tags": [
+        "pytorch",
+        "machine",
+        "learning",
+        "seed",
+        "reproducibility",
+        "benchmark"
+      ],
+      "license": "MIT",
+      "author": "Rsec",
+      "version": "0.4.0-alpha.2",
+      "references": [
+        "https://docs.pytorch.org/docs/stable/notes/randomness.html"
+      ],
+      "consultation": true,
+      "rationale": "Guía original de consulta, con verificación y límites explícitos.",
+      "guide": {
+        "use_when": "Hay que comparar experimentos ligeros equivalentes.",
+        "avoid_when": "El host o la ejecución física no están autorizados.",
+        "prerequisites": "Fixture versionada, hardware y dependencias anotados.",
+        "procedure": "Registra semillas y la selección de operaciones deterministas en un fixture CPU. Mide variación de métricas con entradas fijas.",
+        "verification": "Repite corridas en el mismo entorno y deja constancia de diferencias.",
+        "limitations": "Cambios de versión, hardware o algoritmo pueden cambiar resultados."
+      }
+    },
+    {
+      "id": "building-incident-response-dashboard",
+      "title": "Panel de respuesta a incidentes",
+      "description": "Vincula cada indicador a un evento y definición temporal. Separa incidentes activos, medianas históricas y falta de datos. Comprueba recuentos en incidentes cerrados de fixture.",
+      "tags": [
+        "incidente",
+        "soc",
+        "incident",
+        "dashboard"
+      ],
+      "domain": "soc-operations",
+      "author": "mahipal",
+      "license": "MIT summary; Apache-2.0 upstream",
+      "version": "1.0",
+      "references": [
+        "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+      ],
+      "consultation": true,
+      "rationale": "Revisión limitada a orientación defensiva y verificación con evidencia. El procedimiento upstream y sus scripts quedan fuera.",
+      "git_blob_sha1": "bc50de02d99093da540d5b216efe38974adf9eea",
+      "blob_sha256": "0af0957e9bf6fc313fe475849bccab88ac1ddedae19cd9dc57aee0d1cda899b0"
+    },
+    {
+      "id": "building-incident-response-playbook",
+      "title": "Preparar un playbook de respuesta",
+      "description": "Relaciona cada decisión con responsables, evidencia exigida, vías de escalación y condiciones de recuperación. Revisa el playbook en un ejercicio de mesa con datos sintéticos.",
+      "tags": [
+        "incident",
+        "response",
+        "respuesta",
+        "escalación",
+        "playbook"
+      ],
+      "domain": "incident-response",
+      "author": "mahipal",
+      "license": "MIT summary; Apache-2.0 upstream",
+      "version": "1.0.0",
+      "references": [
+        "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+      ],
+      "consultation": true,
+      "rationale": "Revisión limitada a orientación defensiva y verificación con evidencia. El procedimiento upstream y sus scripts quedan fuera.",
+      "git_blob_sha1": "8cdb1fcbf5d8bd95cf6cd48aceb2ca39c6e43d66",
+      "blob_sha256": "cf95102d6b57ba6d4ec781ffa350d4861a500f38c86828f678d6cac4a5e38af9"
+    },
+    {
+      "id": "implementing-ot-incident-response-playbook",
+      "title": "Playbook OT para revisión especializada",
+      "description": "Evalúa responsabilidades de seguridad física, operación y recuperación con el personal autorizado. Mantén los procedimientos de control sujetos al operador del sitio.",
+      "tags": [
+        "ot",
+        "industrial",
+        "safety",
+        "incident"
+      ],
+      "domain": "ot-ics-security",
+      "author": "mahipal",
+      "license": "MIT summary; Apache-2.0 upstream",
+      "version": "1.0",
+      "references": [
+        "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+      ],
+      "consultation": false,
+      "rationale": "Retenido por requerimientos de privilegio, privacidad, ámbito OT o interpretación regulatoria.",
+      "git_blob_sha1": "ebc90b04f7614245e6c44db42439da36a19f4bf3",
+      "blob_sha256": "78122aa5fdc5dc0096840f8b83299dd955da18afc077c4386077e20ccc70f3e9"
+    },
+    {
+      "id": "analyzing-kubernetes-audit-logs",
+      "title": "Revisar auditoría de Kubernetes",
+      "description": "Distingue eventos de lectura y de modificación, actor y recurso. Verifica que la política de auditoría capture un caso permitido y otro denegado de fixture, con redacción de campos sensibles.",
+      "tags": [
+        "kubernetes",
+        "audit",
+        "logs",
+        "detection",
+        "auditoría",
+        "cloud"
+      ],
+      "domain": "container-security",
+      "author": "mahipal",
+      "license": "MIT summary; Apache-2.0 upstream",
+      "version": "1.0",
+      "references": [
+        "https://kubernetes.io/docs/tasks/debug/debug-cluster/audit/"
+      ],
+      "consultation": true,
+      "rationale": "Revisión limitada a orientación defensiva y verificación con evidencia. El procedimiento upstream y sus scripts quedan fuera.",
+      "git_blob_sha1": "c585d0dc944938f29e8b2a09a218aaf09618f01d",
+      "blob_sha256": "1c6cd19dd595fdbd3025c798ffdf5b5d4771598de86d69dfbb6691ae909a93a5"
+    },
+    {
+      "id": "auditing-kubernetes-cluster-rbac",
+      "title": "Revisar permisos Kubernetes RBAC",
+      "description": "Relaciona roles, sujetos y bindings. Marca comodines y acceso que exceda las funciones esperadas. Comprueba el resultado contra un inventario autorizado y un caso negativo de permisos.",
+      "tags": [
+        "kubernetes",
+        "rbac",
+        "cloud",
+        "iam",
+        "permisos",
+        "privilegios"
+      ],
+      "domain": "cloud-security",
+      "author": "mahipal",
+      "license": "MIT summary; Apache-2.0 upstream",
+      "version": "1.0",
+      "references": [
+        "https://kubernetes.io/docs/reference/access-authn-authz/rbac/"
+      ],
+      "consultation": true,
+      "rationale": "Revisión limitada a orientación defensiva y verificación con evidencia. El procedimiento upstream y sus scripts quedan fuera.",
+      "git_blob_sha1": "6f58370be20f5964fc1cc1e5bf9ec65e1f5df6c4",
+      "blob_sha256": "d2d4c917cfb94732c14ca4b648ce23889d735c2ae087c81bc243f37210bc95de"
+    },
+    {
+      "id": "implementing-rbac-hardening-for-kubernetes",
+      "title": "Validar mínimo privilegio en RBAC",
+      "description": "Reduce verbos y recursos a la necesidad operativa del servicio. Prueba acciones esperadas y denegadas con fixtures antes de proponer cambios de permisos.",
+      "tags": [
+        "rbac",
+        "kubernetes",
+        "hardening",
+        "least",
+        "privilege",
+        "iam"
+      ],
+      "domain": "container-security",
+      "author": "mahipal",
+      "license": "MIT summary; Apache-2.0 upstream",
+      "version": "1.0",
+      "references": [
+        "https://kubernetes.io/docs/reference/access-authn-authz/rbac/"
+      ],
+      "consultation": true,
+      "rationale": "Revisión limitada a orientación defensiva y verificación con evidencia. El procedimiento upstream y sus scripts quedan fuera.",
+      "git_blob_sha1": "841162327616120794dd5631d125a79757e777d3",
+      "blob_sha256": "8da4e2b2c6e235a652e821fb69852355dc58547d4f29f0543493a3cf5a7ef103"
+    },
+    {
+      "id": "performing-access-review-and-certification",
+      "title": "Planear certificación de accesos",
+      "description": "Cruza propietarios, funciones y accesos vigentes. Solicita atestación de necesidad y registra excepciones con vencimiento. Verifica cierre, propietario y evidencia por permiso revisado.",
+      "tags": [
+        "iam",
+        "access",
+        "review",
+        "identity",
+        "certificación",
+        "accesos"
+      ],
+      "domain": "identity-access-management",
+      "author": "mahipal",
+      "license": "MIT summary; Apache-2.0 upstream",
+      "version": "1.0",
+      "references": [
+        "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html"
+      ],
+      "consultation": true,
+      "rationale": "Revisión limitada a orientación defensiva y verificación con evidencia. El procedimiento upstream y sus scripts quedan fuera.",
+      "git_blob_sha1": "5f59e1115e6b15644842a08181fc2832ca53b029",
+      "blob_sha256": "a91adc55d84d7c1779465a9f09ab06ea47ac37a2314def2e944c374592ba07a9"
+    },
+    {
+      "id": "performing-privileged-account-access-review",
+      "title": "Revisar cuentas con privilegios",
+      "description": "Distingue cuentas humanas, de servicio y de emergencia. Contrasta propósito, autenticación y controles compensatorios. Verifica propietario y fecha de revisión sin recolectar credenciales.",
+      "tags": [
+        "iam",
+        "privileged",
+        "access",
+        "review",
+        "account"
+      ],
+      "domain": "identity-access-management",
+      "author": "mahipal",
+      "license": "MIT summary; Apache-2.0 upstream",
+      "version": "1.0",
+      "references": [
+        "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html"
+      ],
+      "consultation": true,
+      "rationale": "Revisión limitada a orientación defensiva y verificación con evidencia. El procedimiento upstream y sus scripts quedan fuera.",
+      "git_blob_sha1": "7f6bdb4aa17635ed664c832f055bcf85d9bdcaa6",
+      "blob_sha256": "154ef9f263c079634776bb1bf5f8f8bfc19ef0baeb569345ec962b9f488f0c58"
+    },
+    {
+      "id": "building-role-mining-for-rbac-optimization",
+      "title": "Analizar perfiles para diseño de roles",
+      "description": "Agrupa permisos por función y valida cada agrupación con sus propietarios. Conserva excepciones justificadas y evalúa falsos agrupamientos antes de un cambio.",
+      "tags": [
+        "iam",
+        "roles",
+        "role",
+        "mining",
+        "rbac"
+      ],
+      "domain": "identity-access-management",
+      "author": "mahipal",
+      "license": "MIT summary; Apache-2.0 upstream",
+      "version": "1.0",
+      "references": [
+        "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html"
+      ],
+      "consultation": true,
+      "rationale": "Revisión limitada a orientación defensiva y verificación con evidencia. El procedimiento upstream y sus scripts quedan fuera.",
+      "git_blob_sha1": "0864a33e29932be1bcd682ec8455aa399602f24d",
+      "blob_sha256": "05dcf7eb827d0536a449e31802bc81c5a02cd079bba2e4489e49b76fb0a1199f"
+    },
+    {
+      "id": "implementing-cloud-trail-log-analysis",
+      "title": "Analizar registros CloudTrail",
+      "description": "Identifica tipo de evento, identidad, fecha, región y resultado. Correlaciona eventos mediante un identificador conocido y valida la cobertura con ejemplos existentes ya autorizados.",
+      "tags": [
+        "cloudtrail",
+        "aws",
+        "cloud",
+        "log",
+        "analysis",
+        "registros"
+      ],
+      "domain": "cloud-security",
+      "author": "mahipal",
+      "license": "MIT summary; Apache-2.0 upstream",
+      "version": "1.0",
+      "references": [
+        "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-user-guide.html"
+      ],
+      "consultation": true,
+      "rationale": "Revisión limitada a orientación defensiva y verificación con evidencia. El procedimiento upstream y sus scripts quedan fuera.",
+      "git_blob_sha1": "834b2d74b10c6a2c9c1ef9e29a69f21e512aa4ac",
+      "blob_sha256": "43543d05b74ee1ff17a540da09067209716c3579c65cbc2fbdf993b73f6e1609"
+    },
+    {
+      "id": "detecting-aws-cloudtrail-anomalies",
+      "title": "Diseñar detecciones de anomalías CloudTrail",
+      "description": "Define comportamiento esperado por principal y entorno. Distingue señal y contexto de cambio legítimo. Evalúa falsos positivos con eventos benignos y fixtures.",
+      "tags": [
+        "aws",
+        "cloudtrail",
+        "anomaly",
+        "detection",
+        "detección"
+      ],
+      "domain": "cloud-security",
+      "author": "mahipal",
+      "license": "MIT summary; Apache-2.0 upstream",
+      "version": "1.0",
+      "references": [
+        "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-user-guide.html"
+      ],
+      "consultation": true,
+      "rationale": "Revisión limitada a orientación defensiva y verificación con evidencia. El procedimiento upstream y sus scripts quedan fuera.",
+      "git_blob_sha1": "e29b2e2626f67dc5f257b343c2773f897480bef7",
+      "blob_sha256": "363865b0494e93aa43154a1d613f1a8311df283207c19a901631a410e47b47f2"
+    },
+    {
+      "id": "performing-cloud-forensics-with-aws-cloudtrail",
+      "title": "Preparar una cronología forense AWS",
+      "description": "Organiza eventos autorizados por tiempo y origen. Conserva hashes de exportaciones y separa un hecho observado de su interpretación. Valida desfases de tiempo y faltantes.",
+      "tags": [
+        "aws",
+        "cloudtrail",
+        "dfir",
+        "forensic",
+        "evidence",
+        "cronología"
+      ],
+      "domain": "cloud-security",
+      "author": "mahipal",
+      "license": "MIT summary; Apache-2.0 upstream",
+      "version": "1.0",
+      "references": [
+        "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-user-guide.html"
+      ],
+      "consultation": true,
+      "rationale": "Revisión limitada a orientación defensiva y verificación con evidencia. El procedimiento upstream y sus scripts quedan fuera.",
+      "git_blob_sha1": "0e656eff377c877456341a8adeaacad7a9816e96",
+      "blob_sha256": "032fa76a4eaf214e62e216fce552d28c93f34f14d054c5a61d3187dde7255ea2"
+    },
+    {
+      "id": "implementing-aws-config-rules-for-compliance",
+      "title": "Revisar reglas de AWS Config",
+      "description": "Mapea reglas a controles declarados e identifica recursos excluidos. Valida en ejemplos de cumplimiento y desviación antes de asociar automatización de remediación.",
+      "tags": [
+        "aws",
+        "config",
+        "compliance",
+        "cloud",
+        "drift"
+      ],
+      "domain": "cloud-security",
+      "author": "mahipal",
+      "license": "MIT summary; Apache-2.0 upstream",
+      "version": "1.0",
+      "references": [
+        "https://docs.aws.amazon.com/config/latest/developerguide/WhatIsConfig.html"
+      ],
+      "consultation": true,
+      "rationale": "Revisión limitada a orientación defensiva y verificación con evidencia. El procedimiento upstream y sus scripts quedan fuera.",
+      "git_blob_sha1": "5f88f4c85efeb76556502ae8dd4480eb4b3513e2",
+      "blob_sha256": "91708c90f8e21b3e3eb2e107ec119a8821c28b22d14d28adb41a558a8c27d916"
+    },
+    {
+      "id": "implementing-aws-security-hub-compliance",
+      "title": "Revisión de cobertura Security Hub",
+      "description": "Identifica la cobertura de cuentas y controles con autorización local. Verifica el alcance de configuración de la organización antes de proponer automatización.",
+      "tags": [
+        "aws",
+        "security",
+        "hub",
+        "compliance",
+        "coverage"
+      ],
+      "domain": "cloud-security",
+      "author": "mahipal",
+      "license": "MIT summary; Apache-2.0 upstream",
+      "version": "1.0",
+      "references": [
+        "https://docs.aws.amazon.com/securityhub/latest/userguide/what-is-securityhub.html"
+      ],
+      "consultation": false,
+      "rationale": "Retenido por requerimientos de privilegio, privacidad, ámbito OT o interpretación regulatoria.",
+      "git_blob_sha1": "dbff57ca8e0695392fc59bbe763fd3b2badc19d3",
+      "blob_sha256": "8f015dac361e6dc2c5bbe5b056e487949344f2937f047c2053c8aa0141df481a"
+    },
+    {
+      "id": "analyzing-sbom-for-supply-chain-vulnerabilities",
+      "title": "Analizar riesgos de componentes SBOM",
+      "description": "Cruza componentes versionados con avisos verificados y alcance real de uso. Prioriza por exposición y registra discrepancias de versión sin asumir explotabilidad.",
+      "tags": [
+        "sbom",
+        "supply",
+        "chain",
+        "vulnerability",
+        "dependency",
+        "componentes"
+      ],
+      "domain": "supply-chain-security",
+      "author": "mukul975",
+      "license": "MIT summary; Apache-2.0 upstream",
+      "version": "1.0.0",
+      "references": [
+        "https://www.cisa.gov/sbom"
+      ],
+      "consultation": true,
+      "rationale": "Revisión limitada a orientación defensiva y verificación con evidencia. El procedimiento upstream y sus scripts quedan fuera.",
+      "git_blob_sha1": "86cd3a56f2219d10dce42b6a19fec9250675fdc7",
+      "blob_sha256": "678b62009723856d3371e714d140c8a1720c85d08c91c43792d3565236da0873"
+    },
+    {
+      "id": "generating-and-analyzing-sboms",
+      "title": "Revisar integridad de un inventario SBOM",
+      "description": "Vincula el inventario con el artefacto, identifica dependencias directas y transitivas y comprueba identificadores en una muestra. Registra el alcance y elementos que la herramienta omite.",
+      "tags": [
+        "sbom",
+        "inventory",
+        "software",
+        "supply",
+        "chain",
+        "provenance"
+      ],
+      "domain": "supply-chain-security",
+      "author": "mahipal",
+      "license": "MIT summary; Apache-2.0 upstream",
+      "version": "1.0",
+      "references": [
+        "https://www.cisa.gov/sbom"
+      ],
+      "consultation": true,
+      "rationale": "Revisión limitada a orientación defensiva y verificación con evidencia. El procedimiento upstream y sus scripts quedan fuera.",
+      "git_blob_sha1": "15b4d87cc44a9582b7daeb47242ea929b463a69c",
+      "blob_sha256": "de6a43482cb67c970a2096b393b5cf0541b5104cd2bbece2ff51b5a4ea13572d"
+    },
+    {
+      "id": "performing-privacy-impact-assessment",
+      "title": "Evaluar impacto de privacidad",
+      "description": "Delimita datos, propósito, retención y transferencias. Identifica quién puede reducir exposición y documenta evidencia de los controles. Valida el flujo con un caso representativo.",
+      "tags": [
+        "privacy",
+        "data",
+        "impact",
+        "minimización",
+        "privacidad"
+      ],
+      "domain": "privacy-compliance",
+      "author": "mukul975",
+      "license": "MIT summary; Apache-2.0 upstream",
+      "version": "1.0",
+      "references": [
+        "https://www.nist.gov/privacy-framework"
+      ],
+      "consultation": true,
+      "rationale": "Revisión limitada a orientación defensiva y verificación con evidencia. El procedimiento upstream y sus scripts quedan fuera.",
+      "git_blob_sha1": "79d141b448c7d182cd863c177d3d56bd3bf255c6",
+      "blob_sha256": "b906c778bad53bc8ca265385e195018c25686371b12f7c1d3a02aa5b0421befa"
+    },
+    {
+      "id": "conducting-gdpr-compliance-assessment",
+      "title": "Revisar alcance de evaluación GDPR",
+      "description": "Delimita procesos y evita interpretar obligaciones legales sin revisión competente. Se conserva la referencia y el alcance para una futura auditoría local.",
+      "tags": [
+        "gdpr",
+        "data",
+        "compliance",
+        "privacidad"
+      ],
+      "domain": "compliance-governance",
+      "author": "dakshverma23",
+      "license": "MIT summary; Apache-2.0 upstream",
+      "version": "1.0",
+      "references": [
+        "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
+      ],
+      "consultation": false,
+      "rationale": "Retenido por requerimientos de privilegio, privacidad, ámbito OT o interpretación regulatoria.",
+      "git_blob_sha1": "ea7b6dc69832df68a2eeec82e670cd97d3993256",
+      "blob_sha256": "7fe5870aad9fc430336dd33cb0b2b4200eeda217d8bc04aef296324d13e3b6a5"
+    },
+    {
+      "id": "implementing-data-loss-prevention-with-microsoft-purview",
+      "title": "Planear validación DLP en Microsoft Purview",
+      "description": "Separa reglas, efecto operativo y datos de prueba. Las integraciones privilegiadas y la política organizacional requieren revisión específica antes de habilitar contenido.",
+      "tags": [
+        "purview",
+        "dlp",
+        "microsoft",
+        "data",
+        "protection"
+      ],
+      "domain": "data-protection",
+      "author": "mukul975",
+      "license": "MIT summary; Apache-2.0 upstream",
+      "version": "1.0.0",
+      "references": [
+        "https://learn.microsoft.com/en-us/purview/dlp-learn-about-dlp"
+      ],
+      "consultation": false,
+      "rationale": "Retenido por requerimientos de privilegio, privacidad, ámbito OT o interpretación regulatoria.",
+      "git_blob_sha1": "015a1d637e2504aaf921ced18080a56f11704056",
+      "blob_sha256": "015f72413a5978954978e8eb1d8a12fbc89a8736aecc1a7c04a10fa650f44e41"
+    },
+    {
+      "id": "validating-backup-integrity-for-recovery",
+      "title": "Verificar recuperabilidad de copias",
+      "description": "Usa un entorno aislado y muestras verificadas para reconstruir archivos y estados esperados. Contrasta la integridad, la restauración exitosa y el tiempo observado.",
+      "tags": [
+        "backup",
+        "restore",
+        "integrity",
+        "recuperación",
+        "copia"
+      ],
+      "domain": "incident-response",
+      "author": "mahipal",
+      "license": "MIT summary; Apache-2.0 upstream",
+      "version": "1.0",
+      "references": [
+        "https://www.cisa.gov/stopransomware/ransomware-guide"
+      ],
+      "consultation": true,
+      "rationale": "Revisión limitada a orientación defensiva y verificación con evidencia. El procedimiento upstream y sus scripts quedan fuera.",
+      "git_blob_sha1": "3de7c5df0dd1c6b2f0410bfbe62b9a192618b906",
+      "blob_sha256": "81bba3e34a6c091117440392ca3bca25d8c22abafdaa22e59ea71dd021c9b41b"
+    },
+    {
+      "id": "implementing-ransomware-backup-strategy",
+      "title": "Diseñar recuperación de ransomware",
+      "description": "Define alcance de respaldo y restauración, responsabilidades y tolerancias de pérdida. Evalúa copias separadas y prueba restauración aislada sin tocar producción.",
+      "tags": [
+        "ransomware",
+        "backup",
+        "recovery",
+        "continuidad"
+      ],
+      "domain": "ransomware-defense",
+      "author": "mahipal",
+      "license": "MIT summary; Apache-2.0 upstream",
+      "version": "1.0.0",
+      "references": [
+        "https://www.cisa.gov/stopransomware/ransomware-guide"
+      ],
+      "consultation": true,
+      "rationale": "Revisión limitada a orientación defensiva y verificación con evidencia. El procedimiento upstream y sus scripts quedan fuera.",
+      "git_blob_sha1": "525199dcfe4779903d10b813677c5a2e57e59135",
+      "blob_sha256": "0c919b867928e09ad1c49febcbcc9dbfdaabd4b83d2f5ef7b29ef68cffd99cb9"
+    },
+    {
+      "id": "implementing-patch-management-workflow",
+      "title": "Priorizar un flujo de parches",
+      "description": "Inventaría versiones y vincula avisos oficiales. Planifica validación y reversión para las ventanas aprobadas. Registra verificación de versión y servicios después del cambio.",
+      "tags": [
+        "vulnerability",
+        "patch",
+        "management",
+        "parches"
+      ],
+      "domain": "vulnerability-management",
+      "author": "mahipal",
+      "license": "MIT summary; Apache-2.0 upstream",
+      "version": "1.0",
+      "references": [
+        "https://csrc.nist.gov/pubs/sp/800/40/r4/final"
+      ],
+      "consultation": true,
+      "rationale": "Revisión limitada a orientación defensiva y verificación con evidencia. El procedimiento upstream y sus scripts quedan fuera.",
+      "git_blob_sha1": "bc021b0411bb72d6d186dffe5f7db4c40107d13c",
+      "blob_sha256": "6929ede1a11539ddf7f305938184e33fe0501b31f916cd34a6c2f280d3957fdf"
+    },
+    {
+      "id": "performing-log-analysis-for-forensic-investigation",
+      "title": "Preparar análisis forense de registros",
+      "description": "Conserva evidencia, procedencia y cortes temporales. Correlaciona eventos con un hecho de referencia y documenta huecos, sesgos y explicaciones alternativas.",
+      "tags": [
+        "dfir",
+        "forensic",
+        "log",
+        "analysis",
+        "evidencia",
+        "timeline"
+      ],
+      "domain": "digital-forensics",
+      "author": "mahipal",
+      "license": "MIT summary; Apache-2.0 upstream",
+      "version": "1.0",
+      "references": [
+        "https://csrc.nist.gov/pubs/sp/800/86/final"
+      ],
+      "consultation": true,
+      "rationale": "Revisión limitada a orientación defensiva y verificación con evidencia. El procedimiento upstream y sus scripts quedan fuera.",
+      "git_blob_sha1": "0387de78f3a7e76988d28b21999413481a3e3351",
+      "blob_sha256": "c1fb803d59459420b88eafa3e4231567608092084f732e280613e3fc9b61aa5e"
+    },
+    {
+      "id": "performing-linux-log-forensics-investigation",
+      "title": "Forensia Linux de archivos de registro",
+      "description": "La adquisición de registros sensibles exige permisos, custodia y aislamiento verificados. Se conserva sólo la referencia para completar la revisión.",
+      "tags": [
+        "linux",
+        "forensic",
+        "log",
+        "analysis",
+        "root"
+      ],
+      "domain": "digital-forensics",
+      "author": "mahipal",
+      "license": "MIT summary; Apache-2.0 upstream",
+      "version": "1.0",
+      "references": [
+        "https://csrc.nist.gov/pubs/sp/800/86/final"
+      ],
+      "consultation": false,
+      "rationale": "Retenido por requerimientos de privilegio, privacidad, ámbito OT o interpretación regulatoria.",
+      "git_blob_sha1": "a4925c834156dd67c0686dd23260e0fb35dcbdde",
+      "blob_sha256": "e1bd99f89617724fc3d780409886815f31511572fe7555e9cf633da81cf436d7"
+    },
+    {
+      "id": "performing-threat-modeling-with-owasp-threat-dragon",
+      "title": "Revisar un modelo de amenazas con OWASP",
+      "description": "Dibuja los flujos y límites de confianza. Relaciona cada riesgo con un requisito verificable y responsables. Repite con un flujo alterno y registra supuestos ignorados.",
+      "tags": [
+        "owasp",
+        "threat",
+        "modeling",
+        "design",
+        "arquitectura",
+        "appsec"
+      ],
+      "domain": "devsecops",
+      "author": "mahipal",
+      "license": "MIT summary; Apache-2.0 upstream",
+      "version": "1.0",
+      "references": [
+        "https://owasp.org/www-community/Threat_Modeling"
+      ],
+      "consultation": true,
+      "rationale": "Revisión limitada a orientación defensiva y verificación con evidencia. El procedimiento upstream y sus scripts quedan fuera.",
+      "git_blob_sha1": "dea407971adcb58d653797f512276d7bff06b61f",
+      "blob_sha256": "084a556dbf01492b066afba1f62aa884db1412ad9ba833b262288491c5ca0cf7"
+    }
+  ]
+}

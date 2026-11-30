@@ -1,3 +1,36 @@
+# Fase 04-C · revisión operativa y contadores
+
+| Unidad | Resultado comprobado |
+|---|---:|
+| Markdown detectados / en cola | 292 / 290 |
+| Pendientes / cuarentena / excluidos | 218 / 72 / 2 |
+| Notas autorizadas / recuperables / cuarentenas resueltas | 0 / 0 / 0 |
+| Vínculos resueltos / no resueltos | 983 / 483 |
+| Mapas MOC / notas admitidas sin vínculos | 18 / 16 |
+| Duplicados exactos Markdown / Python / cruce de extensiones | 0 / 14 / 1 |
+| Skills comunitarias inventariadas / revisadas en alcance / consultables | 818 / 44 / 34 |
+| Skills comunitarias bloqueadas / pendientes | 114 / 670 |
+| Guías originales de software consultables | 47 |
+| Python inventariado / candidato / prioritario | 196 / 137 / 13 |
+
+Los 15 duplicados anteriores eran 15 entradas adicionales en una sola familia de 16 archivos vacíos, con un cruce de extensiones. Se conservaron los originales. El contador de 206 agregaba 110 skills bloqueadas, 72 Markdown en cuarentena y 24 Python con cuarentena previa. Los dos contadores antiguos de 51 y 45 agregaban 28 revisiones de alcance más 23 guías y 22 resúmenes defensivos más 23 guías respectivamente. El panel muestra las unidades separadas. El índice sigue deduplicando fragmentos recuperados.
+
+Las siete prioritarias se marcaron, en orden, con dos temas de evidencia digital, uno de ingeniería de datos, uno de DFIR, uno de ingeniería de detecciones, uno de ingeniería de software y otro de DFIR. El alcance para firmar se muestra aparte. Las correcciones manuales quedan vinculadas al hash y no amplían competencias. En cuarentena se observaron 46 notas con literales de dirección, incluidas 5 con rangos de documentación, 16 con rangos privados sin contexto confirmado, 10 con direcciones globales sin contexto confirmado, 24 de uso especial y 3 con sintaxis IPv4 inválida. Los recuentos se superponen. Cuatro notas conservan coincidencias sintácticas de credenciales. El cribado encontró un candidato para una vista derivada con direcciones de documentación reemplazadas. Las 72 notas originales conservan su estado.
+
+La preparación determinista de las siete revisiones inspeccionó el contenido local sin exportarlo. Entre los puntos a revisar manualmente se marcaron modificación de archivo, autenticación de manifiesto, validación de esquema, deriva y precisión temporal, reproducibilidad y errores parciales. Una señal textual no acredita exactitud. Los informes por SHA-256 están en el almacenamiento privado; las lecturas de preparación llegaron a 39 MiB residentes.
+
+### Fuentes para contrastar las revisiones
+
+- Distingue observación, hipótesis y conclusión. Una fecha de modificación de Shimcache debe interpretarse según Windows, artefacto y parser. La ejecución requiere corroboración independiente. [Guía de respuesta de Microsoft](https://cdn-dynmedia-1.microsoft.com/is/content/microsoftcorp/microsoft/final/en-us/microsoft-brand/documents/IR-Guidebook-Final.pdf#page=8) · [File Times](https://learn.microsoft.com/en-us/windows/win32/sysinfo/file-times)
+- SHA-256 verifica contenido respecto de un digest de referencia. Documenta custodia, autenticidad y protección del anclaje por separado. [FIPS 180-4](https://csrc.nist.gov/pubs/fips/180-4/upd1/final) · [NIST SP 800-86](https://csrc.nist.gov/pubs/sp/800/86/final)
+- Conserva evento original, identidad, procedencia y versión al mapear un esquema. Contrasta campos con OCSF o ECS antes de declarar interoperabilidad. Para detecciones conserva fixtures positivos y negativos y separa sintaxis de eficacia. [OCSF](https://schema.ocsf.io/) · [ECS](https://www.elastic.co/guide/en/ecs/current/ecs-reference.html) · [Sigma](https://sigmahq.io/sigma-specification/specification/sigma-rules-specification.html)
+- Las versiones de referencia son OWASP Top 10 2025 y API Security Top 10 2023. Las listas orientan el riesgo. En material derivado comprueba la licencia CC BY-SA aplicable y su atribución. Verifica condiciones específicas para Cheat Sheets y documentación AWS. Para ATT&CK aplica el aviso y licencia de MITRE. Trata las afirmaciones sobre GTG-1002 como análisis atribuido al proveedor informante y conserva incertidumbre. [OWASP](https://owasp.org/projects/top-ten/) · [OWASP API](https://api-security.owasp.org/) · [Cheat Sheets](https://github.com/OWASP/CheatSheetSeries) · [MITRE](https://attack.mitre.org/resources/terms-of-use/) · [AWS](https://aws.amazon.com/compliance/shared-responsibility-model/) · [Anthropic](https://www.anthropic.com/news/disrupting-AI-espionage)
+
+La autorización de las notas requiere el registro del propietario. [Guía gráfica](KNOWLEDGE_REVIEW_GUIDE.md)
+
+---
+
+
 # Activación de conocimiento privado · Fase 04-B
 
 | Estado | Resultado |

@@ -1,3 +1,10 @@
+# Fase 04-C · 47 guías de software
+
+Hay 24 guías nuevas con una referencia primaria por tarjeta, uso, procedimiento, validación y límites. La expansión cubre Vue, Angular, Qt, C/C++, Java, PHP, PowerShell, Bash, HTML/CSS, Docker/Kubernetes, Git, bases de datos, uso de memoria y evaluación RAG. Las guías siguen disponibles en el carril de programación separado de las skills defensivas. Se producen como recursos de consulta y mantienen los derechos de sus fuentes y el bloqueo de SFT. [Registro](configs/knowledge_skills.json) · [Vue](https://vuejs.org/guide/essentials/computed.html) · [Qt](https://doc.qt.io/qt-6/threads-qobject.html) · [Kubernetes](https://kubernetes.io/docs/concepts/configuration/liveness-readiness-startup-probes/)
+
+---
+
+
 # Fase 04-B · primera liberación de ingeniería
 
 El catálogo de ingeniería tiene 23 guías de consulta, 20 añadidas en esta fase. Cada guía describe condiciones de uso, prerrequisitos, procedimiento, verificación, límites, versión, licencia y referencia primaria. Los carriles cubren lectura de repositorios, diagnóstico, APIs, refactorización, pruebas, excepciones, SQL, frontend, backend, escritorio, dependencias, recursos, arquitectura y PyTorch. La navegación de Software Skills mantiene este carril independiente. La publicación evita extraer manuales completos y las guías permanecen fuera de SFT.

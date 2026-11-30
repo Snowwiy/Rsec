@@ -59,7 +59,7 @@ class AuditedSkill(Strict):
 
 def reviewed_catalog(path=CATALOG):
     try:
-        raw = json.loads(bounded_read(path, 64 * 1024))
+        raw = json.loads(bounded_read(path, 128 * 1024))
         if (
             set(raw) != {"version", "skills"}
             or raw["version"] != 1
@@ -220,19 +220,43 @@ def inventory(conn):
     ) | {"execution": 0}
 
 
-def route(conn, query, *, domain="", source="", limit=5, budget=3600):
+def library_counts(conn):
+    if not conn.execute("SELECT 1 FROM sqlite_master WHERE name='skills'").fetchone():
+        return {}
+    result = {}
+    for source, total, checked, consult, blocked in conn.execute(
+        """SELECT json_extract(metadata,'$.source'),count(*),
+           sum(json_type(metadata,'$.rationale') IS NOT NULL),
+           sum(status='CONSULTATION'),sum(status='BLOCKED')
+           FROM skills GROUP BY 1"""
+    ):
+        result[source] = {
+            "inventory": total,
+            "scope_reviewed": checked,
+            "consultation": consult,
+            "blocked": blocked,
+        }
+    return result
+
+
+def route(conn, query, *, domain="", source="", limit=5, budget=3600, relative_floor=0.0):
     expression = match_text(query)
     if not expression or not 1 <= limit <= 5 or inventory(conn)["consultation"] == 0:
         return []
     items = conn.execute(
-        """SELECT s.metadata FROM skill_fts f JOIN skills s ON f.id=s.id
+        """SELECT s.metadata,-bm25(skill_fts,0,2,1,2,1.5) AS relevance FROM skill_fts f JOIN skills s ON f.id=s.id
         WHERE skill_fts MATCH ? AND s.status='CONSULTATION' AND (?='' OR f.domain=?)
           AND (?='' OR json_extract(s.metadata,'$.source')=?)
-        ORDER BY bm25(skill_fts,0,2,1,2,1.5),s.id LIMIT ?""",
+        ORDER BY relevance DESC,s.id LIMIT ?""",
         (expression, domain, domain, source, source, limit),
     )
     result = []
-    for (raw,) in items:
+    best = None
+    for raw, relevance in items:
+        if best is None:
+            best = relevance
+        if relevance < best * relative_floor:
+            break
         item = json.loads(raw)
         hit = {
             key: item[key]

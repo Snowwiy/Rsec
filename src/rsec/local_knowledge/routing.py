@@ -46,7 +46,9 @@ def select(conn, query, *, budget=6000, limit=5, private=False, skill_source="")
             skill_source = "community"
         if PROGRAMMING.intersection(intents) and not {"evidence", "security"}.intersection(intents):
             skill_source = "rsec"
-    matched_skills = skills.route(conn, query, source=skill_source, limit=limit, budget=budget)
+    matched_skills = skills.route(
+        conn, query, source=skill_source, limit=limit, budget=budget, relative_floor=0.55
+    )
     notes = index.search(conn, query, limit=limit) if private else []
     selected_notes, selected_skills = [], []
     remaining = budget

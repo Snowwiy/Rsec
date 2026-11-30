@@ -1,3 +1,12 @@
+# Fase 04-C · revisión de familias y material original
+
+Los 64 registros congelados conservan identificadores, textos, hashes e historial. Se revisaron las recomendaciones de las familias 024 y 027 y se añadieron dos notas de revisión para la familia 031. La evidencia declarada en 031 permite discutir controles registrados, pero queda pendiente acreditar la autorización de una firma concreta, la revisión firmada y su revocación. Las seis propuestas ES/EN enlazan por hash a cada revisión y permanecen en la cola humana.
+
+Una ampliación posterior del corpus necesita artefactos propios autorizados, documentación primaria por ítem, código y pruebas reproducibles, y una mezcla que incluya programación y razonamiento. Raven, las guías y el Toolkit conservan permisos independientes. [Preparación](TRAINING_READINESS.md)
+
+---
+
+
 # Datos vigentes · Fase 02-B
 
 64 candidatos SFT y 32 de CyberBench aceptados para revisión. Las 96 preauditorías señalan cambios de evidencia o redacción sin modificar originales. Doce casos nuevos de CodeBench aportan seis familias bilingües de desarrollo. La curación SFT comparó 64 candidatos contra 54 reservas sin coincidencias señaladas por los mecanismos deterministas. No se ejecutó un modelo semántico sobre el corpus.

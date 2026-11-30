@@ -1,3 +1,8 @@
+## Fase 04-C · revisión y datos locales
+
+La clave Ed25519 y la preferencia de identidad se guardan localmente. El visor procesa Markdown como datos, sin HTML activo ni recursos externos automáticos. Los wikilinks y enlaces relativos se ofrecen solo a destinos admitidos del grafo. El botón para abrir Obsidian se construye desde el archivo exacto verificado. Los bloqueos de cuarentena se mantienen durante la preparación de una derivada, la cual recibe hash, transformaciones y decisión propios. [Custodia](REVIEWER_SECURITY.md) · [Flujo](KNOWLEDGE_REVIEW_GUIDE.md)
+
+
 ## Fase 04-B · decisiones de consulta
 
 La interfaz aplica una decisión Ed25519 individual vinculada a la ruta relativa, hash, dominio, revisor, fecha, motivo y decisión previa. Usa cookie de sesión, origen de loopback, CSRF y confirmación explícita. El manifiesto SQLite de decisiones prevalece sobre el manifiesto legado para las revisiones administradas por la interfaz. Los cambios de contenido invalidan permisos al sincronizar. Una firma de consulta permite indexar un borrador revisado cuando se confirma expresamente su alcance privado. La redistribución se registra por separado y el entrenamiento sigue bloqueado. Una derivada tiene hash propio y permiso independiente. [Flujo de revisión](KNOWLEDGE_REVIEW_GUIDE.md)

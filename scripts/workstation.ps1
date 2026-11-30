@@ -15,6 +15,7 @@ param(
   [ValidateRange(128,32768)][int]$Context = 2048,
   [string]$ReviewBundle = 'data/processed/pilot-review-1',
   [switch]$OpenReview,
+  [switch]$Knowledge,
   [string]$KnowledgeVault,
   [string]$Reviewers, [string]$Reviewer, [string]$ReviewerPrivateKey,
   [string]$ReviewLedger = 'data/reviews/events'
@@ -105,7 +106,27 @@ try {
       Write-Output $Run
     }
     'review' {
-      Require-Port $Port
+      foreach ($name in 'CUDA_VISIBLE_DEVICES','HIP_VISIBLE_DEVICES','ROCR_VISIBLE_DEVICES') { Set-ScopedEnv $name '-1' }
+      foreach ($name in 'OMP_NUM_THREADS','MKL_NUM_THREADS','OPENBLAS_NUM_THREADS') { Set-ScopedEnv $name '1' }
+      try { Require-Port $Port } catch {
+        $status = $null
+        try { $status = Invoke-WebRequest -UseBasicParsing -Uri "http://127.0.0.1:$Port/rsec-health" -TimeoutSec 2 } catch {}
+        $expected = if ($Knowledge -or $KnowledgeVault) { 'rsec-knowledge-local' } else { 'rsec-review-local' }
+        if ($status -and $status.Content -ceq $expected) {
+          $suffix = if ($expected -eq 'rsec-knowledge-local') { '/knowledge' } else { '/' }
+          Start-Process "http://127.0.0.1:$Port$suffix"
+          return
+        }
+        throw "Port $Port is in use. Choose another Rsec port with -Port."
+      }
+      if ($Knowledge -or $KnowledgeVault) {
+        Set-ScopedEnv 'PYTHONUTF8' '1'
+        $settingsArgs = @('-m','rsec.cli','knowledge','workstation')
+        if ($KnowledgeVault) { $settingsArgs += @('--remember-vault',$KnowledgeVault) }
+        $workspace = & $Python @settingsArgs
+        if ($LASTEXITCODE -ne 0) { throw 'No se pudo verificar la bóveda. Usa -KnowledgeVault con la ruta autorizada.' }
+        $KnowledgeVault = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String(($workspace | ConvertFrom-Json).vault_utf8))
+      }
       if (!(Test-Path -LiteralPath $ReviewBundle)) {
         Run-Checked $Python @('-m','rsec.cli','data','curate','--input','data/pilot/candidates.jsonl','--version','pilot-review-1','--output',$ReviewBundle)
       }
@@ -115,8 +136,7 @@ try {
         $reviewArgs += @('--knowledge','--vault',$KnowledgeVault)
         if (!$OpenReview) { $reviewArgs += '--open-browser' }
       }
-      if ($Reviewers -or $Reviewer -or $ReviewerPrivateKey) {
-        if (!$Reviewers -or !$Reviewer -or !$ReviewerPrivateKey) { throw 'Provide all three reviewer options to enable signing' }
+      if ($KnowledgeVault -or $Reviewers -or $Reviewer -or $ReviewerPrivateKey) {
         if (!(Get-Command openssl -ErrorAction SilentlyContinue)) {
           $git = Get-Command git -ErrorAction SilentlyContinue
           if ($git -and $git.Source) {
@@ -126,7 +146,10 @@ try {
             }
           }
         }
-        $reviewArgs += @('--reviewers',$Reviewers,'--reviewer',$Reviewer,'--private-key',$ReviewerPrivateKey)
+        if ($Reviewers -or $Reviewer -or $ReviewerPrivateKey) {
+          if (!$Reviewers -or !$Reviewer -or !$ReviewerPrivateKey) { throw 'Provide all three reviewer options to enable signing' }
+          $reviewArgs += @('--reviewers',$Reviewers,'--reviewer',$Reviewer,'--private-key',$ReviewerPrivateKey)
+        }
       }
       Run-Checked $Python $reviewArgs
     }

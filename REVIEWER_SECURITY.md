@@ -1,3 +1,14 @@
+# Fase 04-C · alta y sesión gráfica
+
+La pantalla de configuración descubre perfiles dentro del almacenamiento local ignorado. El formulario requiere autorización explícita antes de crear una clave. Reutiliza el registro Ed25519 y verifica que la clave derivada coincide con la pública registrada. En Windows la creación restringe las ACL del directorio del perfil a la identidad local. En POSIX el directorio y el archivo usan 0700 y 0600. La cookie solo identifica la sesión de navegador. La clave y su ruta permanecen en el proceso local y en el almacenamiento privado.
+
+La sesión Raven abre en consulta por defecto. Puede desbloquearse con confirmación explícita, bloquearse o cerrarse desde el panel. Tras 20 minutos de inactividad la capacidad de firma expira al volver a solicitarla. Los roles del registro conservan sus dominios. El alta expresa competencias declaradas y otorga revisión individual. La adjudicación sigue bajo una política aparte.
+
+El servidor limita POST a loopback con validación Host, Origin, CSRF, cookie y confirmación. Cada concesión exige una vista completa de la misma revisión en la sesión activa y confirmación individual. La revocación retira los permisos activos de la copia indexada. Las sesiones de conocimiento y las decisiones SFT conservan sus controles separados. [Guía](KNOWLEDGE_REVIEW_GUIDE.md)
+
+---
+
+
 # Identidad y firmas del revisor
 
 La interfaz opera en IPv4 loopback. Valida Host, origen para POST, token CSRF y confirmación explícita; los campos del dataset se escapan antes de entrar en HTML. El modo con clave concede al proceso local autoridad para firmar actos individuales del revisor. Usa una cuenta local confiable y mantén el puerto en loopback. Cada evento firmado se guarda en un archivo nuevo. Una firma evidencia control de la clave registrada. La competencia, identidad humana y custodia de claves se verifican fuera de la aplicación.

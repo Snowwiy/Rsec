@@ -1,3 +1,10 @@
+# Fase 04-C · preparación de entrenamiento
+
+**TRAINING READINESS BLOCKED.** Se conservaron Inkling 2 Mini, Granite de respaldo, el pipeline QLoRA, el checkpoint técnico del paso 50 y los supervisores. La lectura de metadatos del entorno aislado volvió a encontrar Transformers 5.24.0 con Unsloth 2026.11.12 y Unsloth Zoo 2026.11.12. Los requisitos publicados por Unsloth limitan Transformers a 5.17 o 5.18 según la variante, y Zoo declara 5.18 como límite. La resolución necesita compatibilidad explícita con Inkling y prueba autorizada del entorno. WHEA sigue pendiente, igual que la aprobación física, el corpus elegible, el replay y el gold independiente. [Compatibilidad](INKLING_COMPATIBILITY.md)
+
+---
+
+
 # Entrenamiento · Fase 04-B
 
 **TRAINING READINESS BLOCKED.** Se mantienen Inkling y el pipeline QLoRA a la espera de resolver WHEA, contar con autorización y construir un corpus mixto firmemente aprobado, replay revisado y gold independiente. La consulta de conocimiento y las guías de programación progresan por separado. [Datos](DATASET_READINESS.md) · [Hardware](HARDWARE_VALIDATION_REPORT.md)

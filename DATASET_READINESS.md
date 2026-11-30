@@ -1,3 +1,10 @@
+# Fase 04-C · estado de datos
+
+**DATASET READINESS BLOCKED.** Hay 64 borradores, seis propuestas de revisión vinculadas, cero aprobaciones humanas, cero elegibles para SFT y cero gold independiente. La firma de conocimiento de Raven aplica a su propio manifiesto por revisión. El corpus y la evaluación reservada conservan controles independientes. [Calidad](DATASET_QUALITY_REPORT.md)
+
+---
+
+
 # Datos y revisión · Fase 04-B
 
 **DATASET READINESS BLOCKED.** Se conservan 64 candidatos, cuatro propuestas de corrección, cero decisiones humanas, cero elegibles y cero gold independiente. Los permisos firmados en la vista Raven regulan usos de conocimiento por hash. El formulario mantiene entrenamiento bloqueado y el pipeline SFT conserva su revisión firmada y sus controles independientes. [Activación](KNOWLEDGE_ACTIVATION_REPORT.md)

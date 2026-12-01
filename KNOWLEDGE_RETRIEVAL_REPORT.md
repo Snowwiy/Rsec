@@ -1,3 +1,25 @@
+# Fase 04-C · precisión y abstención
+
+Se mantuvo FTS5/BM25. El router descarta tarjetas por debajo del 55 % del mejor BM25 positivo de la consulta y conserva la selección por biblioteca, el límite de contexto y las citas por hash. Los vínculos navegan entre notas admitidas en la sesión humana. La recuperación del agente conserva el permiso individual de cada nota enlazada.
+
+| Métrica | Desarrollo histórico, 14 positivas | Segundo conjunto, 10 positivas |
+|---|---:|---:|
+| Recall@1 | 13/14 | 10/10 |
+| Recall@3 | 1,00 | 1,00 |
+| Precisión entre resultados devueltos | 73,7 % | 100 % |
+| Precision@3 con tres posiciones fijas | 33,3 % | 33,3 % |
+| MRR | 0,9643 | 1,00 |
+| Citas sintéticas verificadas | 2/2 | 2/2 |
+| Negativas con resultados | 0/3 | 0/3 |
+| Irrelevantes según referencia / duplicados | 5 / 0 | 0 / 0 |
+| Latencia mediana / máxima | 1,347 / 3,903 ms | 1,358 / 4,204 ms |
+| Pico de la carga local | 35 MiB | 35 MiB |
+
+En el conjunto de desarrollo, 04-B obtuvo 38,9 % de precisión devuelta, 13/14 en primer lugar y Recall@3 de 1,00. El cambio mide el filtro y la ampliación del catálogo en conjunto. Cada consulta positiva tiene una sola referencia prevista, por eso Precision@3 con denominador fijo limita el máximo a un tercio. El segundo conjunto está separado del ajuste conocido y es pequeño. Ambos usan fixtures de documentos y tarjetas reales. La prueba end-to-end de notas privadas requiere una decisión del propietario; Inkling físico sigue pendiente. [Evaluador](scripts/evaluate_knowledge.py)
+
+---
+
+
 # Fase 04-B · evaluación de recuperación
 
 El conjunto de 17 consultas contiene 14 positivas y tres negativas. Combina notas sintéticas con las tarjetas verificadas del catálogo real. Incluye SOC, DFIR, detecciones, nube, programación, arquitectura, consultas bilingües y una solicitud ambigua. Las negativas prueban una nota en cuarentena, una sin derechos y una consulta desconocida. [Evaluador](scripts/evaluate_knowledge.py)

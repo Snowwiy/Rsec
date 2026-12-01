@@ -1,4 +1,6 @@
-# Rsec AI · v0.4.0-alpha.2
+# Rsec AI · v0.4.0-alpha.3
+
+La Fase 04-C añade alta gráfica del revisor, visor completo por hash, contadores separados y recuperación local refinada. El lanzador de Windows reutiliza la configuración privada. [Guía](KNOWLEDGE_REVIEW_GUIDE.md) · [Activación](KNOWLEDGE_ACTIVATION_REPORT.md)
 
 La Fase 04-B añade revisión firmada de Raven, cribado de cuarentena, bibliotecas de defensa y programación, y consultas MCP de contexto y citas. La recuperación de notas privadas espera las decisiones individuales del propietario. [Guía de revisión](KNOWLEDGE_REVIEW_GUIDE.md) · [Activación](KNOWLEDGE_ACTIVATION_REPORT.md)
 

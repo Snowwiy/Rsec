@@ -12,7 +12,7 @@ def test_frozen_pilot_has_bilingual_hash_bound_review_proposals():
     assert result["rows"] == result["generic_validation_rows"] == result["held_rights"] == 64
     assert result["bilingual_metadata_mismatches"] == result["contaminated_ids"] == []
     proposals = result["recommendations"]
-    assert len(proposals) == 4
+    assert len(proposals) == 6
     assert {p["language"] for p in proposals} == {"es", "en"}
     for proposal in proposals:
         assert proposal["use"] == "review-only"
@@ -21,6 +21,7 @@ def test_frozen_pilot_has_bilingual_hash_bound_review_proposals():
             == proposal["revision_sha256"]
         )
     assert {p["label"] for p in proposals if p["family"] == "pilot-024"} == {"insufficient"}
+    assert {p["label"] for p in proposals if p["family"] == "pilot-031"} == {"insufficient"}
 
 
 def test_original_rights_hold_blocks_release_even_with_legacy_attestations(

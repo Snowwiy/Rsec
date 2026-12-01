@@ -1,4 +1,6 @@
-# Rsec AI · v0.4.0-alpha.2
+# Rsec AI · v0.4.0-alpha.3
+
+Phase 04-C adds graphical reviewer onboarding, hash-bound full-document review, distinct knowledge counters and improved local retrieval. The Windows launcher reuses private settings. [Review guide](KNOWLEDGE_REVIEW_GUIDE.md) · [Activation report](KNOWLEDGE_ACTIVATION_REPORT.md)
 
 Phase 04-B adds signed review for Raven revisions, quarantine triage, separate defensive and software consultation guides, and read-only MCP context and citation tools. Private retrieval awaits the owner's individual decisions. [Review guide](KNOWLEDGE_REVIEW_GUIDE.md) · [Activation report](KNOWLEDGE_ACTIVATION_REPORT.md)
 

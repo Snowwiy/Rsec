@@ -48,8 +48,8 @@ FOCUS = {
 
 def candidates(conn):
     items = []
-    for path, data in conn.execute(
-        "SELECT path,meta FROM docs WHERE status='TOOL_CANDIDATE' ORDER BY path"
+    for path, sha, data in conn.execute(
+        "SELECT path,sha,meta FROM docs WHERE status='TOOL_CANDIDATE' ORDER BY path"
     ):
         item = json.loads(data)
         if item.get("syntax") != "parsed" or item.get("kind") in {"test", "fixture"}:
@@ -62,6 +62,8 @@ def candidates(conn):
             {
                 **item,
                 "name": filename,
+                "path": path,
+                "sha": sha,
                 "focus": focus,
                 "review_first": bool(focus) and not REVIEW_RISK.intersection(item["flags"]),
             }

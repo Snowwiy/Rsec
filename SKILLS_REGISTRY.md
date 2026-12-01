@@ -1,5 +1,7 @@
 # Catálogo local de skills · Fase 04-A
 
+En 04-C el catálogo fijado conserva 818 entradas externas, 44 revisiones de alcance y 34 resúmenes defensivos consultables. El carril independiente de software contiene 47 guías. [Auditoría actual](SKILLS_AUDIT_REPORT.md)
+
 La ampliación de 04-B conserva la revisión fijada. El catálogo actual tiene 818 entradas externas, 22 resúmenes defensivos y 23 guías de ingeniería disponibles. Los datos históricos de 04-A aparecen a continuación. [Auditoría actual](SKILLS_AUDIT_REPORT.md) · [Guías de software](SOFTWARE_KNOWLEDGE_PLAN.md)
 
 Origen comunitario independiente de Anthropic. Revisión fijada `54a798831d2266a3ca61ce68a7acb80b81160d57`, licencia general Apache-2.0 y aviso de autor en LICENSE. En esa revisión no apareció NOTICE independiente en la raíz. El catálogo local guarda nombre del árbol, blob Git, URL, estado y presencia de scripts. Descripción, etiquetas, dominio, referencia oficial, autor, versión, licencia y hash SHA-256 están completos para las tres entradas revisadas. Las demás conservan campos detallados sin verificar. [Repositorio fijado](https://github.com/mukul975/Anthropic-Cybersecurity-Skills/tree/54a798831d2266a3ca61ce68a7acb80b81160d57) · [Licencia fijada](https://github.com/mukul975/Anthropic-Cybersecurity-Skills/blob/54a798831d2266a3ca61ce68a7acb80b81160d57/LICENSE)

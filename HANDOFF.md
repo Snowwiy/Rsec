@@ -1,3 +1,12 @@
+# Handoff · Fase 04-C · v0.4.0-alpha.3
+
+Base `0521cb9`, merge del PR #15 cuyo árbol coincide con `e810f80`. Las referencias oficiales observadas fueron `dev` en `fbb1679` y `main` en `2c3d381`.
+
+El lanzador `.\scripts\Rsec.cmd` abre la revisión desde la preferencia local ya validada. Configura o desbloquea la identidad, revisa la versión completa y registra la primera decisión real. Continúan cero decisiones verificadas en el registro local de referencia. El visor y la clasificación corrigieron el bloqueo operativo de la cola; la cuarentena y el corpus mantienen sus requisitos. WHEA y la validación física con Inkling siguen pendientes. [Guía](KNOWLEDGE_REVIEW_GUIDE.md) · [Veredictos](REVIEW_BEFORE_MERGE.md)
+
+---
+
+
 # Handoff · Fase 04-B · v0.4.0-alpha.2
 
 Base integrada `442bcf6` en la rama donde se fusionó #13, árbol idéntico al commit validado `094e310`. Se comprobó `dev` en `fbb1679` y `main` en `de6328d`. La Fase 04-B publica exclusivamente cambios y agregados sanitizados.

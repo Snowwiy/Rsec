@@ -17,11 +17,12 @@ def fields(items):
     return "".join(f"<dt>{esc(label)}</dt><dd>{esc(value)}</dd>" for label, value in items)
 
 
-def render(query):
+def render(query, signed=False):
     try:
         with index.connect(index.DEFAULT_DB) as conn:
             info = index.dashboard(conn)
             catalog = skills.inventory(conn)
+            libraries = skills.library_counts(conn)
             term, ref = query.get("q", ""), query.get("ref", "")
             hits = (
                 index.search(
@@ -40,24 +41,37 @@ def render(query):
             fragment = index.lookup(conn, ref) if ref else None
     except RsecError:
         return layout(
-            '<section class="record"><h2>Índice local no disponible</h2><p>Prepara o sincroniza el índice desde la terminal.</p></section>'
+            '<section class="record"><h2>Índice local no disponible</h2><p>Prepara o sincroniza el índice desde la terminal.</p></section>',
+            signed=signed,
         )
     cards = (
-        ("Notas inventariadas", info["documents"] + info["sync"].get("private_path", 0)),
+        (
+            "Notas detectadas en el último escaneo",
+            info["sync"].get("markdown_seen", info["documents"]),
+        ),
+        ("Notas y copias en cola", info["documents"]),
         ("Notas indexadas", info["indexed_documents"]),
-        ("Autorizadas para consulta", info["states"].get("RAG_ELIGIBLE", 0)),
-        ("Pendientes de revisión", info["states"].get("REVIEW_REQUIRED", 0)),
-        ("Duplicados exactos", info["duplicates"]),
+        ("Autorizadas para consulta", info["note_states"].get("RAG_ELIGIBLE", 0)),
+        ("Pendientes de revisión", info["note_states"].get("REVIEW_REQUIRED", 0)),
+        ("Notas duplicadas por SHA-256", info["note_duplicates"]),
+        ("Python duplicados por SHA-256", info["python_duplicates"]),
         ("Skills externas", catalog["community"]),
-        ("Skills revisadas técnicamente", catalog["reviewed"]),
-        ("Skills de consulta", catalog["consultation"]),
+        (
+            "Skills externas revisadas en alcance",
+            libraries.get("community", {}).get("scope_reviewed", 0),
+        ),
+        (
+            "Resúmenes defensivos consultables",
+            libraries.get("community", {}).get("consultation", 0),
+        ),
+        ("Guías de programación consultables", libraries.get("rsec", {}).get("consultation", 0)),
         ("Python revisado estáticamente", info["toolkit"].get("syntax_checked", 0)),
         (
-            "Bloqueados o en cuarentena",
-            catalog["blocked"]
-            + info["states"].get("QUARANTINED", 0)
-            + info["states"].get("BLOCKED", 0),
+            "Notas en cuarentena",
+            info["note_states"].get("QUARANTINED", 0),
         ),
+        ("Python en cuarentena", info["toolkit"].get("screened", 0)),
+        ("Skills externas bloqueadas", libraries.get("community", {}).get("blocked", 0)),
     )
     metrics = "".join(
         f'<div class="card"><span>{esc(label)}</span><strong>{value}</strong></div>'
@@ -104,6 +118,8 @@ def render(query):
             ("Origen", "Raven’s Memory · índice privado"),
             ("Mapas de conocimiento", info["mocs"]),
             ("Vínculos resueltos", info["links"]),
+            ("Vínculos sin resolver", info["unresolved_links"]),
+            ("Notas sin vínculos admitidos", info["orphan_notes"]),
             ("Registro de skills", skills.REVISION),
             ("Pendientes del catálogo", catalog["pending"]),
             ("Herramientas habilitadas", 0),
@@ -119,28 +135,42 @@ def render(query):
         f"<ul>{results or '<li>Sin referencias para mostrar.</li>'}</ul>{details}"
         "<h2>Skills de consulta</h2>"
         f"<ul>{cards_skills or '<li>Busca por tarea o dominio.</li>'}</ul></section>"
-        f'<section class="record"><h2>Fuentes, auditoría y hardware</h2><dl>{summary}</dl></section>'
-        '<section class="record"><h2>Toolkit y evaluaciones</h2>'
+        f'<section class="record" id="hardware"><h2>Fuentes, auditoría y hardware</h2><dl>{summary}</dl></section>'
+        '<section class="record" id="benchmarks"><h2>Toolkit y evaluaciones</h2>'
         f"<p>{info['toolkit'].get('tests', 0)} archivos clasificados como pruebas por nombre. "
         f"{info['toolkit'].get('flagged_static', 0)} archivos con señales de revisión estática. Ejecución deshabilitada.</p>"
         "<p>Líneas base históricas. CyberBench 29 de 32 etiquetas. CodeBench 4 de 8 casos aprobados. "
-        "La evaluación de Inkling con recuperación está pendiente.</p></section>"
+        "La evaluación de Inkling con recuperación está pendiente.</p></section>",
+        signed=signed,
+        tab=query.get("tab", ""),
     )
 
 
-def layout(content):
+def layout(content, *, signed=False, tab=""):
+    links = (
+        ("", "Dashboard"),
+        ("search", "Knowledge Search"),
+        ("identity", "Configuración del revisor"),
+        ("review", "Raven y derechos"),
+        ("quarantine", "Cuarentena"),
+        ("defense", "Skills defensivas"),
+        ("software", "Software Skills"),
+        ("toolkit", "Toolkit"),
+    )
+    nav = "".join(
+        f'<a href="/knowledge{("?tab=" + key) if key else ""}" class="button"{" aria-current=page" if tab == key else ""}>{label}</a>'
+        for key, label in links
+    )
+    mode = "Revisión firmada" if signed else "Consulta"
     return f"""<!doctype html><html lang="es"><head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Conocimiento · Rsec</title><link rel="stylesheet" href="/review.css"></head><body>
     <header class="bar"><div class="bar-inner"><a href="/knowledge" class="brand">
     <span class="mark" aria-hidden="true">R</span><strong>Rsec</strong><span class="brand-label">Conocimiento</span></a>
-    <nav class="session"><a href="/knowledge" class="button">Búsqueda y dashboard</a>
-    <a href="/knowledge?tab=review" class="button">Raven y derechos</a>
-    <a href="/knowledge?tab=defense" class="button">Skills defensivas</a>
-    <a href="/knowledge?tab=software" class="button">Software Skills</a>
-    <a href="/knowledge?tab=quarantine" class="button">Cuarentena</a>
-    <a href="/knowledge?tab=toolkit" class="button">Toolkit</a>
-    <a href="/" class="button">Corpus SFT</a></nav></div></header>
+    <p class="knowledge-mode pill">{mode}</p></div></header>
+    <nav class="shell session" aria-label="Secciones de Rsec">{nav}
+    <a href="/" class="button">Corpus SFT</a><a href="/knowledge#benchmarks" class="button">Benchmarks</a>
+    <a href="/knowledge#hardware" class="button">Hardware</a></nav>
     <main class="shell"><h1>Raven’s Memory y skills</h1>{content}</main></body></html>"""
 
 

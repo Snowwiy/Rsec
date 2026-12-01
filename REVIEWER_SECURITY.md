@@ -6,6 +6,12 @@ La sesión Raven abre en consulta por defecto. Puede desbloquearse con confirmac
 
 El servidor limita POST a loopback con validación Host, Origin, CSRF, cookie y confirmación. Cada concesión exige una vista completa de la misma revisión en la sesión activa y confirmación individual. La revocación retira los permisos activos de la copia indexada. Las sesiones de conocimiento y las decisiones SFT conservan sus controles separados. [Guía](KNOWLEDGE_REVIEW_GUIDE.md)
 
+## Hotfix de formularios y recuperación de sesión
+
+En Firefox y Edge, `Referrer-Policy: no-referrer` hacía que el POST de un formulario nativo enviara `Origin: null`. Los documentos HTML usan ahora `same-origin` y la redirección del bootstrap de un solo uso conserva `no-referrer`. Se exige exactamente un `Origin` con el esquema, host y puerto de loopback que abrió Rsec. Se rechazan orígenes nulos, ausentes, múltiples y de otro puerto. [Efecto sobre Origin en MDN](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Referrer-Policy#effect_on_the_origin_header)
+
+La cookie de `/knowledge` conserva `HttpOnly` y `SameSite=Strict`. Las acciones del revisor requieren CSRF y confirmación individual. El alta y el desbloqueo verifican que la bóveda sigue vinculada al índice. Reiniciar la sesión exige estos controles de navegador, bloquea la firma, descarta las vistas completas registradas y renueva la cookie y el CSRF. El cierre borra la cookie y detiene el servidor de revisión. El diagnóstico visible contiene un código fijo y el estado HTTP.
+
 ---
 
 

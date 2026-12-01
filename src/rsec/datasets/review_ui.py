@@ -217,7 +217,10 @@ def serve(
             )
             self.send_header("Cache-Control", "no-store")
             self.send_header("X-Content-Type-Options", "nosniff")
-            self.send_header("Referrer-Policy", "no-referrer")
+            # Native HTML form submissions can send Origin: null under no-referrer.
+            # Redirects, including the single-use bootstrap, still discard the referrer.
+            policy = "same-origin" if mime == "text/html" and location is None else "no-referrer"
+            self.send_header("Referrer-Policy", policy)
             if cookie:
                 self.send_header("Set-Cookie", cookie)
             if location:
@@ -227,8 +230,27 @@ def serve(
 
         def local(self):
             return (
-                self.headers.get("Host") == address
+                self.headers.get_all("Host") == [address]
                 and ipaddress.ip_address(self.client_address[0]).is_loopback
+            )
+
+        def local_origin(self):
+            return self.headers.get_all("Origin") == ["http://" + address]
+
+        def knowledge_error(self, reason, status, *, recover=True):
+            from rsec.local_knowledge.identity_web import session_error
+
+            trusted = recover and self.local() and self.has_knowledge_session()
+            tab = "review" if self.path == "/knowledge/decision" else "identity"
+            return self.send(
+                status,
+                session_error(
+                    reason,
+                    status,
+                    signed=bool(trusted and signing.active()),
+                    csrf=knowledge_csrf if trusted else None,
+                    tab=tab,
+                ),
             )
 
         def do_GET(self):
@@ -289,12 +311,16 @@ def serve(
                     cookie=f"{session_name}={knowledge_cookie}; HttpOnly; SameSite=Strict; Path=/knowledge",
                 )
             if not self.has_knowledge_session():
-                return self.send(403, "Abre una sesión local de conocimiento desde Rsec.")
+                return self.knowledge_error("browser", 403, recover=False)
             mode = bool(signing.active())
             if query.get("tab") == "identity":
                 from rsec.local_knowledge.identity_web import identity_page
 
-                return self.send(200, identity_page(knowledge_csrf, signing))
+                try:
+                    html = identity_page(knowledge_csrf, signing)
+                except (OSError, RsecError):
+                    return self.knowledge_error("identity-state", 409)
+                return self.send(200, html)
             if query.get("tab") in {"review", "quarantine", "toolkit"}:
                 from rsec.local_knowledge.review_web import review_page, toolkit_page
 
@@ -323,21 +349,17 @@ def serve(
             from rsec.local_knowledge import index
             from rsec.local_knowledge.review import record_action
 
-            if (
-                not knowledge
-                or not vault
-                or not self.local()
-                or not self.has_knowledge_session()
-                or self.headers.get("Origin") != "http://" + address
-            ):
-                return self.send(403, "Se requiere sesión local firmada")
+            if not knowledge or not self.local() or not self.local_origin():
+                return self.knowledge_error("origin", 403, recover=False)
+            if not self.has_knowledge_session():
+                return self.knowledge_error("browser", 403, recover=False)
             try:
                 size = int(self.headers.get("Content-Length", "-1"))
                 if (
                     not 0 < size <= 96000
                     or self.headers.get_content_type() != "application/x-www-form-urlencoded"
                 ):
-                    return self.send(400, "Solicitud inválida")
+                    return self.knowledge_error("request", 400)
                 submitted = parse_qs(
                     self.rfile.read(size).decode(), max_num_fields=24, keep_blank_values=True
                 )
@@ -348,67 +370,95 @@ def serve(
                     for name, values in submitted.items()
                     if name not in allowed_multi
                 ):
-                    return self.send(400, "Selecciona una sola revisión")
+                    return self.knowledge_error("request", 400)
                 form = {
                     key: value[0] for key, value in submitted.items() if key not in allowed_multi
                 }
-                if form.pop("human", "") != "yes" or not hmac.compare_digest(
+                if not hmac.compare_digest(
                     form.pop("csrf", "").encode("utf-8"), knowledge_csrf.encode("ascii")
                 ):
-                    return self.send(403, "Confirmación requerida")
+                    return self.knowledge_error("csrf", 403)
+                if form.pop("human", "") != "yes":
+                    return self.knowledge_error("confirm", 403)
                 if identity_action:
                     return self.identity_post(form, submitted.get("domains", []))
+                if not vault:
+                    return self.knowledge_error("vault", 409)
                 identity = signing.active()
                 if not identity:
-                    return self.send(403, "Se requiere sesión local firmada")
+                    return self.knowledge_error("locked", 403)
                 proof = form.pop("full_reviewed", "")
                 if (
                     form.get("action") == "permissions"
                     and (form.get("rag") == "yes" or form.get("redistribution") == "yes")
                     and (proof != "yes" or not signing.reviewed(form.get("id"), form.get("sha")))
                 ):
-                    return self.send(409, "Abre y confirma la revisión del documento completo")
+                    return self.knowledge_error("full-review", 409)
                 index.MemoryMonitor().check(force=True)
                 with index.connect(index.DEFAULT_DB, write=True) as conn, conn:
                     conn.execute("BEGIN IMMEDIATE")
                     selected = record_action(conn, vault, *identity, form)
                 signing.consume(form.get("id"), form.get("sha"))
                 return self.send(303, "", "/knowledge?tab=review&note=" + selected)
-            except RsecError as error:
-                from rsec.datasets.review_page import esc
-
-                return self.send(409, esc(str(error)))
+            except RsecError:
+                return self.knowledge_error("decision", 409)
             except (OSError, ValueError, KeyError, subprocess.SubprocessError):
-                return self.send(400, "No se registró la decisión. Revisa la entrada y la clave.")
+                return self.knowledge_error("request", 400)
 
         def identity_post(self, form, selected_domains):
+            nonlocal knowledge_cookie, knowledge_csrf
             from threading import Thread
 
             from rsec.local_knowledge import index
+            from rsec.local_knowledge.identity_web import session_closed
+            from rsec.local_knowledge.review import verify_scope
             from rsec.local_knowledge.session import load_identity, register, remembered_reviewer
 
             action = form.get("action")
-            if action in {"lock", "close"}:
+            if action in {"lock", "close", "restart"}:
                 signing.lock()
                 if action == "close":
-                    self.send(200, "Sesión cerrada. Puedes cerrar esta pestaña.")
+                    self.send(
+                        200,
+                        session_closed(),
+                        cookie=f"{session_name}=; Max-Age=0; HttpOnly; SameSite=Strict; Path=/knowledge",
+                    )
                     Thread(target=self.server.shutdown, daemon=True).start()
                     return None
+                if action == "restart":
+                    knowledge_cookie = secrets.token_urlsafe(32)
+                    knowledge_csrf = secrets.token_urlsafe(32)
+                    return self.send(
+                        303,
+                        "",
+                        "/knowledge?tab=identity",
+                        cookie=f"{session_name}={knowledge_cookie}; HttpOnly; SameSite=Strict; Path=/knowledge",
+                    )
                 return self.send(303, "", "/knowledge?tab=identity")
             if action not in {"register", "unlock"}:
-                return self.send(400, "Selecciona una acción")
-            index.MemoryMonitor().check(force=True)
-            identity = (
-                register(
-                    form.get("id", ""),
-                    form.get("name", ""),
-                    selected_domains,
-                    form.get("create_key"),
+                return self.knowledge_error("request", 400)
+            if action == "register" and form.get("create_key") != "yes":
+                return self.knowledge_error("consent", 409)
+            try:
+                with index.connect(index.DEFAULT_DB) as conn:
+                    verify_scope(conn, vault)
+            except (OSError, RsecError):
+                return self.knowledge_error("vault", 409)
+            try:
+                index.MemoryMonitor().check(force=True)
+                identity = (
+                    register(
+                        form.get("id", ""),
+                        form.get("name", ""),
+                        selected_domains,
+                        form.get("create_key"),
+                    )
+                    if action == "register"
+                    else load_identity(form.get("id", ""))
                 )
-                if action == "register"
-                else load_identity(form.get("id", ""))
-            )
-            remembered_reviewer(identity[1])
+                remembered_reviewer(identity[1])
+            except (OSError, ValueError, subprocess.SubprocessError):
+                return self.knowledge_error(action, 409)
             signing.activate(identity)
             return self.send(303, "", "/knowledge?tab=review")
 
@@ -419,7 +469,7 @@ def serve(
                 not self.local()
                 or not reviewers
                 or self.path != "/decision"
-                or self.headers.get("Origin") != "http://" + address
+                or not self.local_origin()
             ):
                 return self.send(403, "Operación local no autorizada")
             try:

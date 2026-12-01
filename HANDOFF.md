@@ -1,3 +1,11 @@
+# Handoff · Hotfix 04-C · v0.4.0-alpha.3
+
+El PR #17 ya se había fusionado en `a4bfa3c`. El hotfix parte de ese merge y corrige el formulario nativo y el lanzador de Windows dentro de la misma versión. Firefox y Edge reprodujeron el HTTP 403 por `Origin: null` con la política anterior. El origen de loopback exacto, la cookie, el CSRF, los derechos y la confirmación individual siguen siendo obligatorios en sus flujos.
+
+El registro y la revisión completa pasaron en ambos navegadores con identidades y notas desechables. El alta real corresponde al propietario desde `.\scripts\Rsec.cmd` y **Configuración del revisor**. Las evidencias de los fixtures permanecen fuera del registro real. [Guía](KNOWLEDGE_REVIEW_GUIDE.md) · [Seguridad](REVIEWER_SECURITY.md) · [Resultados](TEST_RESULTS.md)
+
+---
+
 # Handoff · Fase 04-C · v0.4.0-alpha.3
 
 Base `0521cb9`, merge del PR #15 cuyo árbol coincide con `e810f80`. Las referencias oficiales observadas fueron `dev` en `fbb1679` y `main` en `2c3d381`.

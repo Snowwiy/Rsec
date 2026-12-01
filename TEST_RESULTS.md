@@ -1,3 +1,18 @@
+# Hotfix 04-C · sesión del revisor y lanzador de Windows
+
+| Control | Resultado |
+|---|---|
+| Reproducción en navegadores | Firefox 161.0 y Edge 158.0.4370.45 enviaron `Origin: null` en un formulario nativo con `Referrer-Policy: no-referrer`. El alta respondió HTTP 403 antes de generar Ed25519. |
+| Firefox y Edge con el hotfix | Ambos completaron bootstrap, alta Ed25519 con consentimiento, apertura del documento completo, firma individual, recuperación autorizada, revocación, bloqueo, desbloqueo, reinicio y cierre. Ambos rechazaron un formulario originado en otro puerto de loopback y un CSRF inválido. |
+| Regresión de seguridad HTTP | Bootstrap de un solo uso, cookie `HttpOnly` con `SameSite=Strict`, origen exacto, rechazo de orígenes nulos, ausentes y duplicados, confirmación explícita, vínculo con la bóveda indexada, expiración y rotación de cookie y CSRF. |
+| Lanzador Windows | PowerShell 7.6.9 abrió el dashboard en un perfil Firefox desechable. Windows PowerShell 5.1 arrancó el dashboard y cerró el servidor por HTTP. Ambas rutas arrancaron con una política heredada `Restricted` y aplicaron `Bypass` solo al proceso lanzado. Las políticas de Windows coincidieron antes y después. |
+| Suite CPU en Windows | 254 aprobadas, 7 omitidas por plataforma y 11 ML deseleccionadas. La regresión del lanzador pasó en ambas ediciones de PowerShell. |
+| Suite CPU en WSL2 | 261 aprobadas y 11 ML deseleccionadas. Se construyeron el wheel y el sdist `0.4.0a3`. |
+
+La validación del revisor utilizó únicamente identidades Ed25519 y notas sintéticas en almacenamiento local ignorado por Git. CUDA y las cargas de modelos quedaron desactivadas. [Custodia](REVIEWER_SECURITY.md) · [Guía operativa](KNOWLEDGE_REVIEW_GUIDE.md)
+
+---
+
 # Evidencia · Fase 04-C · v0.4.0-alpha.3
 
 | Control | Resultado |

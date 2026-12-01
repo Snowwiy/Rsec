@@ -18,28 +18,28 @@ New-Item -ItemType Directory -Path $launcherFixture | Out-Null
 Copy-Item -LiteralPath "$PSScriptRoot/Rsec.cmd" -Destination $launcherFixture
 @'
 param([string]$Action, [switch]$Knowledge, [int]$Port)
-if ($Action -ne 'review' -or !$Knowledge -or $Port -ne 18765 -or $env:PSExecutionPolicyPreference -ne 'Bypass') { exit 1 }
-Write-Output "rsec-launch:$($PSVersionTable.PSEdition)"
+if ($Action -ne 'review' -or !$Knowledge -or $Port -ne 18765) { exit 1 }
+Write-Output "rsec-launch:$($PSVersionTable.PSEdition):$env:PSExecutionPolicyPreference"
 exit 23
 '@ | Set-Content -LiteralPath (Join-Path $launcherFixture 'workstation.ps1')
-$savedPath = $env:PATH
-$savedProgramFiles = $env:ProgramFiles
+@'
+@set "PATH=%CD%"
+@set "ProgramFiles=%CD%"
+@call Rsec.cmd -Port 18765
+@exit /b %ERRORLEVEL%
+'@ | Set-Content -LiteralPath (Join-Path $launcherFixture 'check-fallback.cmd')
 $savedPolicy = $env:PSExecutionPolicyPreference
 Push-Location -LiteralPath $launcherFixture
 try {
   $env:PSExecutionPolicyPreference = 'Restricted'
   if (Get-Command pwsh.exe -CommandType Application -ErrorAction SilentlyContinue) {
     $message = & $env:ComSpec /d /c 'Rsec.cmd -Port 18765'
-    if ($LASTEXITCODE -ne 23 -or $message -ne 'rsec-launch:Core') { throw 'PowerShell 7 launcher failed' }
+    if ($LASTEXITCODE -ne 23 -or $message -ne 'rsec-launch:Core:Bypass') { throw "PowerShell 7 launcher failed (exit $LASTEXITCODE, fixture output: $message)" }
   }
-  $env:PATH = Join-Path $env:SystemRoot 'System32'
-  $env:ProgramFiles = $launcherFixture
-  $message = & $env:ComSpec /d /c 'Rsec.cmd -Port 18765'
-  if ($LASTEXITCODE -ne 23 -or $message -ne 'rsec-launch:Desktop') { throw 'Windows PowerShell launcher fallback failed' }
+  $message = & $env:ComSpec /d /c 'check-fallback.cmd'
+  if ($LASTEXITCODE -ne 23 -or $message -ne 'rsec-launch:Desktop:Bypass') { throw "Windows PowerShell launcher fallback failed (exit $LASTEXITCODE, fixture output: $message)" }
   if ($env:PSExecutionPolicyPreference -ne 'Restricted') { throw 'Launcher changed the parent execution policy' }
 } finally {
-  $env:PATH = $savedPath
-  $env:ProgramFiles = $savedProgramFiles
   $env:PSExecutionPolicyPreference = $savedPolicy
   Pop-Location
 }

@@ -1,3 +1,22 @@
+# Evidencia · Fase 04-C · v0.4.0-alpha.3
+
+| Control | Resultado |
+|---|---|
+| Windows CPU | 254 aprobadas, 7 omitidas por plataforma y 11 ML deseleccionadas |
+| WSL2 offline con CUDA oculto | 272 aprobadas. Las comprobaciones ML de la suite usan fixtures diminutos de CPU |
+| Distribución | Wheel y sdist `0.4.0a3` |
+| Alta y revisión | Ed25519 desechable en la prueba HTTP. Consentimiento, bloqueo y reapertura, vista completa obligatoria, revocación, cierre y rechazo de Origin ajeno |
+| Custodia en Windows | ACL verificada con `icacls` y correspondencia de clave pública en un perfil desechable |
+| Visor | Markdown completo y vista previa, tablas, callouts, JSON, wikilinks admitidos y HTML escapado |
+| Recuperación | Precisión devuelta de 73,7 % en desarrollo y 100 % en el segundo conjunto. Recall@3 de 1,00 en ambos |
+| Goose | Cliente real con proveedor simulado en loopback. Cinco métodos anunciados, consulta de Vue y respuesta final. Proveedor externo rechazado para modo privado |
+| Memoria | Hasta 39 MiB residentes en las lecturas deterministas de conocimiento, y 35 MiB en las fixtures de recuperación |
+
+Se ejecutó trabajo con CPU, CUDA oculto, baja prioridad o concurrencia acotada. Los pesos de la biblioteca local quedaron fuera de las ejecuciones. Las aprobaciones de las pruebas son fixtures y quedan fuera de los manifiestos reales. [Activación](KNOWLEDGE_ACTIVATION_REPORT.md) · [Recuperación](KNOWLEDGE_RETRIEVAL_REPORT.md)
+
+---
+
+
 # Evidencia · Fase 04-B · v0.4.0-alpha.2
 
 | Control | Resultado |

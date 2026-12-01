@@ -1,3 +1,13 @@
+# Fase 04-C · v0.4.0-alpha.3
+
+- Alta gráfica Ed25519, bloqueo y cierre de sesión y lanzador Windows con preferencias privadas.
+- Visor Markdown seguro con lectura completa, navegación por grafo, temas y competencia separados y contadores reconciliados.
+- Cuarentena contextual, fichas estáticas de 13 herramientas, más guías de ingeniería y resúmenes defensivos.
+- Umbral de recuperación BM25, pruebas de abstención y perímetro del proveedor local para MCP.
+
+---
+
+
 # Fase 04-B · v0.4.0-alpha.2
 
 - Revisión de derechos por SHA-256 en la UI privada y autorización individual Ed25519.

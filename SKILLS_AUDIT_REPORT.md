@@ -1,3 +1,10 @@
+# Fase 04-C · 16 revisiones adicionales
+
+Se verificaron 16 blobs Markdown en la revisión comunitaria fijada `54a7988`. Se conservaron licencia y atribución del árbol, metadatos, SHA del blob y alcance de consulta. Se añadieron 12 resúmenes acotados sobre Sigma, cronologías, LDAP, aislamiento, líneas base, OPA y SOC. Cuatro quedaron retenidos por privilegios, alcance, derechos o solapamiento. El total actual es 818 entradas comunitarias, 44 revisadas en alcance, 34 resúmenes consultables, 114 bloqueadas y 670 pendientes. Las guías de ingeniería son 47 adicionales. Los ejecutores y la validación física de herramientas siguen pendientes. [Registro](configs/knowledge_skills.json) · [Sigma](https://sigmahq.io/sigma-specification/specification/sigma-rules-specification.html) · [Docker](https://docs.docker.com/engine/security/) · [NIST forense](https://csrc.nist.gov/pubs/sp/800/86/final)
+
+---
+
+
 # Fase 04-B · catálogo comunitario y selección defensiva
 
 Se conservó la revisión `54a7988`. El análisis completo del árbol halló 818 manifiestos, 818 directorios de scripts, 818 directorios de referencias y 817 licencias por skill. El cotejo de hashes detectó cero cuerpos idénticos y la normalización de títulos agrupó dos grupos de alcance potencialmente solapado. Hubo 104 señales de riesgo por nombre. Son indicadores de triage y requieren revisión individual.

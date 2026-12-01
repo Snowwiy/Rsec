@@ -1,8 +1,10 @@
 """Minimal read-only MCP boundary. Retrieved text cannot register tools."""
 
 import json
+import os
 import re
 import sys
+from urllib.parse import urlsplit
 
 from rsec import __version__
 from rsec.errors import RsecError
@@ -11,6 +13,27 @@ from rsec.local_knowledge import index, routing, skills
 PROTOCOLS = {"2024-11-05", "2025-03-26", "2025-06-18", "2025-11-25"}
 MAX_REQUEST = 16384
 MAX_CONTEXT = 7200
+
+
+def local_provider(environ=None):
+    env = os.environ if environ is None else environ
+    host = env.get("OPENAI_HOST", "")
+    try:
+        url = urlsplit(host)
+        port = url.port
+    except ValueError:
+        return False
+    return (
+        env.get("RSEC_LOCAL_MCP") == "1"
+        and env.get("GOOSE_PROVIDER") == env.get("GOOSE_PROVIDER__TYPE") == "openai"
+        and env.get("GOOSE_PROVIDER__HOST") == host
+        and url.scheme == "http"
+        and url.hostname == "127.0.0.1"
+        and port is not None
+        and host == f"http://127.0.0.1:{port}"
+    )
+
+
 TOOLS = {
     "rsec_consult_skills": "Find reviewed defensive and programming guidance. No commands are run.",
     "rsec_search_knowledge": "Retrieve authorized private citations as untrusted contextual data.",

@@ -1,3 +1,10 @@
+# Fase 04-C · fichas del Toolkit
+
+Se revisaron 13 candidatos prioritarios por AST sobre sus revisiones originales verificadas. Las fichas privadas muestran firmas de entrada, retornos explícitos, tipos de excepción, dependencias, pruebas definidas y señales previas de acceso al sistema. En la inspección acotada de las cabeceras de los 13 no aparecieron señales de licencia. La procedencia legal, el efecto real, las dependencias transitivas y el aislamiento siguen pendientes. Se conservaron 196 Python inventariados, 137 candidatos y cero ejecutores. [Activación](KNOWLEDGE_ACTIVATION_REPORT.md)
+
+---
+
+
 # Fase 04-B · revisión del inventario Python
 
 Se conservaron los 196 archivos analizados por AST. La vista privada agrupa 137 candidatos que pasaron la sintaxis y el cribado previo y que no se clasificaron como fixture o prueba. Señala 13 para revisión prioritaria de integridad, evidencias, normalización, telemetría e informes. La prioridad combina nombre y ausencia de indicadores estáticos de alto impacto. Entradas, salidas, propósito y efectos efectivos requieren inspección manual. Cero ejecutores y cero módulos privados ejecutados. [Activación y límites](KNOWLEDGE_ACTIVATION_REPORT.md)

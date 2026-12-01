@@ -52,6 +52,9 @@ $localSettings = @{
   NO_PROXY = '127.0.0.1'
   DO_NOT_TRACK = '1'
   PYTHONNOUSERSITE = '1'
+  RSEC_LOCAL_MCP = '1'
+  CUDA_VISIBLE_DEVICES = '-1'
+  OMP_NUM_THREADS = '1'
 }
 foreach ($setting in $localSettings.GetEnumerator()) {
   $program.Environment[$setting.Key] = $setting.Value

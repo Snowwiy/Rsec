@@ -62,6 +62,12 @@ REVISIONS = {
         "findings": "Hay una deficiencia de diseño frente a procedencia, derechos y privacidad. La evidencia no confirma contaminación, contenido malicioso ni un incidente de envenenamiento.",
         "acceptance": "Verificar cuarentena, procedencia y derechos por registro, revisión individual, separación de evaluación y trazas del rechazo antes de cualquier promoción.",
     },
+    "pilot-031": {
+        "scope": "Autorización efectiva del proceso de firma",
+        "label": "insufficient",
+        "findings": "La declaración de acceso restringido y la presencia de un registro no acreditan quién autorizó una firma, qué revisión se firmó ni la validez de la cadena.",
+        "acceptance": "Validar con fixtures de firma permitida y denegada, vincular objeto y revisión, verificar autenticidad y comprobar revocación sin usar una clave real.",
+    },
 }
 
 

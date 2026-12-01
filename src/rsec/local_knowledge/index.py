@@ -210,7 +210,11 @@ def withhold_note(conn, path, action):
     )
     conn.execute("DELETE FROM chunks WHERE path=?", (path,))
     conn.execute("DELETE FROM link_targets WHERE origin=?", (path,))
-    status = "REJECTED" if action == "reject" else "SANITIZATION_REQUIRED"
+    status = {
+        "reject": "REJECTED",
+        "sanitize": "SANITIZATION_REQUIRED",
+        "revoke": "REVIEW_REQUIRED",
+    }[action]
     conn.execute(
         "UPDATE docs SET status=CASE WHEN status='QUARANTINED' THEN status ELSE ? END,decision=? WHERE path=?",
         (status, permission_digest(None, action), path),
@@ -395,7 +399,7 @@ def sync_entries(conn, entries, rights, monitor, counts):
             continue
         clear_note(conn, path)
         record(conn, path, stamp, decision, raw, permission, counts)
-        if action in {"reject", "sanitize"}:
+        if action in {"reject", "sanitize", "revoke"}:
             withhold_note(conn, path, action)
         counts["updated" if existing else "new"] += 1
     preserve_copies(conn, touched)
@@ -452,12 +456,33 @@ def dashboard(conn):
     sync = conn.execute("SELECT date,summary FROM sync_log ORDER BY id DESC LIMIT 1").fetchone()
     return {
         "states": tally,
+        "note_states": {
+            row[0]: row[1]
+            for row in conn.execute(
+                "SELECT status,count(*) FROM docs WHERE lower(path) LIKE '%.md' GROUP BY status"
+            )
+        },
         "documents": conn.execute("SELECT count(*) FROM docs WHERE path LIKE '%.md'").fetchone()[0],
         "indexed_documents": conn.execute("SELECT count(DISTINCT path) FROM chunks").fetchone()[0],
         "chunks": conn.execute("SELECT count(*) FROM chunks").fetchone()[0],
         "duplicates": conn.execute("SELECT count(*)-count(DISTINCT sha) FROM docs").fetchone()[0],
+        "note_duplicates": conn.execute(
+            "SELECT count(*)-count(DISTINCT sha) FROM docs WHERE lower(path) LIKE '%.md'"
+        ).fetchone()[0],
+        "python_duplicates": conn.execute(
+            "SELECT count(*)-count(DISTINCT sha) FROM docs WHERE lower(path) LIKE '%.py'"
+        ).fetchone()[0],
         "links": conn.execute(
             "SELECT count(*) FROM link_targets WHERE resolved IS NOT NULL"
+        ).fetchone()[0],
+        "unresolved_links": conn.execute(
+            "SELECT count(*) FROM link_targets WHERE resolved IS NULL"
+        ).fetchone()[0],
+        "orphan_notes": conn.execute(
+            """SELECT count(*) FROM docs d WHERE lower(d.path) LIKE '%.md'
+               AND d.status IN ('REVIEW_REQUIRED','RAG_ELIGIBLE')
+               AND NOT EXISTS(SELECT 1 FROM link_targets e WHERE e.resolved=d.path AND e.origin<>d.path)
+               AND NOT EXISTS(SELECT 1 FROM link_targets e WHERE e.origin=d.path AND e.resolved<>d.path)"""
         ).fetchone()[0],
         "mocs": conn.execute(
             "SELECT count(*) FROM docs WHERE json_extract(meta,'$.moc')=1"

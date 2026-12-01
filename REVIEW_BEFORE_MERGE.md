@@ -1,3 +1,32 @@
+# Veredictos · Fase 04-C · v0.4.0-alpha.3
+
+| Control | Estado | Evidencia |
+|---|---|---|
+| REVIEWER ONBOARDING | PASS WITH CONDITIONS | Alta probada con identidad desechable, propietario pendiente |
+| KEY SECURITY | PASS WITH CONDITIONS | Claves bajo custodia local, verificación de pareja y sesión sin exponer material |
+| SIGNED REVIEW SESSION | PASS | Confirmación, vista completa, revocación, bloqueo y cierre en HTTP de fixture |
+| WINDOWS LAUNCHER | PASS WITH CONDITIONS | Preferencia real validada y punto de entrada preparado en Windows |
+| MARKDOWN RENDERING | PASS | Bloques, tablas, sintaxis, enlaces internos y contenido inerte verificados |
+| COMPLETE DOCUMENT REVIEW | PASS | Vista completa verificada por hash y exigida por el servidor |
+| KNOWLEDGE CLASSIFICATION | PASS WITH CONDITIONS | Siete temas corregidos y autoridad separada. Revisión manual pendiente |
+| COUNTER ACCURACY | PASS | Unidades e históricos reconciliados |
+| PRIVATE KNOWLEDGE ACTIVATION | BLOCKED | Pendiente la primera decisión válida del propietario |
+| QUARANTINE RESOLUTION | PASS WITH CONDITIONS | 72 revisadas de manera local, una propuesta de vista saneada, cero resoluciones |
+| RETRIEVAL PRECISION | PASS WITH CONDITIONS | Desarrollo de 38,9 % a 73,7 % de precisión devuelta. Recall@3 estable |
+| CYBERSECURITY SKILLS | PASS WITH CONDITIONS | 44 revisadas en alcance y 34 consultables |
+| SOFTWARE SKILLS | PASS WITH CONDITIONS | 47 guías consultables, 24 nuevas |
+| TOOLKIT READINESS | PASS WITH CONDITIONS | 13 fichas prioritarias y cero ejecución |
+| GOOSE MCP | PASS WITH CONDITIONS | Goose real con proveedor simulado. Inkling pendiente |
+| DATASET RIGHTS | BLOCKED | Sin candidatos SFT autorizados |
+| HUMAN REVIEW | BLOCKED | Pendiente la decisión del propietario |
+| TRAINING READINESS | BLOCKED | Estabilidad, autorización, corpus y gold pendientes |
+| HOST STABILITY | BLOCKED | Incidente WHEA abierto |
+
+[Pruebas](TEST_RESULTS.md) · [Flujo](KNOWLEDGE_REVIEW_GUIDE.md) · [Activación](KNOWLEDGE_ACTIVATION_REPORT.md)
+
+---
+
+
 # Veredictos · Fase 04-B · v0.4.0-alpha.2
 
 | Control | Estado | Evidencia |

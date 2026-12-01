@@ -1,5 +1,6 @@
 """Hash-bound Raven review events and locally supplied sanitized revisions."""
 
+import ipaddress
 import json
 import os
 import re
@@ -10,7 +11,7 @@ from pathlib import Path, PurePosixPath
 from rsec.data import EMAIL, IP, PHONE, POISON, SECRET
 from rsec.datasets.review_security import sign_payload, verify_payload
 from rsec.errors import RsecError
-from rsec.local_knowledge import index, obsidian
+from rsec.local_knowledge import index, obsidian, taxonomy
 from rsec.utils import bounded_read, digest
 
 PRIORITY_FILE = "review-priorities.json"
@@ -29,17 +30,16 @@ CREATE TABLE IF NOT EXISTS raven_active(
 CREATE TABLE IF NOT EXISTS raven_copies(
  path TEXT PRIMARY KEY, original TEXT NOT NULL, parent_sha TEXT NOT NULL, body TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS raven_topics(path TEXT NOT NULL, sha TEXT NOT NULL, topic TEXT NOT NULL, PRIMARY KEY(path,sha));
 """
 
-DOMAINS = {
-    "appsec": "application_security",
-    "dfir": "dfir",
-    "soc": "soc_detection",
-    "hardening": "infrastructure_security",
-    "vulnerability": "vulnerability_management",
-    "general_security": "grc",
-    "software_engineering": "software_engineering",
-}
+DOCUMENTATION_NETWORKS = tuple(
+    ipaddress.ip_network(network)
+    for network in ("192.0.2.0/24", "198.51.100.0/24", "203.0.113.0/24")
+)
+PRIVATE_NETWORKS = tuple(
+    ipaddress.ip_network(network) for network in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")
+)
 
 
 def decode(raw):
@@ -95,6 +95,20 @@ def reasons(text, stored):
         labels.add("possible_contact")
     if IP.search(text):
         labels.add("address_literal")
+        for match in IP.finditer(text):
+            try:
+                address = ipaddress.ip_address(match[0])
+            except ValueError:
+                labels.add("address_invalid_syntax")
+                continue
+            if any(address in block for block in DOCUMENTATION_NETWORKS):
+                labels.add("address_documentation")
+            elif any(address in block for block in PRIVATE_NETWORKS):
+                labels.add("address_private_scope_unverified")
+            elif address.is_global:
+                labels.add("address_global_context_unverified")
+            else:
+                labels.add("address_special_use")
     digits = re.sub(r"\b(?:CVE-\d{4}-\d{4,10}|CWE-\d{1,5}|\d{4}-\d{2}-\d{2})\b", "", text)
     if PHONE.search(digits):
         labels.add("possible_numeric_identifier")
@@ -111,6 +125,32 @@ def reasons(text, stored):
     if stored == "invalid_or_private_metadata":
         labels.add("metadata_review")
     return sorted(labels or {"manual_privacy_review"})
+
+
+def propose_documentation_redaction(text):
+    """Allow only unambiguous RFC documentation addresses in an optional local preview."""
+    if "address_documentation" not in reasons(text, None):
+        return ""
+
+    def replace(match):
+        try:
+            address = ipaddress.ip_address(match[0])
+        except ValueError:
+            return match[0]
+        if any(address in network for network in DOCUMENTATION_NETWORKS):
+            return "[dirección de documentación]"
+        return match[0]
+
+    result = IP.sub(replace, text)
+    if obsidian.screened(result) or len(result) > 24000 or DANGEROUS_REDACTION.search(result):
+        return ""
+    return result
+
+
+DANGEROUS_REDACTION = re.compile(
+    r"\b(?:exploit|exfiltra|password|credencial|contraseña|confidencial|salto de seguridad|bypass)\b",
+    re.I,
+)
 
 
 def quarantine_audit(conn, vault):
@@ -202,9 +242,17 @@ def priorities(conn):
 def queue(conn):
     priority = priorities(conn)
     items = []
+    overrides = {}
+    if conn.execute("SELECT 1 FROM sqlite_master WHERE name='raven_topics'").fetchone():
+        overrides = {
+            (row["path"], row["sha"]): row["topic"]
+            for row in conn.execute("SELECT * FROM raven_topics")
+        }
     for row in conn.execute("SELECT * FROM docs WHERE lower(path) LIKE '%.md' ORDER BY path"):
         name = PurePosixPath(row["path"]).name
         meta = json.loads(row["meta"])
+        topic, authority, tags = taxonomy.suggest(name, meta.get("domain"))
+        topic = overrides.get((row["path"], row["sha"]), topic)
         items.append(
             {
                 "id": digest(row["path"]),
@@ -213,7 +261,9 @@ def queue(conn):
                 "status": row["status"],
                 "priority": priority.index(name) if name in priority else len(priority),
                 "title": meta.get("title", name),
-                "domain": DOMAINS.get(meta.get("domain"), meta.get("domain", "grc")),
+                "domain": topic,
+                "authority": authority,
+                "tags": tags,
                 "origin": (
                     "Copia saneada"
                     if row["path"].startswith(DERIVED)
@@ -230,6 +280,46 @@ def queue(conn):
             not item["meta"].get("references"),
             item["path"],
         ),
+    )
+
+
+def related_notes(conn, path):
+    return [
+        {
+            "path": row["path"],
+            "title": PurePosixPath(row["path"]).stem,
+            "id": digest(row["path"]),
+            "status": row["status"],
+        }
+        for row in conn.execute(
+            """SELECT d.path,d.status FROM docs d WHERE d.path<>? AND d.status IN ('REVIEW_REQUIRED','RAG_ELIGIBLE') AND d.path IN (
+                  SELECT resolved FROM link_targets WHERE origin=?
+                  UNION SELECT origin FROM link_targets WHERE resolved=?
+                ) ORDER BY d.path LIMIT 24""",
+            (path, path, path),
+        )
+    ]
+
+
+def resolve_for_view(conn, path, kind, target):
+    from urllib.parse import unquote, urlencode, urlsplit
+
+    try:
+        parsed = urlsplit(target)
+    except ValueError:
+        return None
+    if parsed.scheme or parsed.netloc or "\\" in target or parsed.path.startswith("/"):
+        return None
+    normalized = unquote(parsed.path) if kind == "relative" else target
+    row = conn.execute(
+        """SELECT d.path FROM link_targets l JOIN docs d ON d.path=l.resolved
+           WHERE l.origin=? AND l.kind=? AND l.target=? AND d.status IN ('REVIEW_REQUIRED','RAG_ELIGIBLE')""",
+        (path, kind, normalized),
+    ).fetchone()
+    return (
+        "/knowledge?" + urlencode({"tab": "review", "note": digest(row[0]), "view": "full"})
+        if row
+        else None
     )
 
 
@@ -262,7 +352,8 @@ def record_action(conn, vault, reviewers, reviewer_id, private_key, form):
     action = form.get("action")
     comments = form.get("comments", "").strip()
     if (
-        action not in {"permissions", "reject", "sanitize", "comment", "derivative"}
+        action
+        not in {"permissions", "reject", "sanitize", "comment", "derivative", "classify", "revoke"}
         or not 5 <= len(comments) <= 1000
         or obsidian.screened(comments)
     ):
@@ -283,13 +374,21 @@ def record_action(conn, vault, reviewers, reviewer_id, private_key, form):
         "provenance",
         "license",
         "derivative",
+        "topic",
+        "transforms",
     }:
         raise RsecError("Unexpected review fields")
     row = conn.execute("SELECT * FROM docs WHERE path=?", (path,)).fetchone()
-    reviewer, key = reviewers.authority(reviewer_id, selected["domain"])
+    reviewer, key = reviewers.authority(reviewer_id, selected["authority"])
     if date.today() < reviewer.added_on:
         raise RsecError("Reviewer registration date is inconsistent")
     grant, raw, candidate = None, None, None
+    topic = form.get("topic") if action == "classify" else None
+    transforms = form.get("transforms", "").strip() if action == "derivative" else ""
+    if len(transforms) > 400 or obsidian.screened(transforms):
+        raise RsecError("Describe the transformation without sensitive values")
+    if action == "classify" and topic not in taxonomy.TOPICS:
+        raise RsecError("Choose a valid knowledge topic")
     if action == "permissions":
         rag, redistribute = form.get("rag") == "yes", form.get("redistribution") == "yes"
         if selected["status"] in {"QUARANTINED", "BLOCKED"}:
@@ -332,7 +431,9 @@ def record_action(conn, vault, reviewers, reviewer_id, private_key, form):
         "path": path,
         "sha256": stamp,
         "previous": last_event(conn, path),
-        "domain": selected["domain"],
+        "domain": selected["authority"],
+        "topic": topic,
+        "transforms": transforms or None,
         "reviewer": reviewer.id,
         "action": action,
         "comments": comments,
@@ -361,11 +462,13 @@ def record_action(conn, vault, reviewers, reviewer_id, private_key, form):
             "INSERT OR REPLACE INTO raven_active VALUES(?,?,?,?)",
             (path, stamp, action, grant.model_dump_json()),
         )
-    if action in {"reject", "sanitize"}:
+    if action in {"reject", "sanitize", "revoke"}:
         conn.execute(
             "INSERT OR REPLACE INTO raven_active VALUES(?,?,?,NULL)", (path, stamp, action)
         )
         index.withhold_note(conn, path, action)
+    if action == "classify":
+        conn.execute("INSERT OR REPLACE INTO raven_topics VALUES(?,?,?)", (path, stamp, topic))
     if candidate:
         index.record(
             conn,

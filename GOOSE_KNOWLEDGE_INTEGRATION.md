@@ -1,3 +1,10 @@
+# Fase 04-C · alcance de proveedor
+
+El perfil dedicado mantiene el endpoint en IPv4 loopback. El arranque de MCP ofrece consulta pública si el opt-in privado se solicita sin un proveedor OpenAI local coincidente del lanzador. El cliente de ese perfil recibe contexto de consulta con presupuesto y citas. El modo por defecto y un cambio a un proveedor ajeno conservan solo el acceso a tarjetas públicas de consulta. El proceso especializado mantiene CUDA oculto. El consumidor local de MCP sigue siendo parte del perímetro de confianza. [Privacidad](KNOWLEDGE_PRIVACY_POLICY.md)
+
+---
+
+
 # Fase 04-B · contexto y referencias MCP
 
 El perfil aislado conserva el modo predeterminado de consulta de skills. Con contexto privado explícito, MCP ofrece búsqueda, consulta de referencia por ID firme, modo solo metadatos, selección con presupuesto y un estado del toolkit. Un ID obsoleto o bloqueado deja de resolverse. La interfaz del agente carece de capacidades de modificación de derechos, navegación de archivos, despacho o ejecución. El contexto devuelto se marca como datos no confiables.

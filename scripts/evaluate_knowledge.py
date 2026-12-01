@@ -40,8 +40,24 @@ CASES = (
     ("acaciaquartz", "negative", ""),
 )
 
+INDEPENDENT = (
+    ("Vue computed derived state", "skill", "vue-derived-state"),
+    ("Linux CIS endpoint baseline", "skill", "hardening-linux-endpoint-with-cis-benchmark"),
+    ("dfir forensic Windows EVTX Hayabusa", "skill", "generating-forensic-timelines-with-hayabusa"),
+    ("HTML landmarks screen reader", "skill", "html-landmarks"),
+    ("operaciones Redis watch transacciones", "skill", "redis-transaction-boundary"),
+    ("PowerShell native codes finally", "skill", "powershell-errors"),
+    ("liveness readiness startup kubernetes", "skill", "kubernetes-probes"),
+    ("finding git regression bisect", "skill", "git-bisect-regression"),
+    ("evidence mercurio hash", "note", "custody.md"),
+    ("cardinality synthetic buckets", "note", "schema.md"),
+    ("boronphoenix", "negative", ""),
+    ("plumtrail", "negative", ""),
+    ("amberquillunmapped", "negative", ""),
+)
 
-def run(tree, location):
+
+def run(tree, location, cases=CASES):
     source = location / "vault"
     source.mkdir()
     permissions = []
@@ -70,7 +86,7 @@ def run(tree, location):
     ranks, latencies = [], []
     citations, relevant, total, duplicates, negatives, bad_negatives = 0, 0, 0, 0, 0, 0
     with index.connect(db) as conn:
-        for term, category, target in CASES:
+        for term, category, target in cases:
             start = time.perf_counter_ns()
             result = routing.select(conn, term, budget=6000, limit=3, private=True)
             latencies.append((time.perf_counter_ns() - start) / 1e6)
@@ -93,6 +109,8 @@ def run(tree, location):
     return {
         "positives": len(ranks),
         "recall_at_3": relevant / len(ranks),
+        "recall_at_1": ranks.count(1) / len(ranks),
+        "precision_at_3": relevant / (3 * len(ranks)),
         "precision_returned": relevant / total if total else 0,
         "mrr": statistics.mean(1 / rank if rank else 0 for rank in ranks),
         "top_1": ranks.count(1),
@@ -110,12 +128,14 @@ def run(tree, location):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("tree", type=Path)
+    parser.add_argument("--suite", choices=("development", "independent"), default="development")
     args = parser.parse_args()
     base = index.private_root(index.DEFAULT_DB.absolute()).parent
     if not base.is_dir():
         parser.error("Prepare the private directory with knowledge skills-refresh first")
     with tempfile.TemporaryDirectory(prefix="fixture-eval-", dir=base) as root:
-        print(json.dumps(run(args.tree, Path(root)), indent=2))
+        cases = CASES if args.suite == "development" else INDEPENDENT
+        print(json.dumps(run(args.tree, Path(root), cases), indent=2))
 
 
 if __name__ == "__main__":

@@ -11,6 +11,39 @@ $before = $env:HF_HOME
 if ($before -cne $env:HF_HOME) { throw 'Project environment leaked into parent' }
 $fixture = Join-Path $Root ('.rsec-local/test fixtures/' + [guid]::NewGuid())
 New-Item -ItemType Directory -Path $fixture -Force | Out-Null
+
+# Run the CMD entry point with both shells against a disposable script.
+$launcherFixture = Join-Path $fixture 'launcher fixture'
+New-Item -ItemType Directory -Path $launcherFixture | Out-Null
+Copy-Item -LiteralPath "$PSScriptRoot/Rsec.cmd" -Destination $launcherFixture
+@'
+param([string]$Action, [switch]$Knowledge, [int]$Port)
+if ($Action -ne 'review' -or !$Knowledge -or $Port -ne 18765 -or $env:PSExecutionPolicyPreference -ne 'Bypass') { exit 1 }
+Write-Output "rsec-launch:$($PSVersionTable.PSEdition)"
+exit 23
+'@ | Set-Content -LiteralPath (Join-Path $launcherFixture 'workstation.ps1')
+$savedPath = $env:PATH
+$savedProgramFiles = $env:ProgramFiles
+$savedPolicy = $env:PSExecutionPolicyPreference
+Push-Location -LiteralPath $launcherFixture
+try {
+  $env:PSExecutionPolicyPreference = 'Restricted'
+  if (Get-Command pwsh.exe -CommandType Application -ErrorAction SilentlyContinue) {
+    $message = & $env:ComSpec /d /c 'Rsec.cmd -Port 18765'
+    if ($LASTEXITCODE -ne 23 -or $message -ne 'rsec-launch:Core') { throw 'PowerShell 7 launcher failed' }
+  }
+  $env:PATH = Join-Path $env:SystemRoot 'System32'
+  $env:ProgramFiles = $launcherFixture
+  $message = & $env:ComSpec /d /c 'Rsec.cmd -Port 18765'
+  if ($LASTEXITCODE -ne 23 -or $message -ne 'rsec-launch:Desktop') { throw 'Windows PowerShell launcher fallback failed' }
+  if ($env:PSExecutionPolicyPreference -ne 'Restricted') { throw 'Launcher changed the parent execution policy' }
+} finally {
+  $env:PATH = $savedPath
+  $env:ProgramFiles = $savedProgramFiles
+  $env:PSExecutionPolicyPreference = $savedPolicy
+  Pop-Location
+}
+
 $file = Join-Path $fixture 'baseline test.gguf'
 [IO.File]::WriteAllBytes($file,[byte[]](71,71,85,70,3,0,0,0))
 $run = & "$PSScriptRoot/workstation.ps1" inventory -Library $fixture

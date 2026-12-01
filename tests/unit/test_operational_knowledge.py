@@ -1,5 +1,6 @@
 """Synthetic operational checks for the local review workbench."""
 
+import http.client
 import http.cookiejar
 import re
 import shutil
@@ -133,17 +134,27 @@ def test_http_registration_complete_review_lock_and_revoke(tmp_path, monkeypatch
     worker.start()
     server = listeners.get(timeout=5)
     base = f"http://127.0.0.1:{port}"
+    redirects = []
+    cookies = http.cookiejar.CookieJar()
+
+    class TrackRedirects(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, req, fp, code, msg, headers, url):
+            redirects.append((code, headers["Referrer-Policy"]))
+            return super().redirect_request(req, fp, code, msg, headers, url)
+
     client = urllib.request.build_opener(
-        urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar())
+        urllib.request.HTTPCookieProcessor(cookies), TrackRedirects()
     )
 
     def get(path):
         with client.open(base + path, timeout=5) as response:
+            assert response.headers["Referrer-Policy"] == "same-origin"
             return response.read().decode()
 
     def post(path, values, *, origin=base):
+        headers = {"Origin": origin} if origin is not None else {}
         request = urllib.request.Request(
-            base + path, data=urlencode(values, doseq=True).encode(), headers={"Origin": origin}
+            base + path, data=urlencode(values, doseq=True).encode(), headers=headers
         )
         with client.open(request, timeout=5) as response:
             return response.read().decode()
@@ -152,12 +163,26 @@ def test_http_registration_complete_review_lock_and_revoke(tmp_path, monkeypatch
         with pytest.raises(urllib.error.HTTPError) as raised:
             post(path, fields, **kwargs)
         assert raised.value.code == status
-        raised.value.close()
+        with raised.value as response:
+            assert response.headers["Referrer-Policy"] == "same-origin"
+            assert "/review.css" in (body := response.read().decode())
+            return body
 
     try:
         bootstrap = ready.get(timeout=5)
         with client.open(bootstrap, timeout=5):
             pass
+        assert redirects[0] == (303, "no-referrer")
+        cookie = next(iter(cookies))
+        assert cookie.path == "/knowledge"
+        assert cookie.has_nonstandard_attr("HttpOnly")
+        assert cookie.get_nonstandard_attr("SameSite") == "Strict"
+        with pytest.raises(urllib.error.HTTPError) as replay:
+            urllib.request.urlopen(bootstrap, timeout=5)
+        with replay.value as response:
+            assert response.code == 403
+            assert "review-browser" in (body := response.read().decode())
+            assert 'name="csrf"' not in body
         assert "Consulta" in get("/knowledge?tab=identity")
         csrf = re.search(r'name="csrf" value="([A-Za-z0-9_-]+)"', get("/knowledge?tab=identity"))[1]
         registration = {
@@ -168,14 +193,38 @@ def test_http_registration_complete_review_lock_and_revoke(tmp_path, monkeypatch
             "human": "yes",
             "csrf": csrf,
         }
-        rejects(
-            403,
-            "/knowledge/session",
-            {**registration, "create_key": "yes"},
-            origin="https://example.org",
+        for origin in ("https://example.org", "null", None, f"http://127.0.0.1:{port - 1}"):
+            body = rejects(
+                403, "/knowledge/session", {**registration, "create_key": "yes"}, origin=origin
+            )
+            assert "review-origin" in body and 'name="csrf"' not in body
+        duplicate = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+        try:
+            duplicate.putrequest("POST", "/knowledge/session")
+            duplicate.putheader("Origin", base)
+            duplicate.putheader("Origin", "https://example.org")
+            duplicate.putheader("Content-Length", "0")
+            duplicate.endheaders()
+            with duplicate.getresponse() as response:
+                assert response.status == 403 and b"review-origin" in response.read()
+        finally:
+            duplicate.close()
+        assert "review-csrf" in rejects(
+            403, "/knowledge/session", {**registration, "create_key": "yes", "csrf": "invalid"}
         )
-        rejects(409, "/knowledge/session", registration)
+        assert "review-confirm" in rejects(
+            403, "/knowledge/session", {**registration, "create_key": "yes", "human": "no"}
+        )
+        assert "review-consent" in rejects(409, "/knowledge/session", registration)
+        with index.connect(database, write=True) as conn, conn:
+            (scope,) = conn.execute("SELECT value FROM state WHERE key='scope'").fetchone()
+            conn.execute("UPDATE state SET value='mismatched-scope' WHERE key='scope'")
+        assert "review-vault" in rejects(
+            409, "/knowledge/session", {**registration, "create_key": "yes"}
+        )
         assert not keys.exists()
+        with index.connect(database, write=True) as conn, conn:
+            conn.execute("UPDATE state SET value=? WHERE key='scope'", (scope,))
         assert "Revisión firmada" in post(
             "/knowledge/session", {**registration, "create_key": "yes"}
         )
@@ -212,6 +261,19 @@ def test_http_registration_complete_review_lock_and_revoke(tmp_path, monkeypatch
         post("/knowledge/decision", {**payload, "action": "revoke", "previous": previous})
         with index.connect(database) as conn:
             assert not index.search(conn, "evidence")
+        with monkeypatch.context() as settings:
+            settings.setattr(session, "SESSION_IDLE", 0)
+            assert "review-locked" in rejects(403, "/knowledge/decision", payload)
+        before_restart = next(iter(cookies)).value
+        restarted = post("/knowledge/session", {"action": "restart", "human": "yes", "csrf": csrf})
+        assert "Consulta" in restarted
+        assert next(iter(cookies)).value != before_restart
+        assert "review-csrf" in rejects(
+            403,
+            "/knowledge/session",
+            {"action": "unlock", "id": "synthetic-reviewer", "human": "yes", "csrf": csrf},
+        )
+        csrf = re.search(r'name="csrf" value="([A-Za-z0-9_-]+)"', restarted)[1]
         assert "Sesión cerrada" in post(
             "/knowledge/session", {"action": "close", "human": "yes", "csrf": csrf}
         )
